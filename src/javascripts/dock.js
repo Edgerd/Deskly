@@ -17,7 +17,7 @@
 
 import { updateMenu } from "./finderbar.js";
 import { i18n } from "./i18n.js";
-import { create, bringToFront, closeWindow, isMinimized, isWindowElement } from "./window.js";
+import { create, bringToFront, closeWindow, isMinimized, isWindowElement, setMinimized } from "./window.js";
 import { settings } from "./settings.js";
 import { openAppWindowsStrip, closeStrip, isStripOpen } from "./wm/app-windows.js";
 import { DOCK_WINDOWS_PRESS_MS } from "./wm/frame.js";
@@ -44,8 +44,10 @@ import {
     prefetchApp,
     resolveAppRecord,
     isPluginEnabled,
+    getIconRenderForName,
     GENERIC_APP_ICON,
 } from "./plugin-manager.js";
+import { artworkScale } from "./icon-artwork.js";
 import { displayNameFor } from "./app-registry.js";
 import { DOWNLOAD_ICON, legacyAppHtml } from "./paths.js";
 import {
@@ -493,7 +495,7 @@ function navigateFinderTo(path) {
     setTimeout(send, 0);
 }
 
-function openApp(img, light, app, bounce = true) {
+function openApp(img, light, app, bounce = true, file = null) {
     // 文件夹栈（下载）：右键「打开」与左键点击走同一条展开逻辑，
     // 不能把它当普通应用交给 launchApp，否则会去加载不存在的旧模板。
     if (img && img.dataset && img.dataset.folder) {
@@ -547,6 +549,11 @@ function openApp(img, light, app, bounce = true) {
                 } else {
                     bringToFront(win, img.alt);
                 }
+                // 拖文件到已运行的应用：把文件交给它的窗口（macOS 会新开/复用文档窗口），
+                // 而不是只把既有窗口前置。announceFile 由 openPluginApp 内部广播。
+                if (file) openPluginApp(app, { light, file }).catch((err) => {
+                    console.warn("[dock] 向已运行应用递交文件失败：", app, err);
+                });
             } else if (launchPending.has(img.alt)) {
                 // 已在启动、窗口还没出现：重复点击只重播循环弹跳，不再排一次 launchApp。
                 if (bounce && !noAnimation.includes(img.alt)) playDockBounce(img.parentElement, img, true);
@@ -555,7 +562,7 @@ function openApp(img, light, app, bounce = true) {
                 // 复位状态并按「重新打开」处理，避免对 null 或垂死窗口调用 bringToFront 把应用钉死。
                 if (light) light.classList.remove("on");
                 appStatus[img.alt] = false;
-                startLaunch(img, light, app, bounce);
+                startLaunch(img, light, app, bounce, file);
             }
         } else {
             try {
@@ -575,7 +582,7 @@ function openApp(img, light, app, bounce = true) {
             syncRunningApps();
         }
     } else {
-        startLaunch(img, light, app, bounce);
+        startLaunch(img, light, app, bounce, file);
         // 点击即清空白 Badge
         if (window.__dock) window.__dock.setBadge(img.alt, 0);
     }
@@ -589,9 +596,9 @@ function openApp(img, light, app, bounce = true) {
  * @param {string} app 应用名
  * @param {boolean} bounce false = 由拖放等非点击操作触发，不弹
  */
-function startLaunch(img, light, app, bounce = true) {
+function startLaunch(img, light, app, bounce = true, file = null) {
     if (bounce && !noAnimation.includes(img.alt)) playDockBounce(img.parentElement, img, true);
-    launchApp(img, light, app);
+    launchApp(img, light, app, file);
 }
 
 // ===== F-08 / F-15 / F-16 的窗口归属判定与磁贴渲染 =====
@@ -696,7 +703,8 @@ function renderMinimizedTiles() {
 }
 
 // 真正创建并启动应用：写状态、点亮指示灯、刷新菜单与运行区（动画分支与即时分支共用）
-function launchApp(img, light, app) {
+// file: 拖放打开时写入 OSFS 的 VFS 路径（可选），通过 openApp({file}) 交给插件。
+function launchApp(img, light, app, file = null) {
     const altName = img.alt;
     // 站点型应用（manifest.link）：打开即跳宿主浏览器，没有窗口。
     // 不能点亮指示灯或写入运行区，否则会出现「有小圆点没有界面」；顶栏菜单也不该切过去。
@@ -730,7 +738,7 @@ function launchApp(img, light, app) {
     // 已注册插件直接走插件加载器：省掉 window.js 的一次动态 import 与旧模板路径判断。
     // 只有未注册 / 注册表还没就绪的条目才回退到旧式 create()。
     if (resolveAppRecord(app)) {
-        openPluginApp(app, { light, centered: app === "计算器" })
+        openPluginApp(app, { light, centered: app === "计算器", file })
             .then((win) => { if (!win) resetOpening(); })
             .catch((err) => {
                 console.warn("[dock] 启动应用失败：", app, err);
@@ -921,6 +929,37 @@ function absoluteIconSrc(src) {
 }
 
 /**
+ * 图标画面归一化系数：img -> number。
+ *
+ * 程序坞里的图标来自不同来源：有的四周留一圈透明边（实心内容只占画布 80%~87%），
+ * 有的铺满整张画布。直接按同一个方框摆放，肉眼看到的图形就会一大一小。
+ * 这里量出每张图「实心内容」的占比，再统一缩放（见 icon-artwork.js）。
+ * 声明为 native 的图标自带留白或故意溢出画布，按原样摆放（系数 1）。
+ */
+const iconArtScales = new WeakMap();
+
+/**
+ * 量出某张图标的归一化系数并记到 img 上。
+ * @param {string} app 应用身份名
+ * @param {HTMLImageElement} img 图标
+ * @param {string} src 图标路径
+ */
+function applyArtworkScale(app, img, src) {
+    if (!src) return;
+    if (getIconRenderForName(app) === "native") {
+        iconArtScales.set(img, 1);
+        requestDockFrame?.();
+        return;
+    }
+    artworkScale(src).then((scale) => {
+        // 量图期间图标可能已经换过源，此时的系数属于旧图，丢弃
+        if (img.getAttribute("src") !== src) return;
+        iconArtScales.set(img, scale);
+        requestDockFrame?.();
+    });
+}
+
+/**
  * 设置图标 src，并维护「骨架 → 已加载」的视觉状态。
  * - 清单未就绪且没有静态 / 缓存路径时保持无 src 的骨架，不显示通用占位图；
  * - 绝对 URL 相同则不重设，避免一次对账就把已解码的图标打回加载态。
@@ -935,6 +974,7 @@ function setIconSrc(app, img, src, opts = {}) {
     if (!opts.force && img.src === absolute) {
         // 缓存命中 / 预加载完成时不会再派发 load，直接补上已加载态。
         if (img.complete && img.naturalWidth > 0) markIconLoaded(app, img);
+        applyArtworkScale(app, img, src);
         return;
     }
     const pending = isIconPending(app, src);
@@ -948,6 +988,7 @@ function setIconSrc(app, img, src, opts = {}) {
         return;
     }
     img.src = src;
+    applyArtworkScale(app, img, src);
     if (img.complete && img.naturalWidth > 0) markIconLoaded(app, img);
 }
 
@@ -1063,6 +1104,12 @@ function makeMenuContext(app, img, light) {
             running: isAppRunning(app),
             favorite: favorites.includes(app),
             protected: DOCK_PROTECTED.includes(app),
+            isApp: app !== TRASH && app !== "下载",
+            // 登录时打开：目前无系统级开机启动机制，用 localStorage 记录每个应用的开关。
+            loginAtStart: (() => {
+                try { return localStorage.getItem("webstartos_dock_login_" + app) === "1"; }
+                catch { return false; }
+            })(),
             showRecentApps,
             autoHide,
             dockZoom,
@@ -1084,6 +1131,31 @@ function makeMenuContext(app, img, light) {
             toggleIndicators: () => toggleDockIndicators(),
             toggleAutoHide: () => toggleAutoHide(),
             resetLayout: () => resetDockLayout(),
+            // 隐藏该应用的全部窗口（macOS「隐藏」= 收起当前应用的所有窗口，非退出）。
+            hide: () => {
+                document.querySelectorAll("body > .window").forEach((w) => {
+                    if (!isWindowElement(w)) return;
+                    const same = baseWindowIdOf(w) === app || (w.dataset && w.dataset.appId === app);
+                    if (same && !isMinimized(w)) setMinimized(w, true);
+                });
+            },
+            // 在访达中显示应用（/应用程序）。
+            showInFinder: () => navigateFinderTo("/应用程序"),
+            // 显示简介：合成 /应用程序/<appId> 条目交给全局简介面板。
+            showInfo: () => {
+                import("./core/getInfo.js").then(({ GetInfo }) => {
+                    GetInfo.open([{ path: "/应用程序/" + app, name: displayNameFor(app), type: "app" }]);
+                });
+            },
+            // 登录时打开：读写本地开关（本环境无真实开机启动钩子，记录用户意图）。
+            toggleLoginAtStart: () => {
+                const key = "webstartos_dock_login_" + app;
+                const next = localStorage.getItem(key) !== "1";
+                try {
+                    if (next) localStorage.setItem(key, "1");
+                    else localStorage.removeItem(key);
+                } catch { /* 隐私模式下写入失败：保持本次会话的内存态即可 */ }
+            },
         },
     };
 }
@@ -1128,6 +1200,9 @@ function bindClickEvent(img, light, app, container) {
         e.preventDefault();
         e.stopPropagation();
         hideTip();
+        // macOS：右键运行中的应用先弹出它的窗口列表（缩略条），和菜单合并展示。
+        // 有窗口时打开缩略条；无窗口（如废纸篓 / 文件夹栈 / 未启动应用）时回退到普通菜单。
+        if (openAppWindowsStrip(app, container, img.src)) return;
         createContextMenu(e.clientX, e.clientY, buildAppMenuItems(app, makeMenuContext(app, img, light)));
     });
 }
@@ -1174,6 +1249,9 @@ function bindAppWindowsEntry(container, img, app, onSuppress) {
         if (DOCK_WINDOWS_PRESS_MS > 0) {
             pressTimer = setTimeout(() => {
                 pressTimer = null;
+                // 拖拽已开始时不能再弹窗口条：慢速拖动可能在 pressTimer 触发前
+                // 越过阈值进入拖拽，此时长按条是多余的。
+                if (isDragging) return;
                 // 长按先开条：随后的 onActivate → open() 被 suppressOpen 拦下一次「打开」
                 if (openAppWindowsStrip(app, container, img.src)) onSuppress();
             }, DOCK_WINDOWS_PRESS_MS);
@@ -1223,14 +1301,38 @@ function bindDropOpen(container, app) {
             }
             return;
         }
-        const label = e.dataTransfer.files?.[0]?.name || e.dataTransfer.getData("text/plain") || "";
-        if (!label) return;
-        // 打开对应应用，并提示带入的文件（演示性：文件未真正交给应用，P1-16 再接）
+        const files = Array.from(e.dataTransfer.files || []);
+        if (!files.length) return;
+        const label = files[0]?.name || e.dataTransfer.getData("text/plain") || "";
         const img = container.querySelector("img");
-        // 拖放打开不是点击：只启动，不弹跳。
-        if (img) openApp(img, img.parentElement.querySelector(".light"), app, false);
+        const light = img ? img.parentElement.querySelector(".light") : null;
+
+        // 文件夹栈（下载）：拖文件到 Dock 文件夹图标 = 把文件存进该文件夹（macOS 同款），
+        // 而不是「用文件夹打开」。
+        if (app === "下载" || (img && img.dataset && img.dataset.folder)) {
+            const saved = await writeDroppedFilesToFolder(files, "/下载");
+            if (tip && saved.length) {
+                tip.textContent = i18n.t("dock.droppedIntoFolder", "已添加到“{name}”（{n} 项）")
+                    .replace("{name}", app).replace("{n}", String(saved.length));
+                tip.style.display = "block";
+                tip.style.opacity = "1";
+                setTimeout(hideTip, 1400);
+            }
+            return;
+        }
+
+        // 普通应用：先把系统文件真正写进 VFS，再把路径通过 openApp({file}) 交给应用。
+        // openApp 会同时覆盖「应用未启动」与「已在运行」两种情况（后者由 announceFile 递交）。
+        let paths = [];
+        try {
+            paths = await writeDroppedFilesToFolder(files, "/下载");
+        } catch (err) {
+            console.warn("[dock] 保存拖入文件失败：", app, err);
+        }
+        // 拖放打开不是点击：只启动，不弹跳；file 为写入后的 VFS 路径。
+        if (img) openApp(img, light, app, false, paths[0] || null);
         if (tip) {
-            tip.textContent = i18n.t("dock.openWith", "用 {app} 打开 {name}（演示：文件尚未真正交给应用）")
+            tip.textContent = i18n.t("dock.openWith", "用 {app} 打开 {name}")
                 .replace("{app}", app).replace("{name}", label);
             tip.style.display = "block";
             tip.style.opacity = "1";
@@ -1238,6 +1340,42 @@ function bindDropOpen(container, app) {
             setTimeout(hideTip, 1400);
         }
     });
+}
+
+/**
+ * 把系统拖入的文件写进 OSFS 的一个目录，返回写入后的 VFS 路径数组。
+ * 文件名冲突时用 a (1).txt 顺延（与废纸篓一致），避免覆盖已有文件。
+ * @param {FileList|File[]} files
+ * @param {string} dir OSFS 目录绝对路径（如 "/下载"）
+ * @returns {Promise<string[]>}
+ */
+async function writeDroppedFilesToFolder(files, dir) {
+    const { OSFS } = await import("./osfs.js");
+    await OSFS.mkdir(dir);
+    let entries = [];
+    try { entries = await OSFS.list(dir); } catch { entries = []; }
+    const taken = new Set((entries || []).map((e) => e.name));
+    const unique = (base) => {
+        const name = base || "未命名文件";
+        if (!taken.has(name)) { taken.add(name); return name; }
+        const dot = name.lastIndexOf(".");
+        const stem = dot > 0 ? name.slice(0, dot) : name;
+        const ext = dot > 0 ? name.slice(dot) : "";
+        let i = 1;
+        while (taken.has(stem + " (" + i + ")" + ext)) i++;
+        const result = stem + " (" + i + ")" + ext;
+        taken.add(result);
+        return result;
+    };
+    const paths = [];
+    for (const file of files) {
+        try {
+            paths.push(await OSFS.write(dir + "/" + unique(file.name), file));
+        } catch (err) {
+            console.warn("[dock] 写入拖入文件失败：", file.name, err);
+        }
+    }
+    return paths;
 }
 
 function hasFiles(e) {
@@ -1252,6 +1390,11 @@ let tipListenerBound = false;
 let tipRafId = null; // 悬浮提示位置跟随循环句柄（全局唯一，避免 rAF 堆积）
 let transientTipTimer = 0;
 let transientTipUntil = 0;
+// 悬浮提示的悬停延迟：macOS 指针停在图标上约半秒后才浮出标签。
+// 延迟期间持续命中同一图标才显示；移开或切换图标则重新计时。
+const DOCK_TIP_HOVER_DELAY_MS = 500;
+let tipHoverTimer = 0;
+let tipHoverTarget = null;
 
 /**
  * 在拖放落点附近短暂显示一条说明（如「运行中的应用不能从程序坞移除」）。
@@ -1281,6 +1424,9 @@ function hideTip() {
     clearTimeout(transientTipTimer);
     transientTipTimer = 0;
     transientTipUntil = 0;
+    clearTimeout(tipHoverTimer);
+    tipHoverTimer = 0;
+    tipHoverTarget = null;
     if (tipRafId) { cancelAnimationFrame(tipRafId); tipRafId = null; }
     if (tipCheckRafId) { cancelAnimationFrame(tipCheckRafId); tipCheckRafId = null; }
     if (tip) {
@@ -1358,20 +1504,33 @@ function checkTipHit() {
         }
     }
     if (hit) {
-        // 切换到新图标：更新应用名并显示；同一图标仅持续跟随位置（循环已运行）。
-        // 文本变化会使 tip 宽度变化，故每次都重定位一次，避免水平位置错位。
-        if (currentImg !== hit) {
-            currentImg = hit;
-            // 固定动态没有应用身份：提示文本取 data-dock-tip（动态标题），
-            // 也不再对通知标题做应用预取，否则会去解析一个不存在的应用。
-            tip.textContent = hit.dataset.dockTip || displayNameFor(hit.alt);   // alt 是身份，提示显示当前语言名
-            tip.style.display = "block";
-            tip.style.visibility = "visible";
-            tip.style.opacity = "";
-            // 悬停即预取该应用的 HTML / CSS / 入口脚本，点击时启动更快。
-            if (!hit.dataset.dockTip) prefetchApp(hit.alt);
+        // 悬停延迟：macOS 不是「一碰就浮出」，而是指针停留约半秒后才显示标签。
+        // 切换到新图标重新计时；只有延迟结束仍在命中同一图标时才显示。
+        if (tipHoverTarget !== hit) {
+            clearTimeout(tipHoverTimer);
+            tipHoverTarget = hit;
+            tipHoverTimer = setTimeout(() => {
+                tipHoverTimer = 0;
+                // tipHoverTarget 记录「正在悬停」的图标，延迟结束时仍在命中同一图标才显示。
+                if (tipHoverTarget === hit && tip && !isDragging && !lpOverDock &&
+                    !dock.classList.contains("hidden") &&
+                    !document.querySelector("div.menu.contextmenu")) {
+                    // currentImg 决定提示条跟随哪个图标（updateTipPosition 用它取矩形）。
+                    currentImg = hit;
+                    // 固定动态没有应用身份：提示文本取 data-dock-tip（动态标题），
+                    // 也不再对通知标题做应用预取，否则会去解析一个不存在的应用。
+                    tip.textContent = hit.dataset.dockTip || displayNameFor(hit.alt); // alt 是身份，提示显示当前语言名
+                    tip.style.display = "block";
+                    tip.style.visibility = "visible";
+                    tip.style.opacity = "";
+                    // 显示时预取该应用的 HTML / CSS / 入口脚本，点击时启动更快。
+                    if (!hit.dataset.dockTip) prefetchApp(hit.alt);
+                    updateTipPosition();
+                }
+            }, DOCK_TIP_HOVER_DELAY_MS);
         }
-        updateTipPosition();
+        // 已在延迟后显示的图标只跟随位置，不重复重置文本。
+        if (currentImg === hit) updateTipPosition();
     } else {
         hideTip();
     }
@@ -2317,7 +2476,8 @@ function init() {
         favoritesEl,
         getPosition: () => dockPosition,
         canDrag: (app) => app !== TRASH,
-        canHide: (app) => app !== TRASH && !DOCK_PROTECTED.includes(app) && !isAppRunning(app),
+        // macOS 只保护访达 / 启动台，运行中的应用照样可以从程序坞移除。
+        canHide: (app) => app !== TRASH && !DOCK_PROTECTED.includes(app),
         onReorder: (keys) => {
             // DOM 里只有可见图标；被禁用应用的收藏位必须保留，
             // 否则一次拖拽就会把隐藏项挤出收藏顺序，重新启用后无法回到原位。
@@ -2472,6 +2632,8 @@ function init() {
     document.addEventListener("plugin-enabled-change", syncRunningApps);
     // 办公套件切换品牌包（iWork/Office）时重取图标
     window.addEventListener("deskly-brand-pack-changed", refreshIconsFromRegistry);
+    // 插件经 window.Deskly.icons.set 替换图标后，重解析并校准 Dock 图标。
+    document.addEventListener("deskly-icon-changed", scheduleIconRefresh);
     document.addEventListener("languagechange", refreshDockLabels);
 }
 
@@ -2605,8 +2767,12 @@ function DockAnimation() {
         })();
         const mouse = isSide() ? mouseY : mouseX;
         icons.forEach((img) => {
-            const size = getSize(img, baseWidth);
-            if (!overDock) { size.target = baseWidth; return; }
+            // 画面归一化系数：把不同来源图标的可见内容统一到同一占比。
+            // 悬停放大按同一系数缩放，放大前后视觉大小一致。
+            const art = iconArtScales.get(img) || 1;
+            const base = baseWidth * art;
+            const size = getSize(img, base);
+            if (!overDock) { size.target = base; return; }
             // 底部程序坞按水平距离、侧边程序坞按垂直距离计算放大
             const rect = img.getBoundingClientRect();
             const center = isSide() ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
@@ -2614,15 +2780,16 @@ function DockAnimation() {
             if (distance < mouseRange) {
                 const distanceRatio = distance / mouseRange;
                 const scale = 1 + (maxScale - 1) * Math.sin((1 - distanceRatio) * Math.PI / 2);
-                size.target = baseWidth * scale;
+                size.target = base * scale;
             } else {
-                size.target = baseWidth;
+                size.target = base;
             }
         });
         // 2) 插值写入（写 style）：全部图标到位后停止循环，杜绝 rAF 空转与每帧数组分配
         let animating = false;
         icons.forEach((img) => {
-            const size = getSize(img, baseWidth);
+            const art = iconArtScales.get(img) || 1;
+            const size = getSize(img, baseWidth * art);
             const diff = size.target - size.width;
             if (Math.abs(diff) > 0.1) {
                 size.width += diff * lerpSpeed;
@@ -2641,7 +2808,7 @@ let activeStackApp = null; // 当前栈对应的图标名，用于锚点二次�
 function openStack(app, img) {
     // 锚点再点一次 = 收起。原实现无条件"先关后开"，且全局关闭监听挂在捕获阶段
     // 先于图标自身处理，点图标永远是"关了又开"，栈无法用自己的图标关闭
-    // （与 datetime_popover 的 _attachGlobalClose 同一问题模式、同一修法）。
+    // （与 datetime-popover 的 _attachGlobalClose 同一问题模式、同一修法）。
     if (activeStack && activeStackApp === app) {
         closeStack();
         return;

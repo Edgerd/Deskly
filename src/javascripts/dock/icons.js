@@ -31,6 +31,7 @@ export const appToPlugin = {
     "文本编辑": "notepad",
     "Safari浏览器": "safari",
     "VS Code": "vs_code",
+    "时钟": "clock",
 };
 
 // macOS 图标文件名映射：中文逻辑名 → assets/icons 下的文件名（PNG）；文件夹类位于 folder/
@@ -89,6 +90,7 @@ export const STATIC_APP_ICONS = Object.freeze({
     "照片": modFile("photos", "Photos.webp"),
     "文本编辑": modFile("notepad", "TextEdit.webp"),
     "VS Code": modFile("vs_code", "icon.webp"),
+    "时钟": modFile("clock", "Clock.webp"),
     "Mac 使用手册": modFile("manual", "Manual.webp"),
     "办公": modFile("office", "Office.webp"),
     "文稿": modFile("office", "Pages.webp"),
@@ -158,6 +160,21 @@ function cachedIconFor(app) {
  * @param {string} app 应用身份名（img.alt / 窗口 id）
  * @returns {string} 图标 URL
  */
+/**
+ * 程序坞专用的时钟图标改写：时钟在 Dock 里按原版 macOS 行为不画秒针，
+ * 启动台 / 桌面等其它位置照常显示秒针。clock-service 写入的是带秒针的帧路径
+ * （./mods/clock/icons/clock-HHMM.svg），这里只在 Dock 的解析入口把它映射到
+ * 同名的无秒针版本（./mods/clock/icons/nosecond/clock-HHMM.svg）。
+ * 其它路径（静态回退 webp、非时钟应用）原样返回。
+ * @param {string} src 图标路径
+ * @returns {string} Dock 实际使用的图标路径
+ */
+function dockClockSrc(src) {
+    if (typeof src !== "string") return src;
+    const match = /^(\.\/mods\/clock\/icons\/)(clock-\d{4}\.svg)$/.exec(src);
+    return match ? `${match[1]}nosecond/${match[2]}` : src;
+}
+
 export function getIcon(app) {
     if (app === "废纸篓") return getTrashIcon();
     if (resolved.has(app)) return resolved.get(app);
@@ -178,6 +195,7 @@ export function getIcon(app) {
     if (!src) src = cachedIconFor(app);
     if (!src) src = GENERIC_APP_ICON;
 
+    src = dockClockSrc(src);
     resolved.set(app, src);
     return src;
 }

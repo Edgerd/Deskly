@@ -102,6 +102,20 @@ export function buildAppMenuItems(app, ctx) {
     }
     if (running && !isTrash) {
         items.push({ label: t("dock.forceQuit", "强制退出"), action: actions.forceQuit });
+        // macOS：运行中的应用可以「隐藏」，把它的窗口收起而不退出。
+        items.push({ label: t("dock.hideApp", "隐藏"), action: actions.hide });
+    }
+
+    // 普通应用（非废纸篓 / 非下载文件夹）：显示简介、在访达中显示、登录时打开。
+    if (state.isApp) {
+        items.push({ type: "separator" });
+        items.push({ label: t("dock.showInfo", "显示简介"), action: actions.showInfo });
+        items.push({ label: t("dock.showAppInFinder", "在访达中显示"), action: actions.showInFinder });
+        items.push({
+            label: t("dock.loginAtStart", "登录时打开"),
+            checked: state.loginAtStart === true,
+            action: actions.toggleLoginAtStart,
+        });
     }
 
     if (!state.protected && !isTrash) {

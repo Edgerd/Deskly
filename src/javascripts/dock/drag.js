@@ -14,7 +14,9 @@
 
 import { Z } from "../zindex.js";
 
-const DRAG_THRESHOLD = 5;
+// 与 dock.js 长按窗口条在 >8px 时取消的阈值保持一致，
+// 避免慢速拖动的 5–8px 区间里既出现拖影又弹出窗口条。
+const DRAG_THRESHOLD = 8;
 const OUTSIDE_MARGIN = 44;
 
 /** 减少动态效果时不做粒子动画。 */
@@ -205,8 +207,32 @@ export function createDockDrag(options) {
             }
         }
         const ref = siblings[index] || null;
-        if (state.container.nextElementSibling !== ref) {
-            favoritesEl.insertBefore(state.container, ref);
+        if (state.container.nextElementSibling === ref) return;
+
+        // FLIP：先记录重排前各图标的位置，DOM 移动后用 transform 反向补偿并回弹，
+        // 得到 macOS 那种平滑滑动排序，而不是瞬间跳位。被拖动的图标由 ghost 跟随，
+        // 不参与补间；用 Web Animations API 播放，自动清理且不污染内联样式。
+        const movers = Array.from(favoritesEl.children);
+        const firstRects = new Map(movers.map((el) => [el, el.getBoundingClientRect()]));
+
+        favoritesEl.insertBefore(state.container, ref);
+
+        if (typeof state.container.animate === "function") {
+            movers.forEach((el) => {
+                if (el === state.container) return;
+                const first = firstRects.get(el);
+                const last = el.getBoundingClientRect();
+                const dx = first.left - last.left;
+                const dy = first.top - last.top;
+                if (!dx && !dy) return;
+                el.animate(
+                    [
+                        { transform: `translate(${dx}px, ${dy}px)` },
+                        { transform: "translate(0, 0)" },
+                    ],
+                    { duration: 220, easing: "cubic-bezier(0.25, 1, 0.5, 1)" }
+                );
+            });
         }
     }
 

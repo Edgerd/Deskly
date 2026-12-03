@@ -149,6 +149,8 @@ function buildItem(entry) {
             if (!parsed || !el.isConnected) return;
             const icon = getIconForName(parsed.appId);
             if (icon) img.src = icon;
+            // 记下目标应用：图标覆盖变化（例如时钟应用随真实时间换帧）时能就地换图
+            el.dataset.appId = parsed.appId || "";
         }).catch(() => {});
     } else {
         label.textContent = entry.name;
@@ -320,7 +322,14 @@ function startRename(entry) {
     sel.removeAllRanges();
     sel.addRange(range);
 
+    // BUG-09：keydown/blur 必须是具名且成对清理，否则「重命名→点空白提交」
+    // 只会移除 once 的 blur、留下 keydown 闭包；多次改名后按 Enter，旧闭包全部触发。
+    let finished = false;
     const finish = async (commit) => {
+        if (finished) return;
+        finished = true;
+        nameEl.removeEventListener("keydown", onKey);
+        nameEl.removeEventListener("blur", onBlur);
         nameEl.contentEditable = "false";
         interacting = false;
         const newName = nameEl.textContent.trim();
@@ -340,11 +349,13 @@ function startRename(entry) {
             if (dialog) dialog.alert(i18n.t("desktop.renameFailed", "重命名失败"), err.message || String(err));
         }
     };
-    nameEl.addEventListener("blur", () => finish(true), { once: true });
-    nameEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
-        if (e.key === "Escape") { e.preventDefault(); nameEl.removeEventListener("blur", finish); finish(false); }
-    });
+    const onBlur = () => finish(true);
+    const onKey = (e) => {
+        if (e.key === "Enter") { e.preventDefault(); finish(true); }
+        if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    };
+    nameEl.addEventListener("blur", onBlur);
+    nameEl.addEventListener("keydown", onKey);
 }
 
 /* ── 新建文件夹 / 新建条目的落位 ── */
@@ -1101,6 +1112,10 @@ const menuHooks = {
 
 document.addEventListener("drop", (event) => {
     event.preventDefault();
+    // BUG-02：只消费落在桌面背景上的原生拖放。Dock、应用窗口、启动台等区域的
+    // drop 由各自处理器负责，它们常只 preventDefault 不阻止冒泡；若桌面再处理
+    // 一遍，同一批文件就会双写（既进 /废纸篓 又在 /桌面 生成幽灵图标）。
+    if (!isDesktopBackground(event.target)) return;
     event.stopPropagation();
     const items = event.dataTransfer && event.dataTransfer.items;
     if (!items) return;
@@ -1130,6 +1145,21 @@ async function persistDroppedFile(file) {
 }
 
 /* ── 启动 ── */
+
+// 图标覆盖变化（例如时钟应用随真实时间换帧）：把指向该应用的桌面快捷方式换上新图标，
+// 不重排桌面，图标位置保持不动。
+document.addEventListener("deskly-icon-changed", (event) => {
+    const changed = (event && event.detail && event.detail.id) || "";
+    if (changed && changed !== "clock") return;
+    for (const el of itemEls.values()) {
+        const appId = el.dataset.appId;
+        if (!appId) continue;
+        const img = el.querySelector("img");
+        if (!img) continue;
+        const icon = getIconForName(appId);
+        if (icon) img.src = icon;
+    }
+});
 
 FS.watch(DESKTOP_PATH, () => scheduleRender());
 OSFS.init().then(() => render()).catch((err) => console.warn("[desktop] 初始化失败：", err));

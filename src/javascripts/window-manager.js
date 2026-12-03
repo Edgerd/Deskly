@@ -197,6 +197,27 @@ export function readDeclaration(el) {
 }
 
 /**
+ * 强制窗口根使用 absolute 定位。
+ * .window 基类（assets/stylesheets/ui/window.css）是 position:absolute，窗口位置由内核写内联
+ * left/top 管理。插件样式表若把根元素改成 relative/static/fixed，内联 left/top 就会失效或
+ * 偏移错位，窗口会掉进文档流底部（表现为「窗口压在程序坞下面 / 被屏幕下边缘截断」）。
+ * 这里在内核侧回收定位权，插件无法再破坏窗口定位。
+ * @param {HTMLElement} el 窗口根元素
+ */
+function enforceWindowPosition(el) {
+  let computed = "";
+  try {
+    computed = window.getComputedStyle(el).position || "";
+  } catch (e) {
+    computed = "";
+  }
+  if (computed && computed !== "absolute" && computed !== "fixed") {
+    console.warn(`[wm] 窗口根的 position:${computed} 会破坏窗口定位，已强制改回 absolute`);
+    el.style.position = "absolute";
+  }
+}
+
+/**
  * 落实窗口声明（尺寸 / 边界 / 能力开关 / 居中 / NW-1~NW-6 新键），并同步红绿灯禁用态。
  * 应用侧 data-window 覆盖内核侧 manifest.window：应用是尺寸的权威。
  * @param {HTMLElement} el 窗口根元素
@@ -207,6 +228,11 @@ export function applyConfig(el, kernelConf = {}) {
   if (!isWindowElement(el)) return {};
   const declared = readDeclaration(el);
   const conf = { ...kernelConf, ...declared };
+
+  // 定位上下文由内核权威：.window 基类是 position:absolute，靠内联 left/top 定位。
+  // 插件样式若把根元素改成 relative/static，left/top 会退化成「静态位置之上的偏移」，
+  // 窗口便掉进文档流底部（常被误看成「压在程序坞下面」）。这里强制回收。
+  enforceWindowPosition(el);
 
   if (Number.isFinite(conf.width)) el.style.width = `${conf.width}px`;
   if (Number.isFinite(conf.height)) el.style.height = `${conf.height}px`;
@@ -277,7 +303,9 @@ export function configure(target, conf = {}) {
   // 已打开的窗口要立刻跟上：缩放态/全屏态下保留状态框，只把尺寸套进去
   const rec = records.get(el);
   if (rec && (rec.zoomed || rec.tiled)) {
-    setZoom(el, true);
+    // setZoom 第二参是 opts 对象；传 true 会让 opts.on 为 undefined，
+    // 反而把已缩放/分屏的窗口还原（WM-01）。
+    setZoom(el, { on: true });
   } else if (rec && rec.fullscreen) {
     applyFrame(el, displayFrame(), { animate: true });
   } else if (conf.width !== undefined || conf.height !== undefined) {
@@ -962,11 +990,26 @@ export function init() {
   // 出栈由 release 负责，这里不再重复 splice（会误删相邻窗口）。
   const observer = new MutationObserver(() => {
     let changed = false;
+    const orphanPlugins = [];
     for (let i = stack.length - 1; i >= 0; i -= 1) {
-      if (!stack[i].isConnected) {
-        release(stack[i]);
+      const el = stack[i];
+      if (!el.isConnected) {
+        // 插件自己或「强制退出」摘掉的窗口不会走 close()，也就不会触发
+        // releaseResources → unloadApp。这里补一次卸载，否则脚本 / CSSOM /
+        // 订阅与缓存会一直挂着。close() 路径先 release 出栈再 remove DOM，
+        // 元素已不在 stack 中，故不会与这里重复。
+        const pid = el.dataset.pluginId;
+        if (pid) orphanPlugins.push([pid, el.dataset.appId || pid]);
+        release(el);
         changed = true;
       }
+    }
+    if (orphanPlugins.length) {
+      import("./plugin-manager.js").then(({ unloadApp }) => {
+        for (const [pid, appId] of orphanPlugins) {
+          try { unloadApp(pid, appId); } catch (err) { console.warn("[wm] 卸载失联插件失败:", pid, err); }
+        }
+      }).catch((err) => console.warn("[wm] 插件管理器不可用:", err));
     }
     if (changed) {
       commitStack();

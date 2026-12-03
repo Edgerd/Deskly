@@ -231,7 +231,10 @@ export function clampDrag(x, y, size) {
   const minX = KEEP_VISIBLE - size.w;
   const maxX = window.innerWidth - KEEP_VISIBLE;
   const minY = vf.top;
-  const maxY = window.innerHeight - 24;
+  // 下沿不许压进程序坞：vf.bottom 是程序坞占用的视口底边（底部程序坞时为 dock 顶边，
+  // 侧边程序坞时为 0，行为不变）。至少留 24px 可见，避免窗口整个沉到程序坞后面。
+  const bottomLimit = Math.max(vf.top, window.innerHeight - vf.bottom);
+  const maxY = Math.max(minY, bottomLimit - Math.min(size.h, 24));
   return {
     x: Math.max(minX, Math.min(x, maxX)),
     y: Math.max(minY, Math.min(y, maxY)),

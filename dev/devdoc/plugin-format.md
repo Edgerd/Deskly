@@ -161,7 +161,7 @@ mods/{id}/
 2. `./mods/<id>/icon.png` —— 目录约定兜底，文件不存在时由调用方的 `img.onerror` 落到 `GENERIC_APP_ICON`。
 
 历史上这里还夹着一张 `PLUGIN_ICON` 人工映射表（内置插件的 id → `assets/icons/X.png`）。
-它存在的唯一理由是内置插件不写 `manifest.icon`；现在 14 个内置插件全部把图标带在自己
+它存在的唯一理由是内置插件不写 `manifest.icon`；现在 16 个内置插件全部把图标带在自己
 目录里（ZIP 安装要求插件目录自包含），映射表已删。
 
 `manifest.icon` 的解析规则（`resolveManifestIcon()`）：

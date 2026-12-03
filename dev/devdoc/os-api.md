@@ -27,7 +27,7 @@
 
 - **敏感**的只有 4 类外加 `system-patch:*`（`api-grants.js:73`）：改默认应用、跨应用窗口样式、
   主题包、文件存储。其余（读文件、启动应用、小组件、动态图标、自身样式）**装时就激活**、不弹窗 ——
-  否则 14 个内置插件开机各弹一轮。
+  否则 16 个内置插件开机各弹一轮。
 - **未声明的能力直接拒绝**：返回 `{ok:false, denied:true, reason:"未授权：…"}`，
   不会弹「要不要授权」，因为能弹窗就等于声明没有意义。
 - 内置插件与 ZIP 走**同一个授权入口**（都经 `app-registry.js:55` 的 `registerPlugin`），
@@ -1008,21 +1008,27 @@ window.addEventListener("plugin-unload", () => offLang());
 > 替第三方插件改名**。给新应用加显示名：往四份 `assets/locales/*.json` 的顶层 `apps` 里补 `apps.<id>`
 > 即可（多应用套件走 `apps.<id>.name` + `apps.<id>.<子应用>`）。身份串永远不要翻译。
 
-### 6.5 还没实现的部分
+### 6.5 已落地的能力（原提示词 4–7）
 
-以下分组**已占位但返回 `{ok:false, reason:"未实现（改造提示词 N）"}`**，别照着
-`底层API改造分段提示词.md` 写代码，那文档描述的是目标态：
+以下分组此前是占位桩，**现已全部落地**，都以统一信封返回、不抛错。旧资料把它们列为
+「未实现（改造提示词 N）」是过时描述，以本节和 `meta.permissions()` 的 `implemented` 为准：
 
-| 分组 | 状态 | 出处 |
+| 分组 | 状态 | 落点 / 权限 |
 |------|------|------|
-| `Deskly.widgets.*` | 未实现（提示词 4） | `os-api.js:216` |
-| `Deskly.windows.style.set` / `applyTheme` | 未实现（提示词 5） | `os-api.js:224` |
-| `Deskly.icons.set` | 未实现（提示词 6） | `os-api.js:231` |
-| `Deskly.system.patch.*` | 未实现（提示词 7） | `os-api.js:234` |
+| `Deskly.widgets.*` | 已实现 | 委托 `widgets/host.js`，`guard("widgets")`，`on/emit` 自动加 `widgets:` 前缀 |
+| `Deskly.windows.style.set` / `applyTheme` | 已实现 | `window-manager.configure` + `appearance.setTheme`；`window-style:self`（红绿灯另需 `window:chrome`）/ `theme:apply` |
+| `Deskly.icons.set` / `get` | 已实现 | `plugin-manager` 图标覆盖层 + 广播刷新；`dynamic-icons`，src 限本插件目录 |
+| `Deskly.system.patch.apply` / `remove` / `list` | 部分实现 | 登记式补丁：`finderbar` / `menu` 已开放（`system-patch:finderbar` / `:menu`）；`dock` / `desktop` / `wallpaper` 仍返回 `UNIMPLEMENTED` |
 
-提示词 7 落地前，改顶栏与菜单仍走既有的**登记式**接口：`registerFinderbarIcon()`
-（`finderbar.js:819`，需在 `plugin-unload` 里 `unregisterFinderbarIcon()`，卸载不会自动摘）
-与 `window.__menuActions`（`finderbar.js:1243`，加的键必须自己 `delete`）。
+`system.patch` 采用**登记式**而非直接改 DOM：每条补丁带 owner 与回滚函数，重复 `apply`
+报 `INVALID_ARG`，`remove` 精确回滚且校验归属，仍在注册表之上工作：
+
+- 顶栏图标补丁 → `registerFinderbarIcon()` / `unregisterFinderbarIcon()`（`finderbar.js`），
+  由 `system.patch` 统一登记，插件无需自己关心卸载回收；
+- 菜单命令补丁 → `window.__menuActions` 命名键，由 `ui/menuCommands.js` 分发，补丁 `dispose` 时删除。
+
+未开放的 `dock / desktop / wallpaper` 暂无可审计的可逆补丁方案，`window-style:others`
+（跨应用改样式）同样有意不开放；调用返回 `{ok:false, code:"UNIMPLEMENTED"}`。
 
 ---
 

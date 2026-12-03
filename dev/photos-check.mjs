@@ -1,8 +1,15 @@
 /**
  * dev/photos-check.mjs — 第 4 期探针：照片库 FS 后端（/Picture/ 扫描、导入落库、
- * 删除进废纸篓、缩略图进 AppData、外部挂载只读与越界拒绝）。不开浏览器。
+ * 删除进废纸篓、缩略图进 AppData、外部挂载只读与越界拒绝）+ 回忆合集规则。
+ * 不开浏览器。
  * 用法：`node dev/photos-check.mjs`（有问题退出码 1 并逐条列出）
  */
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const KEY_PATHS = { virtualfiles: "path", handles: "key" };
 
@@ -203,6 +210,75 @@ await eq("外部媒体可读", await (await store.getMedia(extItems.find((f) => 
 await throwsCode("外部项目禁止写入", () => store.putMedia(extItems[0].id, "x"), "EREADONLY");
 await throwsCode("外部项目禁止删除", () => store.deleteMedia([extItems[0].id]), "EREADONLY");
 await throwsCode("伪造 ext id 同样被拒", () => store.putMedia("ext://m1/fake.jpg", "x"), "EREADONLY");
+
+/* ══ 六 回忆合集规则（直接跑 mods/photos/script.js 里的真实源码） ══ */
+
+{
+    const src = readFileSync(join(REPO_ROOT, "mods", "photos", "script.js"), "utf8");
+    /** 从源码里截出某个函数声明（含其花括号体）。 */
+    const extract = (name) => {
+        const start = src.indexOf(`function ${name}(`);
+        if (start < 0) throw new Error(`找不到函数 ${name}`);
+        const bodyStart = src.indexOf("{", start);
+        let depth = 0;
+        for (let i = bodyStart; i < src.length; i += 1) {
+            const ch = src[i];
+            if (ch === "{") depth += 1;
+            else if (ch === "}") {
+                depth -= 1;
+                if (depth === 0) return src.slice(start, i + 1);
+            }
+        }
+        throw new Error(`函数 ${name} 花括号不配对`);
+    };
+    // buildMemoryCollections 内部用到 sameMonth，必须一并截出
+    const helperSrc = [extract("sortByDate"), extract("sameMonth"), extract("buildMemoryCollections")].join("\n");
+    const buildMemoryCollections = new Function(
+        "T",
+        `${helperSrc}\nreturn buildMemoryCollections;`,
+    )((key, fallback) => fallback || key);
+
+    const REF = new Date("2026-11-28T12:00:00Z");
+    const DAY = 24 * 60 * 60 * 1000;
+    const img = (id, date, extra = {}) => ({
+        id, name: `${id}.jpg`, type: "image", date, favorite: false, deleted: false, ...extra,
+    });
+    const vid = (id, date, extra = {}) => ({
+        id, name: `${id}.mp4`, type: "video", date, favorite: false, deleted: false, ...extra,
+    });
+    const keysOf = (items) => buildMemoryCollections(items, REF).map((c) => c.key);
+
+    await ok("回忆：近 30 天 8 张 → 最近的日子", keysOf(
+        Array.from({ length: 8 }, (_, i) => img(`a${i}`, new Date(REF.getTime() - i * DAY).toISOString())),
+    ).includes("recent-days"));
+
+    await ok("回忆：去年今日 ±3 天 → 去年今日", keysOf([
+        img("ly", new Date(2025, 10, 26, 9).toISOString()),
+        img("ly2", new Date(2025, 10, 29, 9).toISOString()),
+    ]).includes("last-year"));
+
+    await ok("回忆：近 7 天 5 张 → 这一周", keysOf(
+        Array.from({ length: 5 }, (_, i) => img(`w${i}`, new Date(REF.getTime() - i * DAY).toISOString())),
+    ).includes("recent-week"));
+
+    const saturday = new Date(2026, 10, 21, 10); // 周六
+    const weekendItems = Array.from({ length: 4 }, (_, i) => img(`s${i}`, new Date(saturday.getTime() + i * 3600e3).toISOString()));
+    await ok("回忆：某个周六 4 张 → 周末时光", keysOf(weekendItems).some((k) => k.startsWith("weekend-")));
+    const weekendCard = buildMemoryCollections(weekendItems, REF).find((c) => c.key.startsWith("weekend-"));
+    await ok("回忆：周末卡标题带当天日期", !!weekendCard && weekendCard.title.includes("11 月 21 日"));
+
+    await ok("回忆：3 个视频 → 视频集锦", keysOf([
+        vid("v1", "2026-06-01T00:00:00Z"), vid("v2", "2026-06-02T00:00:00Z"), vid("v3", "2026-06-03T00:00:00Z"),
+    ]).includes("videos"));
+
+    await ok("回忆：没有规则命中 → 兜底我的照片", keysOf([img("solo", "2019-03-04T00:00:00Z")]).includes("my-photos"));
+    await eq("回忆：空图库没有合集", keysOf([]), []);
+    await eq("回忆：已删除素材被排除", keysOf([img("d1", new Date(REF.getTime() - DAY).toISOString(), { deleted: true })]), []);
+
+    const many = Array.from({ length: 120 }, (_, i) => img(`m${i}`, new Date(REF.getTime() - i * 3600e3).toISOString()));
+    const manyCols = buildMemoryCollections(many, REF);
+    await ok("回忆：每卡不超过 100 张", manyCols.every((c) => c.items.length <= 100));
+}
 
 console.log(`${count - fails}/${count} 通过`);
 process.exit(fails ? 1 : 0);

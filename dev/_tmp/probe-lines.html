@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;font:12px monospace}pre{white-space:pre-wrap}</style></head>
+<body><pre id="out">running…</pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = [];
+const W = 900, H = 506;
+try {
+  const { createPptEngine } = await import("/mods/office/ppt-engine.js");
+  const { renderTextBody } = await import("/mods/office/vendor/pptx-browser/src/render.js");
+  const { parseXml, g1 } = await import("/mods/office/vendor/pptx-browser/src/utils.js");
+  const res = await fetch("/dev/_tmp/note.pptx");
+  const eng = createPptEngine({});
+  await eng.parse(new Uint8Array((await res.arrayBuffer())));
+  await document.fonts.ready;
+
+  const r = eng.renderer;
+  const scale = W / 12192000;
+  const xml = await r.getSlideXml ? null : null;
+  // pull raw slide xml from renderer files
+  const files = r._files || {};
+  const slideXml = await files['ppt/slides/slide3.xml'].async('string');
+  const doc = parseXml(slideXml);
+  const sps = Array.from(doc.getElementsByTagName('*')).filter(e => e.localName === 'sp');
+  const themeColors = r.themeColors || {};
+
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const real = c.getContext('2d');
+
+  function analyze(sp, label) {
+    const calls = [];
+    const proxy = new Proxy(real, {
+      get(t, p) {
+        if (p === 'fillText') return (text, x, y) => { calls.push({ text: String(text), x, y }); t.fillText(text, x, y); };
+        if (p === 'strokeText') return (text, x, y) => { calls.push({ text: String(text), x, y, stroke: true }); t.strokeText(text, x, y); };
+        const v = t[p];
+        return typeof v === 'function' ? v.bind(t) : v;
+      },
+      set(t, p, v) { t[p] = v; return true; },
+    });
+    const spPr = Array.from(sp.children).find(x => x.localName === 'spPr');
+    const xf = Array.from(spPr.children).find(x => x.localName === 'xfrm');
+    const off = Array.from(xf.children).find(x => x.localName === 'off');
+    const ext = Array.from(xf.children).find(x => x.localName === 'ext');
+    const x = +off.getAttribute('x'), y = +off.getAttribute('y'), cx = +ext.getAttribute('cx'), cy = +ext.getAttribute('cy');
+    const txBody = Array.from(sp.children).find(x => x.localName === 'txBody');
+    renderTextBody(proxy, txBody, x * scale, y * scale, cx * scale, cy * scale, scale, themeColors, {}, 1800);
+    // group by y
+    const byY = new Map();
+    for (const call of calls) {
+      const key = Math.round(call.y * 10) / 10;
+      if (!byY.has(key)) byY.set(key, []);
+      byY.get(key).push(call);
+    }
+    const rows = [...byY.entries()].sort((a, b) => a[0] - b[0]).map(([y, arr]) => {
+      const text = arr.map(a => a.text).join('');
+      return `y=${y.toFixed(1)} (${(y / H * 100).toFixed(2)}%) x0=${Math.min(...arr.map(a => a.x)).toFixed(1)} w=${(Math.max(...arr.map(a => a.x + 1)) - Math.min(...arr.map(a => a.x))).toFixed(1)} | ${text.slice(0, 48)}`;
+    });
+    log.push(`--- ${label} box y%=${(y / 6858000 * 100).toFixed(2)} h%=${(cy / 6858000 * 100).toFixed(2)} fills=${calls.length} rows=${rows.length}`);
+    log.push(rows.join('\n'));
+  }
+
+  for (const sp of sps) {
+    const nv = Array.from(sp.getElementsByTagName('*')).find(e => e.localName === 'cNvPr');
+    const name = nv.getAttribute('name');
+    if (/^文本框 (4|19|5|20|21|6|7|8|9|10)$/.test(name)) analyze(sp, name);
+  }
+} catch (e) {
+  log.push('ERROR ' + (e && e.stack || e));
+}
+out.textContent = log.join('\n');
+document.title = 'done';
+</script>
+</body></html>

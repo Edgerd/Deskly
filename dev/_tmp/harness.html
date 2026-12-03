@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe</title></head><body>
+<pre id="out">running</pre>
+<script type="module">
+const log = [];
+const out = document.getElementById("out");
+const say = (m) => { log.push(String(m)); out.textContent = log.join("\n"); };
+window.onerror = (e) => say("WINDOW-ERROR: " + e);
+try {
+  await import("/assets/vendor/jszip.min.js");
+  const { createPptEngine } = await import("/mods/office/ppt-engine.js");
+  const { renderSlideCanvas } = await import("/mods/office/ppt-canvas.js");
+  const res = await fetch("/dev/_tmp/note-small.pptx");
+  const buf = new Uint8Array(await res.arrayBuffer());
+  say("bytes=" + buf.length);
+  const eng = createPptEngine();
+  const model = await eng.parse(buf);
+  say("slides=" + model.slides.length + " page=" + JSON.stringify(model.page));
+  say("renderer=" + !!eng.renderer + " native=" + eng.native);
+  const c = document.createElement("canvas");
+  document.body.appendChild(c);
+  const info = await renderSlideCanvas(eng.renderer, 0, c, 1280, {});
+  say("canvas=" + JSON.stringify(info));
+  const ctx = c.getContext("2d");
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  let nonWhite = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i+1] < 250 || d[i+2] < 250) nonWhite++;
+  say("nonWhiteRatio=" + (nonWhite / (d.length / 4)).toFixed(3));
+  // 采样中心像素
+  const px = (x,y) => { const p = ctx.getImageData(x,y,1,1).data; return [p[0],p[1],p[2],p[3]].join(","); };
+  say("center=" + px(640,360) + " topleft=" + px(20,20) + " right=" + px(1100,300));
+  say("DONE");
+} catch (e) { say("ERROR: " + (e && e.stack || e)); }
+</script></body></html>

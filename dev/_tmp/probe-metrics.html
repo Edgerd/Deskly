@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;font:13px monospace}pre{white-space:pre-wrap}</style></head>
+<body><pre id="out">running…</pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = [];
+try {
+  const { createPptEngine } = await import("/mods/office/ppt-engine.js");
+  const res = await fetch("/dev/_tmp/note.pptx");
+  const buf = await res.arrayBuffer();
+  const eng = createPptEngine({});
+  await eng.parse(new Uint8Array(buf));
+  log.push("embeddedFonts: " + eng.embeddedFonts.map(f => `${f.typeface}=${f.status}`).join(", "));
+  await document.fonts.ready;
+
+  const c = document.createElement('canvas');
+  c.width = 100; c.height = 100;
+  const ctx = c.getContext('2d');
+  const scale = 900 / 12192000;
+  const szPx = 2800 * 127 * scale;
+  const fonts = [
+    ['Source Han Serif CN Heavy', 900],
+    ['黑体', 900],
+    ['Source Han Serif CN Medium', 400],
+    ['玄宗体', 400],
+    ['sans-serif', 400],
+  ];
+  log.push(`szPx(28pt @900w) = ${szPx.toFixed(2)}px`);
+  for (const [fam, w] of fonts) {
+    const avail = document.fonts.check(`16px "${fam}"`);
+    ctx.font = `${w} ${szPx}px "${fam}", sans-serif`;
+    const m = ctx.measureText('江城子密州出猎');
+    log.push(`${fam} (avail=${avail}): width=${m.width.toFixed(2)} fAsc=${(m.fontBoundingBoxAscent||0).toFixed(2)} fDesc=${(m.fontBoundingBoxDescent||0).toFixed(2)} actAsc=${(m.actualBoundingBoxAscent||0).toFixed(2)} actDesc=${(m.actualBoundingBoxDescent||0).toFixed(2)} sum/em=${(((m.fontBoundingBoxAscent||0)+(m.fontBoundingBoxDescent||0))/szPx).toFixed(3)}`);
+  }
+  // letterSpacing support check
+  log.push('ctx.letterSpacing supported = ' + ('letterSpacing' in ctx));
+  ctx.font = `${900} ${szPx}px "Source Han Serif CN Heavy", sans-serif`;
+  const w0 = ctx.measureText('江城子').width;
+  ctx.letterSpacing = `${(-2 / 72) * 67.5}px`;
+  const w1 = ctx.measureText('江城子').width;
+  ctx.letterSpacing = '0px';
+  log.push(`letterSpacing -2pt: ${w0.toFixed(2)} -> ${w1.toFixed(2)}`);
+} catch (e) {
+  log.push("ERROR " + (e && e.stack || e));
+}
+out.textContent = log.join("\n");
+document.title = "done";
+</script>
+</body></html>

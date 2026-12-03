@@ -33,7 +33,9 @@ class FakeNode {
     remove() { }
     addEventListener() { }
     removeEventListener() { }
-    querySelector() { return null; }
+    // 与 static-check.mjs 语义一致：返回替身节点而非 null。
+    // 内核里大量 `x.querySelector(...)` 链式取值，读成 null 会把 TypeError 吞成「通过」的假绿。
+    querySelector() { return new FakeNode("div"); }
     querySelectorAll() { return []; }
     closest() { return null; }
     set textContent(v) { this._text = String(v); }

@@ -9,6 +9,7 @@
     "check:store": "node --experimental-vm-modules dev/store-check.mjs",
     "check:app-rules": "node dev/app-rules-check.mjs",
     "check:calc": "node dev/calc-check.mjs && node dev/calc-convert-check.mjs && node dev/calc-programmer-check.mjs",
+    "check:ppt": "node dev/office-ppt-roundtrip-check.mjs",
     "check:osfs": "node dev/osfs-check.mjs",
     "check:fs": "node dev/fs-check.mjs",
     "check:genie": "node dev/genie-check.mjs",
@@ -16,6 +17,6 @@
     "check:desktop": "node dev/desktop-check.mjs",
     "check:settings": "node dev/settings-harness.mjs && node dev/settings-fulltest.mjs",
     "check:probes": "node dev/security-probe.mjs && node dev/lock-gate-probe.mjs",
-    "check": "node dev/static-check.mjs && node --experimental-vm-modules dev/deep-check.mjs && node --experimental-vm-modules dev/store-check.mjs && node dev/app-rules-check.mjs && node dev/osfs-check.mjs && node dev/fs-check.mjs && node dev/genie-check.mjs && node dev/wm-check.mjs && node dev/desktop-check.mjs && node dev/settings-harness.mjs && node dev/settings-fulltest.mjs && node dev/security-probe.mjs && node dev/lock-gate-probe.mjs && node dev/calc-check.mjs && node dev/calc-convert-check.mjs && node dev/calc-programmer-check.mjs"
+    "check": "node dev/static-check.mjs && node dev/office-ppt-roundtrip-check.mjs && node --experimental-vm-modules dev/deep-check.mjs && node --experimental-vm-modules dev/store-check.mjs && node dev/app-rules-check.mjs && node dev/osfs-check.mjs && node dev/fs-check.mjs && node dev/genie-check.mjs && node dev/wm-check.mjs && node dev/desktop-check.mjs && node dev/settings-harness.mjs && node dev/settings-fulltest.mjs && node dev/security-probe.mjs && node dev/lock-gate-probe.mjs && node dev/calc-check.mjs && node dev/calc-convert-check.mjs && node dev/calc-programmer-check.mjs && node dev/desktop-interaction-check.mjs && node dev/changelog-check.mjs && node dev/photos-check.mjs && node dev/quicklook-check.mjs && node dev/shortcuts-check.mjs && node dev/dialog-probe.mjs && node dev/spotlight-probe.mjs && node dev/spotlight-bench.mjs"
   }
 }

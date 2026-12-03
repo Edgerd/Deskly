@@ -1,0 +1,7 @@
+paras 3
+0 pPr=  marL="0" marR="0" indent="0" algn="ctr" defTabSz="914400" rtl="0" eaLnBrk="1" fontAlgn="auto" latinLnBrk="0" hangingPunct="1" | runs= 4 | sz= {'2800'} | text= 江城子·密州出猎 （北宋·苏轼）
+1 pPr=  | runs= 30 | sz= {'2800'} | text=     老夫/聊发/少年狂，左/牵黄，右/擎苍，锦帽/貂裘，千骑/卷平冈。为报/ 倾城/随太守，亲/射虎，看/孙郎。
+2 pPr=  | runs= 26 | sz= {'2800'} | text=     酒酣/胸胆/尚开张。鬓/微霜，又/何妨！持节/云中，何日/遣冯唐？会/ 挽雕弓/如满月，西北/望，射/天狼。
+--- spc/ln:
+['lnSpc', 'spcBef', 'spcAft', 'lnSpc', 'lnSpc']
+['<a:bodyPr wrap="square" rtlCol="0" anchor="t"><a:spAutoFit/></a:bodyPr>']

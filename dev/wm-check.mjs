@@ -217,6 +217,8 @@ globalThis.window = {
         minWidth: el.style.minWidth || "", minHeight: el.style.minHeight || "",
         maxWidth: el.style.maxWidth || "", maxHeight: el.style.maxHeight || "",
         overflowX: "", overflowY: "",
+        // 定位上下文：窗口内核会读它来确认插件没有把窗口根改成 relative/static
+        position: el.style.position || "absolute",
         getPropertyValue: () => "",
     }),
 };
@@ -234,6 +236,7 @@ const sleep = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 // ── 内核装载（facade 求值即完成全部注入接线） ─────────────────────────────
 
 const wm = await import("../src/javascripts/window-manager.js");
+const { clampDrag } = await import("../src/javascripts/wm/frame.js");
 const relationsForProbe = await import("../src/javascripts/wm/relations.js");
 const { setTrafficLightsEnabled, getTrafficLights } = await import("../src/javascripts/ui/trafficLights.js");
 
@@ -283,6 +286,46 @@ probe("WAPI-07 新键（role/dragAxis/resizeAxis/aspectRatio/snap/fixed）解析
     assert.equal(c.fixed, true);
     assert.deepEqual(c.dragBounds, { x: 10, y: 20, w: 500, h: 400 });
 });
+
+// ── 窗口定位：插件不得把窗口根改成 relative/static ────────────────────────────
+
+{
+    const el = makeWindow("t-pos-rel", "width:400 height:300");
+    // 模拟插件样式表把窗口根写成 position:relative（内核必须回收定位权）
+    el.style.position = "relative";
+    wm.manage(el, {});
+    probe("窗口根被改成 relative 时强制改回 absolute", () => {
+        assert.equal(el.style.position, "absolute");
+    });
+    const el2 = makeWindow("t-pos-keep", "width:400 height:300");
+    el2.style.position = "absolute";
+    wm.manage(el2, {});
+    probe("窗口根本就是 absolute 时不乱改", () => {
+        assert.equal(el2.style.position, "absolute");
+    });
+}
+
+// ── 拖动约束：窗口下沿不得压进程序坞 ─────────────────────────────────────────
+
+{
+    // 程序坞在下方时占掉一条底边；visibleFrame 只在存在 .dockcontainer 时才扣它
+    const origGetByClass = globalThis.document.getElementsByClassName;
+    const fakeContainer = {
+        classList: { contains: () => false },
+        offsetWidth: 0,
+        offsetHeight: 90,
+    };
+    globalThis.document.getElementsByClassName = (name) => (name === "dockcontainer" ? [fakeContainer] : []);
+    const vf = wm.visibleFrame();
+    probe("程序坞在下方时 visibleFrame 扣出底边", () => {
+        assert.ok(vf.bottom > 0, `bottom=${vf.bottom}`);
+    });
+    probe("拖到底时窗口下沿不压进程序坞", () => {
+        const r = clampDrag(200, 10000, { w: 400, h: 300 });
+        assert.ok(r.y + 24 <= window.innerHeight - vf.bottom, `y=${r.y}`);
+    });
+    globalThis.document.getElementsByClassName = origGetByClass;
+}
 
 // ── WAPI-01：configure() 不再回中 ──────────────────────────────────────────
 

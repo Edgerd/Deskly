@@ -362,6 +362,14 @@ check(
     && !tileBase.includes("backdrop-filter")
 );
 
+/* ───────── 程序坞图标：画面归一化 ───────── */
+
+const iconArtwork = read("src/javascripts/icon-artwork.js");
+check("程序坞图标按实心画面归一化（不同来源的图标不再一大一小）", dock.includes("artworkScale(") && iconArtwork.includes("export function artworkScale"));
+check("归一化系数写进图标尺寸（悬停放大按同一基准）", dock.includes("iconArtScales.get(img)"));
+check("声明为 native 的图标跳过归一化", dock.includes('getIconRenderForName(app) === "native"'));
+check("归一化量不到像素时退回 1（不擅自缩小别的图标）", iconArtwork.includes("resolve(1)"));
+
 
 /* ───────── 结果 ───────── */
 

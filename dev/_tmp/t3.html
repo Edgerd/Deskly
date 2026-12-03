@@ -1,0 +1,6 @@
+<!doctype html><html><body><pre id="out"></pre><script type="module">
+const out=document.getElementById("out");const L=[];const say=m=>{L.push(String(m));out.textContent=L.join("\n");};
+const urls=["/manifest.json","/dev/fixtures/ppt-preservation.pptx","/dev/_tmp/part200k.bin","/dev/_tmp/note-small.bin","/dev/_tmp/note-small.pptx"];
+for(const u of urls){try{const r=await fetch(u);const b=await r.arrayBuffer();say(u+" -> "+r.status+" len="+b.byteLength+" ct="+r.headers.get("content-type"));}catch(e){say(u+" ERR "+e);}}
+say("DONE");
+</script></body></html>

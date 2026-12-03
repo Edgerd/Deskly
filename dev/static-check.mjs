@@ -16,7 +16,7 @@ const REPO = process.cwd().replace(/\\/g, "/");
 /** 第三方构建产物（mods/<id>/app）由构建脚本生成，不参与源码级 lint。 */
 const VENDOR_RE = /\/mods\/[^/]+\/app\//;
 
-function walk(dir, out = []) {
+function walk(dir, out = [], exts = /\.(js|mjs|css|html|json)$/) {
     let items = [];
     try { items = readdirSync(dir); } catch { return out; }
     items.forEach((name) => {
@@ -24,13 +24,16 @@ function walk(dir, out = []) {
         const full = join(dir, name);
         if (VENDOR_RE.test(full.replace(/\\/g, "/"))) return;
         const st = statSync(full);
-        if (st.isDirectory()) walk(full, out);
-        else if (/\.(js|mjs|css|html|json)$/.test(name)) out.push(full);
+        if (st.isDirectory()) walk(full, out, exts);
+        else if (exts.test(name)) out.push(full);
     });
     return out;
 }
 
 const files = walk(resolvePath(REPO, "src")).concat(walk(resolvePath(REPO, "mods")), walk(resolvePath(REPO, "assets", "locales")));
+// 根目录 index.html 承载了菜单的 data-i18n 引用，必须纳入 i18n 门禁扫描范围。
+const rootHtml = resolvePath(REPO, "index.html");
+if (existsSync(rootHtml)) files.push(rootHtml);
 const problems = [];
 const info = [];
 const posix = (p) => String(p).replace(/\\/g, "/");
@@ -141,20 +144,25 @@ langs.forEach((lang) => {
 });
 
 const usedI18nKeys = new Map();
-const dataI18nKeys = new Set();
+const dataI18nKeys = new Map();
 files.forEach((file) => {
     if (!/\.(html|js)$/.test(file)) return;
     const rel = posix(relative(REPO, file));
-    // 只对本次重写的范围负责：内核 + 系统设置插件。其它 mods 的历史用词不在门禁内
-    // （它们的既有惯例是 t("key","中文兜底")，缺兜底的旧问题另案处理，不在本次报告里刷噪音）。
-    if (!rel.startsWith("src/javascripts") && !rel.startsWith("mods/system-settings")) return;
+    // t() 无兜底调用只对本次重写的范围负责：内核 + 系统设置插件。其它 mods 的历史用词
+    // 不在门禁内（它们的既有惯例是 t("key","中文兜底")，缺兜底的旧问题另案处理）。
+    // data-i18n 引用不限范围：所有扫描到的 HTML/JS 都必须断言键在语言包里存在。
+    const checkUsed = rel.startsWith("src/javascripts") || rel.startsWith("mods/system-settings");
     const text = readFileSync(file, "utf8");
     // 站内既有惯例是 t("key", "中文兜底")：给了兜底就不会出现空白界面。
     // 真正会静默失效的是「无兜底 + 四语皆缺」，所以按有没有第二个实参来判。
-    [...text.matchAll(/(?:i18n\s*\.\s*)?\bt\(\s*["']([^"']+)["']\s*(,)?/g)].forEach((m) => {
-        if (!m[2] && !usedI18nKeys.has(m[1])) usedI18nKeys.set(m[1], rel);
+    if (checkUsed) {
+        [...text.matchAll(/(?:i18n\s*\.\s*)?\bt\(\s*["']([^"']+)["']\s*(,)?/g)].forEach((m) => {
+            if (!m[2] && !usedI18nKeys.has(m[1])) usedI18nKeys.set(m[1], rel);
+        });
+    }
+    [...text.matchAll(I18N_ATTR_RE)].forEach((m) => {
+        if (!dataI18nKeys.has(m[1])) dataI18nKeys.set(m[1], rel);
     });
-    [...text.matchAll(I18N_ATTR_RE)].forEach((m) => dataI18nKeys.add(m[1]));
 });
 /** 插件自带语言包（面板模块里的 messages）也算已定义，不参与内核 JSON 的缺失判定。 */
 const pluginKeys = new Set();
@@ -259,7 +267,13 @@ function withSize(set) { return set.size; }
     const inKernel = langs.some((lang) => locales[lang]?.has(key));
     if (!inKernel && !pluginKeys.has(key)) problems.push(`${where}：译文键 ${key} 无兜底且四个语言包都没有`);
 });
-info.push(`引用到的译文键 ${usedI18nKeys.size} 个（无兜底调用）+ data-i18n ${dataI18nKeys.size} 个`);
+/** data-i18n 门禁：每个 HTML/JS 里 data-i18n 引用的键必须在语言包中存在（否则界面静默空白）。 */
+[...dataI18nKeys.entries()].sort().forEach(([key, where]) => {
+    if (key.startsWith("ss.")) return; // 插件自带语言包，已按面板逐个校验
+    const inKernel = langs.some((lang) => locales[lang]?.has(key));
+    if (!inKernel && !pluginKeys.has(key)) problems.push(`${where}：data-i18n 引用的键 ${key} 在四个语言包里都不存在`);
+});
+info.push(`引用到的译文键 ${usedI18nKeys.size} 个（无兜底调用）+ data-i18n ${dataI18nKeys.size} 个（已逐一断言存在）`);
 
 // ── 5 模糊必须走系统令牌（lint 掉硬编码 blur） ─────────────────────────────
 /**
@@ -437,6 +451,152 @@ const defaultsBlock = (daText.match(/const SYSTEM_DEFAULTS = \{([\s\S]*?)\n\};/)
     }
 });
 info.push(`权限名 ${PERMISSION_NAMES.length} 条、内置插件 permissions 声明 ${modsIds.length} 个、默认应用出厂值 ${defaultsBlock.split("\n").filter((l) => l.includes('": "')).length} 条`);
+
+// ── 7b window.Deskly 落地门禁（API 完善计划 T6）────────────────────────────
+// 四处 pending 桩已落地；这几条守住「不回退」与计划里的验收结论：
+//  - pending() 只允许定义本身，不得再有方法用占位桩；
+//  - 动态权限判定（system-patch:<target>）只能用已开放的 target，且不能声明为未实现权限；
+//  - 已闭合的权限不得留在 UNIMPLEMENTED_PERMISSIONS 里（否则 meta.permissions() 会误报）。
+if ((osApiText.match(/\bpending\(/g) || []).length > 1) {
+    problems.push("os-api.js：仍有方法使用 pending() 占位桩（计划要求全部落地）");
+}
+const unimplBlock = (osApiText.match(/UNIMPLEMENTED_PERMISSIONS\s*=\s*new Set\(\[([\s\S]*?)\]\)/) || [])[1] || "";
+const unimplNames = new Set([...unimplBlock.matchAll(/"([^"]+)"/g)].map(([, n]) => n));
+for (const name of ["theme:apply", "dynamic-icons", "system-patch:finderbar", "system-patch:menu"]) {
+    if (unimplNames.has(name)) {
+        problems.push(`os-api.js：已落地的权限 ${name} 仍在 UNIMPLEMENTED_PERMISSIONS 里（meta.permissions() 会误报）`);
+    }
+}
+const openPatchTargets = new Set(["finderbar", "menu"]);
+for (const name of unimplNames) {
+    if (name.startsWith("system-patch:") && openPatchTargets.has(name.slice("system-patch:".length))) {
+        problems.push(`os-api.js：system.patch 已开放的 ${name} 却标成未实现`);
+    }
+}
+const sysPatchText = readFileSync(join(REPO, "src/javascripts/system-patch.js"), "utf8");
+if (!/\bOPEN_TARGETS\s*=\s*new Set\(\[([\s\S]*?)\]\)/.test(sysPatchText)) {
+    problems.push("system-patch.js：找不到 OPEN_TARGETS 白名单，无法静态核对开放范围");
+}
+
+// api-grants.js 的安装清单常量必须与 os-api.js 同源，否则安装面板会把已落地
+// 的能力误标成「尚未开放」。
+const grantsUnimplText = readFileSync(join(REPO, "src/javascripts/api-grants.js"), "utf8");
+const grantsUnimplBlock = (grantsUnimplText.match(/UNIMPLEMENTED_PERMISSIONS\s*=\s*new Set\(\[([\s\S]*?)\]\)/) || [])[1] || "";
+const grantsUnimplNames = new Set([...grantsUnimplBlock.matchAll(/"([^"]+)"/g)].map(([, n]) => n));
+for (const name of unimplNames) {
+    if (!grantsUnimplNames.has(name)) {
+        problems.push(`api-grants.js：UNIMPLEMENTED_PERMISSIONS 缺 "${name}"，与 os-api.js 不同源`);
+    }
+}
+for (const name of grantsUnimplNames) {
+    if (!unimplNames.has(name)) {
+        problems.push(`api-grants.js：UNIMPLEMENTED_PERMISSIONS 多 "${name}"（os-api.js 已无此项，会误报未开放）`);
+    }
+}
+
+// ── 7c 插件越权静态门禁：调用的能力必须在 manifest.permissions 声明 ──────────
+// 运行时 guard 本来就会拒，但「声明了却没调 / 调了却没声明」的漂移过去只能靠
+// 用户偶然发现（calculator 曾 permissions:[] 却调 windows.configure，静默失败）。
+// 这里把「方法路径 → 权限名」的映射固化成表，提交前就能查出未声明调用。
+// 只覆盖有 guard 的方法；免权限方法（ui.* / apps.info / windows.state 等）不列。
+const CALL_PERMISSION = {
+    "apps.launch": "apps:launch",
+    "apps.uninstall": "apps:uninstall",
+    "apps.default.set": "default-apps:write",
+    "apps.default.reset": "default-apps:write",
+    "apps.default.resetAll": "default-apps:write",
+    "apps.default.get": "default-apps:read",
+    "apps.default.resolve": "default-apps:read",
+    "apps.default.getAll": "default-apps:read",
+    "apps.default.list": "default-apps:read",
+    "fs.read": "files:read",
+    "fs.list": "files:read",
+    "fs.exists": "files:read",
+    "fs.stat": "files:read",
+    "fs.statAt": "files:read",
+    "fs.existsAt": "files:read",
+    "fs.walkAt": "files:read",
+    "fs.watchAt": "files:read",
+    "fs.trash.list": "files:read",
+    "fs.write": "files:write",
+    "fs.mkdir": "files:write",
+    "fs.remove": "files:write",
+    "fs.rename": "files:write",
+    "fs.copy": "files:write",
+    "fs.at": "files:write",
+    "fs.writeAt": "files:write",
+    "fs.mkdirAt": "files:write",
+    "fs.removeAt": "files:write",
+    "fs.renameAt": "files:write",
+    "fs.moveAt": "files:write",
+    "fs.copyAt": "files:write",
+    "fs.trash.moveToTrash": "files:write",
+    "fs.trash.putBack": "files:write",
+    "fs.trash.empty": "files:write",
+    "fs.type.get": "default-apps:read",
+    "quicklook.registerProvider": "quicklook:register",
+    "menus.registerProvider": "menus:register",
+    "openWith.appsFor": "default-apps:read",
+    "openWith.open": "apps:launch",
+    "openWith.setDefault": "default-apps:write",
+    "shortcuts.add": "shortcuts:write",
+    "shortcuts.remove": "shortcuts:write",
+    "shortcuts.findExisting": "shortcuts:write",
+    "vfs.list": "files:read",
+    "vfs.readFile": "files:read",
+    "vfs.recentFiles": "files:read",
+    "vfs.init": "files:read",
+    "vfs.authorize": "files:write",
+    "vfs.reauthorize": "files:write",
+    "vfs.decline": "files:write",
+    "widgets.create": "widgets",
+    "widgets.update": "widgets",
+    "widgets.remove": "widgets",
+    "windows.configure": "window-style:self",
+    "windows.setLevel": "window:level",
+    "windows.style.set": "window-style:self",
+    "windows.style.applyTheme": "theme:apply",
+    "icons.set": "dynamic-icons",
+    "icons.get": "dynamic-icons",
+    "ai.validate": "ai:invoke",
+    "ai.chat": "ai:invoke",
+    "ai.stream": "ai:invoke",
+    "ai.upload": "ai:invoke",
+    "ai.speech.synthesize": "ai:invoke",
+    "ai.speech.transcribe": "ai:invoke",
+};
+// 同时识别 window.Deskly.foo() / Deskly.foo() / Deskly().foo() 三种调用形态。
+const DESKLY_CALL_RE = /(?:window\s*\.\s*)?Deskly(?:\s*\(\s*\))?\s*\.\s*((?:[A-Za-z_$][\w$]*\s*\.\s*)*[A-Za-z_$][\w$]*)\s*\(/g;
+let desklyCalls = 0;
+readdirSync(modsDir).forEach((id) => {
+    const mf = join(modsDir, id, "manifest.json");
+    if (!existsSync(mf)) return;
+    let manifest;
+    try { manifest = JSON.parse(readFileSync(mf, "utf8")); } catch { return; }
+    const declared = new Set(Array.isArray(manifest.permissions) ? manifest.permissions : []);
+    walk(join(modsDir, id)).filter((f) => f.endsWith(".js")).forEach((file) => {
+        const text = readFileSync(file, "utf8");
+        const rel = posix(relative(REPO, file));
+        [...text.matchAll(DESKLY_CALL_RE)].forEach((m) => {
+            const path = m[1].replace(/\s+/g, "");
+            // 动态权限：system.patch.* 声明了任一 system-patch:* 即可。
+            if (/^system\.patch\.(apply|remove)$/.test(path)) {
+                desklyCalls++;
+                if (![...declared].some((p) => p.startsWith("system-patch:"))) {
+                    problems.push(`${rel}：调用 ${path} 但 manifest 未声明任何 system-patch:* 权限`);
+                }
+                return;
+            }
+            const needed = CALL_PERMISSION[path];
+            if (!needed) return; // 免权限方法不在映射内
+            desklyCalls++;
+            if (!declared.has(needed)) {
+                problems.push(`${rel}：调用 ${path}（需 ${needed}）但 manifest.permissions 未声明`);
+            }
+        });
+    });
+});
+info.push(`扫描插件 Deskly 调用 ${desklyCalls} 处（静态越权门禁）`);
 
 // ── 8 设置界面文案（苹果风格，无 AI 味）───────────────────────────────────
 /**
@@ -673,8 +833,10 @@ const TOP_MODULE_COUNT = readdirSync(join(REPO, "src/javascripts")).filter((f) =
 const grantsText = readFileSync(join(REPO, "src/javascripts/api-grants.js"), "utf8");
 const permissionBlock = (grantsText.match(/const PERMISSION_NAMES = \[([\s\S]*?)\];/) || [])[1] || "";
 const PERMISSION_COUNT = (permissionBlock.match(/"[^"]+"/g) || []).length;
+const DOC_EXTS = /\.(html|md)$/;
 const countDocs = [...new Set([
-    ...walk(resolvePath(REPO, "devdocs")).filter((f) => f.endsWith(".html") || f.endsWith(".md")),
+    ...walk(resolvePath(REPO, "devdocs"), [], DOC_EXTS),
+    ...walk(resolvePath(REPO, "dev", "devdoc"), [], DOC_EXTS),
     resolvePath(REPO, "devdocs", "README.md"),
 ])];
 const countRules = [

@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#333;font:12px sans-serif}canvas{display:block;width:900px;height:auto;margin:6px 0;border:1px solid #666}</style></head><body>
+<pre id="out" style="color:#0f0;margin:2px"></pre>
+<script type="module">
+const out=document.getElementById("out");const L=[];const say=m=>{L.push(String(m));out.textContent=L.join("\n");};
+try {
+  await import("/assets/vendor/jszip.min.js");
+  const { createPptEngine } = await import("/mods/office/ppt-engine.js");
+  const { renderSlideCanvas } = await import("/mods/office/ppt-canvas.js");
+  const res = await fetch("/dev/_tmp/note.pptx");
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const eng = createPptEngine();
+  const model = await eng.parse(buf);
+  const which = (location.hash||"#0,1,2,3").slice(1).split(",").map(Number);
+  for (const i of which) {
+    const c = document.createElement("canvas");
+    document.body.appendChild(c);
+    const info = await renderSlideCanvas(eng.renderer, i, c, 900, {});
+    say("slide " + (i+1) + " " + JSON.stringify(info));
+  }
+  say("DONE");
+} catch (e) { say("ERROR: " + (e && e.stack || e)); }
+</script></body></html>

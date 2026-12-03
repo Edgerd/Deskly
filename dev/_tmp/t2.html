@@ -1,0 +1,8 @@
+<!doctype html><html><body><pre id="out"></pre><script type="module">
+const out=document.getElementById("out");const L=[];const say=m=>{L.push(String(m));out.textContent=L.join("\n");};
+try{
+ const r1=await fetch("/manifest.json"); const b1=await r1.arrayBuffer(); say("manifest status="+r1.status+" len="+b1.byteLength);
+ const r2=await fetch("/dev/_tmp/note-small.pptx"); say("pptx status="+r2.status+" type="+r2.headers.get("content-type")+" cl="+r2.headers.get("content-length"));
+ const b2=await r2.arrayBuffer(); say("pptx len="+b2.byteLength);
+}catch(e){say("ERR "+e);}
+</script></body></html>

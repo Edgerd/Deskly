@@ -1,0 +1,11 @@
+<!doctype html><html><body><pre id="out"></pre><script type="module">
+const out=document.getElementById("out");const L=[];const say=m=>{L.push(String(m));out.textContent=L.join("\n");};
+try{
+  const r=await fetch("/dev/_tmp/note.css");
+  say("status="+r.status+" ct="+r.headers.get("content-type"));
+  const buf=new Uint8Array(await r.arrayBuffer());
+  say("len="+buf.length+" head="+Array.from(buf.slice(0,4)).map(b=>b.toString(16).padStart(2,"0")).join(" "));
+  say("tail="+Array.from(buf.slice(-8)).map(b=>b.toString(16).padStart(2,"0")).join(" "));
+}catch(e){say("ERR "+e);}
+say("DONE");
+</script></body></html>

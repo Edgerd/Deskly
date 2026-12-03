@@ -1,0 +1,521 @@
+/*
+ * 时钟插件样式
+ *
+ * 约定（与项目内其它插件一致）：
+ * - 全文件不使用 transform / filter（窗口根做亚克力毛玻璃，filter 会让合成层失效）。
+ * - 私有令牌统一用 --clock-* 前缀，挂在 .clock 根上。
+ * - 窗口根用 backdrop-filter + isolation: isolate，避免与宿主的 z 轴层叠冲突。
+ */
+
+.clock {
+  --clock-glass: rgba(246, 246, 248, 0.72);
+  --clock-solid: #f6f6f8;
+  --clock-panel: rgba(255, 255, 255, 0.62);
+  --clock-line: rgba(0, 0, 0, 0.1);
+  --clock-accent: var(--accent, #0a7cff);
+  --clock-accent-fg: #ffffff;
+  --clock-orange: #ff9f0a;
+  --clock-red: #ff3b30;
+  --clock-hover: rgba(0, 0, 0, 0.05);
+
+  /* 定位与尺寸一律交给内核：.window 基类是 position:absolute，
+     尺寸由 data-window="size:820x600" 声明驱动（内核写内联 width/height/left/top）。
+     这里绝不能写 position/width/height，否则会覆盖内核定位，窗口会掉进文档流底部。 */
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 620px;
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--surface-text);
+  font-family: -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--clock-glass);
+  backdrop-filter: blur(var(--surface-blur-3)) saturate(var(--surface-saturate));
+  -webkit-backdrop-filter: blur(var(--surface-blur-3)) saturate(var(--surface-saturate));
+  isolation: isolate;
+}
+
+.clock [hidden] {
+  display: none !important;
+}
+
+/* ---------- 标题栏与页签 ---------- */
+
+.clock-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px 0 var(--traffic-inset, 78px);
+  border-bottom: 1px solid var(--clock-line);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.clock-spacer {
+  flex: 1 1 auto;
+}
+
+.clock-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.clock-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--surface-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.clock-tab svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clock-tab:hover {
+  color: var(--surface-text);
+}
+
+.clock-tab[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--surface-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- 主体 ---------- */
+
+.clock-body {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.clock-panel {
+  height: 100%;
+  overflow: auto;
+  padding: 16px 20px 20px;
+}
+
+.clock-panel-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+/* ---------- 通用控件 ---------- */
+
+.clock-btn {
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--clock-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--surface-text);
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clock-btn:hover {
+  background: var(--clock-hover);
+}
+
+.clock-btn:active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.clock-btn-accent {
+  border-color: transparent;
+  background: var(--clock-accent);
+  color: var(--clock-accent-fg);
+}
+
+.clock-btn-accent:hover {
+  background: var(--clock-accent);
+  opacity: 0.88;
+}
+
+.clock-select {
+  height: 28px;
+  min-width: 180px;
+  padding: 0 8px;
+  border: 1px solid var(--clock-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--surface-text);
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.clock-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--surface-text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.clock-sub {
+  font-size: 12px;
+  color: var(--surface-text-tertiary);
+}
+
+/* ---------- 世界时钟 ---------- */
+
+.clock-world-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* ---------- 世界地图 ---------- */
+
+.clock-map-wrap {
+  position: relative;
+  margin-bottom: 12px;
+  border: 1px solid var(--clock-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #22304a;
+}
+
+.clock-map {
+  width: 100%;
+  line-height: 0;
+}
+
+.clock-worldmap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clock-map-legend {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #dfe6f2;
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.clock-world-hint {
+  margin: -4px 0 10px;
+  font-size: 11px;
+  color: var(--surface-text-tertiary);
+}
+
+.clock-world-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.clock-city {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--clock-line);
+  border-radius: 10px;
+  background: var(--clock-panel);
+  cursor: grab;
+}
+
+.clock-city.is-dragging {
+  opacity: 0.45;
+}
+
+.clock-city.is-drop-target {
+  box-shadow: inset 0 2px 0 var(--clock-accent);
+}
+
+.clock-dial {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  flex: none;
+}
+
+.clock-city.is-night {
+  background: rgba(28, 34, 48, 0.82);
+  color: #eef2f8;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.clock-city.is-night .clock-city-name,
+.clock-city.is-night .clock-city-time {
+  color: #eef2f8;
+}
+
+.clock-city.is-night .clock-city-diff,
+.clock-city.is-night .clock-city-sun {
+  color: #aeb9cc;
+}
+
+.clock-city-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--surface-text);
+}
+
+.clock-city-time {
+  font-size: 28px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--surface-text);
+  letter-spacing: -0.01em;
+}
+
+.clock-city-diff {
+  font-size: 11.5px;
+  color: var(--surface-text-tertiary);
+}
+
+.clock-city-name { grid-column: 2; grid-row: 1; }
+.clock-city-time { grid-column: 2; grid-row: 2; }
+.clock-city-diff { grid-column: 2; grid-row: 3; }
+
+.clock-city-sun {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--surface-text-tertiary);
+  white-space: nowrap;
+}
+
+.clock-city-sun b {
+  font-weight: 600;
+  color: var(--clock-orange);
+}
+
+.clock-city-remove {
+  grid-column: 3;
+  grid-row: 3;
+  align-self: end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--surface-text-tertiary);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clock-city-remove:hover {
+  color: var(--clock-red);
+}
+
+.clock-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--surface-text-tertiary);
+  font-size: 13px;
+}
+
+/* ---------- 闹钟 ---------- */
+
+.clock-alarms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.clock-alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clock-alarm {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--clock-line);
+  border-radius: 10px;
+  background: var(--clock-panel);
+}
+
+.clock-alarm[hidden] {
+  display: none !important;
+}
+
+.clock-alarm-time {
+  font-size: 30px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--surface-text);
+}
+
+.clock-alarm.is-off .clock-alarm-time {
+  color: var(--surface-text-tertiary);
+}
+
+.clock-alarm-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.clock-alarm-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--surface-text);
+}
+
+.clock-alarm-next {
+  font-size: 11.5px;
+  color: var(--surface-text-tertiary);
+}
+
+.clock-weekdays {
+  display: flex;
+  gap: 4px;
+}
+
+.clock-weekday {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--clock-line);
+  background: transparent;
+  color: var(--surface-text-secondary);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clock-weekday.is-on {
+  border-color: transparent;
+  background: var(--clock-accent);
+  color: var(--clock-accent-fg);
+}
+
+.clock-alarm-toggle {
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+.clock-alarm-toggle.is-on {
+  background: var(--clock-accent);
+}
+
+/* ---------- 秒表 / 计时器 ---------- */
+
+.clock-big {
+  font-size: 56px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  color: var(--surface-text);
+  letter-spacing: -0.02em;
+}
+
+.clock-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.clock-laps {
+  width: 100%;
+  max-width: 360px;
+  max-height: 180px;
+  overflow: auto;
+  text-align: left;
+}
+
+.clock-lap-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-lap-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--clock-line);
+  font-size: 12.5px;
+  color: var(--surface-text-secondary);
+}
+
+.clock-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.clock-preset {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--clock-line);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--surface-text-secondary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clock-preset:hover {
+  background: var(--clock-hover);
+}
+
+.clock-preset.is-on {
+  border-color: transparent;
+  background: var(--clock-accent);
+  color: var(--clock-accent-fg);
+}
+
+/* 滚动条 */
+.clock ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.clock ::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--scrollbar-thumb, rgba(0, 0, 0, 0.24));
+}

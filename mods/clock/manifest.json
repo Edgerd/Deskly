@@ -1,0 +1,44 @@
+{
+  "id": "clock",
+  "name": "时钟",
+  "version": "1.0.0",
+  "type": "app",
+  "entry": "window",
+  "author": "Edgerd",
+  "description": "世界时钟、闹钟、秒表与计时器，纯本地运行，图标随真实时间变化。",
+  "permissions": [],
+  "main": "index.html",
+  "style": "style.css",
+  "script": "script.js",
+  "icon": "Clock.webp",
+  "window": {
+    "size": "820x600",
+    "centered": true,
+    "resizable": false
+  },
+  "menus": {
+    "显示": [
+      { "label": "世界时钟", "cmd": "clockSelectTab('world')" },
+      { "label": "闹钟", "cmd": "clockSelectTab('alarms')" },
+      { "label": "秒表", "cmd": "clockSelectTab('stopwatch')" },
+      { "label": "计时器", "cmd": "clockSelectTab('timer')" }
+    ]
+  },
+  "store": {
+    "category": "效率",
+    "tagline": "世界时钟、闹钟、秒表与计时器",
+    "summary": "一个纯本地的时钟工具箱：世界时钟按城市显示当地时间，闹钟支持按星期重复，秒表可计次，计时器到点提醒。程序坞上的图标随真实时间连续走时。",
+    "features": [
+      "世界时钟：内置常用城市，零网络，按本地时区显示当地时间与时差",
+      "闹钟：可设置重复星期，窗口关闭后仍由桌面内核守候到点响铃",
+      "秒表：毫秒级读数与计次记录",
+      "计时器：快捷时长预设，到点弹出提醒",
+      "图标走时：程序坞与启动台上的图标随真实分钟连续变化",
+      "四种界面语言：简体中文、English、日本語、猫语"
+    ],
+    "usage": "打开时钟应用后用顶部页签切换四个功能；闹钟在右上角添加，重复星期可点圆点选择。",
+    "updated": "2026-11-28",
+    "author": "Edgerd",
+    "screenshots": []
+  }
+}

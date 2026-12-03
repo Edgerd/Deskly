@@ -1686,7 +1686,7 @@ html[data-theme="dark"] .safari-overview {
 }
 
 .safari-ov-preview--start {
-    background-image: url("../../assets/images/sequoia.shape.day.jpg");
+    background-image: url("../../assets/images/sequoia.shape.day.webp");
     background-size: cover;
     background-position: center;
 }
@@ -1700,7 +1700,7 @@ html[data-theme="dark"] .safari-ov-preview--site {
 }
 
 html[data-theme="dark"] .safari-ov-preview--start {
-    background-image: url("../../assets/images/sequoia.shape.night.jpg");
+    background-image: url("../../assets/images/sequoia.shape.night.webp");
 }
 
 .safari-ov-preview--start::after {
@@ -2340,11 +2340,11 @@ html[data-theme="dark"] .safari-ov-icon {
 }
 
 .safari-ep-bg[data-bg="sequoia"] .safari-ep-thumb {
-    background-image: url("../../assets/images/sequoia.shape.day.jpg");
+    background-image: url("../../assets/images/sequoia.shape.day.webp");
 }
 
 html[data-theme="dark"] .safari-ep-bg[data-bg="sequoia"] .safari-ep-thumb {
-    background-image: url("../../assets/images/sequoia.shape.night.jpg");
+    background-image: url("../../assets/images/sequoia.shape.night.webp");
 }
 
 .safari-ep-bg[data-bg="aurora"] .safari-ep-thumb {

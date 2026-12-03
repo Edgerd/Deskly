@@ -36,7 +36,7 @@
 
 ## 效果展示
 
-![Deskly 桌面：访达、关于本机与计算器同时运行在 macOS 风格桌面上](docs/images/deskly-showcase.png)
+![Deskly 桌面：访达、关于本机与计算器同时运行在 macOS 风格桌面上](docs/images/deskly-showcase.webp)
 
 访达、关于本机与计算器窗口；顶部菜单栏、程序坞、桌面图标与壁纸均为插件化实现。
 

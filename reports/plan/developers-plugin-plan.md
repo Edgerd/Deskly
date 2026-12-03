@@ -2,6 +2,8 @@
 
 Short working note for the `developers` built-in plugin. Scope: create, manage and share lightweight plugins from inside Deskly.
 
+> Status: implemented (see the 2026-11-23 audit report); kept as the original design note, not a to-do list.
+
 ## 1. What a created plugin is
 
 A created plugin is a **real installed plugin**, not a private record rendered by this app:

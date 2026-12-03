@@ -372,9 +372,9 @@ function colorGroup() {
         auto: t("ss.appearance.auto", "自动"),
     };
     const themeImages = {
-        light: assetPath("images/sequoia.shape.day.jpg"),
-        dark: assetPath("images/sequoia.shape.night.jpg"),
-        auto: assetPath("images/Wallpaper.png"),
+        light: assetPath("images/sequoia.shape.day.webp"),
+        dark: assetPath("images/sequoia.shape.night.webp"),
+        auto: assetPath("images/Wallpaper.webp"),
     };
     const themeOptions = (settings.info("appearance.theme") && settings.info("appearance.theme").values)
         || ["light", "dark", "auto"];

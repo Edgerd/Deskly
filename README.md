@@ -36,7 +36,7 @@ This project is a **vibe-coded rebuild** of a personal project. Early developmen
 
 ## Screenshot
 
-![Deskly desktop: Finder, About This Mac and Calculator running together on a macOS-style desktop](docs/images/deskly-showcase.png)
+![Deskly desktop: Finder, About This Mac and Calculator running together on a macOS-style desktop](docs/images/deskly-showcase.webp)
 
 Finder, About This Mac and Calculator windows; the menu bar, Dock, desktop icons and wallpaper are all implemented as plugins.
 

@@ -1,6 +1,7 @@
 # 01 · Bug 审查报告
 
 > 审查时点：2026-11-04/05 · 基线版本 0.3.10（version.js / index.html 缓存戳；manifest.json 停 0.3.9，见 02 报告 CON-01）
+> 已归档：历史快照，多数条目已在后续版本修复；当前待办以 06 综合审查报告为准。
 > 审查方式：只读。未修改项目任何文件；未执行 git 写操作；未启动浏览器，全部为静态代码走查 + 项目自带 Node 校验脚本结论（见 05 报告 §4）。
 > 并发声明：`mods/office/` 在审查时点可能正被其他任务改写（manifest.json mtime 2026-11-04 21:21、view-excel.js mtime 2026-11-04 21:17），涉及 office 的条目（BUG-66、BUG-67、BUG-70、BUG-73）均需在该任务结束后复核；`devdocs/` 已于 2026-11-04 重写完毕，本报告未对其做 Bug 审查（文档归 02 报告对照）。
 > 去重声明：与 05 报告 GEN-01~GEN-10 不重复；与本组 02 报告（矛盾性）不重复编号。
@@ -234,7 +235,7 @@ return img;
 ---
 
 **BUG-13** ｜ 低 ｜ 修复状态：部分修复
-- 位置：`src/javascripts/controlcenter.js:842-845`；`src/javascripts/datetime_popover.js:356-358`
+- 位置：`src/javascripts/controlcenter.js:842-845`；`src/javascripts/datetime-popover.js:356-358`
 - 证据：
 ```js
 requestAnimationFrame(() => {
@@ -1074,7 +1075,7 @@ function toggleSiri() {
 | contextMenuSettings.js | BUG-42 |
 | controlcenter.js | BUG-04、BUG-13 |
 | cursor.js | BUG-42 |
-| datetime_popover.js | BUG-13 |
+| datetime-popover.js | BUG-13 |
 | debug.js | BUG-36 |
 | default-apps.js | BUG-17、BUG-19、BUG-25 |
 | desktop.js | BUG-02、BUG-09 |

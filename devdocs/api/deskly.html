@@ -133,18 +133,20 @@ await Deskly.ai.speech.transcribe(blob);               // 语音识别（仅 Dee
 <tr><td><code>meta.caller()</code></td><td>调试用：当前识别出的调用者插件 id（null = 认不出）</td></tr>
 </table>
 
-<h2>未实现占位（存在但别用）</h2>
-<p>以下分组签名已立、实现未落地，调用一律返回 <code>{ok:false, reason:"未实现（改造提示词 N）"}</code>：</p>
+<h2>已落地的能力（原提示词 4–7）</h2>
+<p>以下分组此前是占位桩，现已全部落地，统一返回信封且不抛错；旧资料标「未实现」已过时，以
+<code>meta.permissions()</code> 的 <code>implemented</code> 为准：</p>
 <table>
-<tr><th>分组</th><th>状态</th></tr>
-<tr><td><code>Deskly.widgets.*</code>（create / update / remove / on / emit）</td><td>占位</td></tr>
-<tr><td><code>Deskly.windows.style.set / applyTheme</code></td><td>占位</td></tr>
-<tr><td><code>Deskly.icons.set</code></td><td>占位</td></tr>
-<tr><td><code>Deskly.system.patch.apply / remove</code></td><td>占位</td></tr>
+<tr><th>分组</th><th>状态 / 权限</th></tr>
+<tr><td><code>Deskly.widgets.*</code>（create / update / remove / on / emit）</td><td>已实现（<code>widgets</code>）</td></tr>
+<tr><td><code>Deskly.windows.style.set / applyTheme</code></td><td>已实现（<code>window-style:self</code>，红绿灯另需 <code>window:chrome</code> / <code>theme:apply</code>）</td></tr>
+<tr><td><code>Deskly.icons.set / get</code></td><td>已实现（<code>dynamic-icons</code>，src 限本插件目录）</td></tr>
+<tr><td><code>Deskly.system.patch.apply / remove / list</code></td><td>部分实现：<code>finderbar</code> / <code>menu</code> 已开放；<code>dock</code> / <code>desktop</code> / <code>wallpaper</code> 返回 <code>UNIMPLEMENTED</code></td></tr>
 </table>
-<p>在 system.patch 落地前，改顶栏与菜单仍走<b>登记式</b>接口：<code>registerFinderbarIcon({id, icon, onClick, order})</code>
-（配套 <code>unregisterFinderbarIcon(id)</code>，从 finderbar.js import；<b>卸载不会自动摘，必须在 plugin-unload 里反注册</b>）
-与 <code>window.__menuActions</code>（你加的键同样要在 plugin-unload 里 <code>delete</code>）。</p>
+<p><code>system.patch</code> 采用<b>登记式</b>补丁：每条带 owner 与回滚，重复 <code>apply</code> 报 <code>INVALID_ARG</code>，
+<code>remove</code> 精确回滚并校验归属。顶栏补丁落到 <code>registerFinderbarIcon()</code> /
+<code>unregisterFinderbarIcon()</code>，菜单补丁登记到 <code>window.__menuActions</code>（由
+<code>ui/menuCommands.js</code> 分发），回收由 <code>system.patch.remove</code> 统一负责，插件无需自己 <code>delete</code>。</p>
 
 </main>
 <script src="../assets/pages.js"></script>

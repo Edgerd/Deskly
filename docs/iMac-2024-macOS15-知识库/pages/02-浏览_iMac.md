@@ -5,11 +5,11 @@
 
 24 英寸 iMac 比以往更个性化、更强大、更多功能。它内建以下功能：
 
-![显示四个雷雳 4 端口的 iMac。](../images/P0002_iMacNPorts4.png)
+![显示四个雷雳 4 端口的 iMac。](../images/P0002_iMacNPorts4.webp)
 
 *图：显示四个雷雳 4 端口的 iMac。*
 
-![显示两个雷雳/USB 4 端口的 iMac。](../images/P0002_iMacNPorts2.png)
+![显示两个雷雳/USB 4 端口的 iMac。](../images/P0002_iMacNPorts2.webp)
 
 *图：显示两个雷雳/USB 4 端口的 iMac。*
 
@@ -19,20 +19,20 @@
 
   这些端口还支持雷雳 3、DisplayPort 1.4 和 USB 3.2 及更早型号，以便你可以连接外接储存设备、网络摄像头和音频设备等。你也可以为配备其他类型接口的 USB 设备使用转换器。
 
-![iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。](../images/P0003_iMacNBack.png)
+![iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。](../images/P0003_iMacNBack.webp)
 
 *图：iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。*
 
 - *电源接口：*将电源适配器线缆穿过支架中的孔，然后将其连接到 iMac 背面的电源接口。将单独的电源线插入电源适配器，然后将其插入电源插座。
 - *电源按钮：*按下以将 iMac 开机。（若要将 iMac 关机，请选取苹果菜单
 
-  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
   *图：GlobalArt/IL_AppleLogo*
 
    >“关机”。选取苹果菜单
 
-  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
   *图：GlobalArt/IL_AppleLogo*
 
@@ -40,7 +40,7 @@
 - *千兆位以太网 (RJ-45)：* 配备四个端口的 24 英寸 iMac 随附内建以太网的电源适配器。配备两个端口的 24 英寸 iMac 标配的电源适配器没有内建以太网，但可以在购买时选配以太网。如果在购买时没有升级至以太网，则可能需要 USB 至以太网转换器。若要使用以太网，请将路由器或调制解调器连接到电源适配器上的千兆位以太网端口。
 - *3.5 毫米耳机插孔：*插入立体声耳机或外置扬声器。
 
-![iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。](../images/P0004_iMacNOverview.png)
+![iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。](../images/P0004_iMacNOverview.webp)
 
 *图：iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。*
 

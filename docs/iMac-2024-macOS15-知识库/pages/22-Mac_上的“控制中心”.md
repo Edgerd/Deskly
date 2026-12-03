@@ -5,7 +5,7 @@
 
 控制中心集中一处显示 Mac 上的重要设置，可让你直接从菜单栏立即访问最常用的控制，如蓝牙、隔空投送、屏幕镜像、专注模式以及亮度和音量控制。点按屏幕右上角的
 
-![“控制中心”状态菜单](../images/IL_ControlCenter.png)
+![“控制中心”状态菜单](../images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
@@ -13,19 +13,19 @@
 
 **点按可查看更多选项。**点按一个按钮以查看更多选项。例如，点按 Wi-Fi 按钮
 
-![GlobalArt/IL_WiFi](../images/IL_WiFi.png)
+![GlobalArt/IL_WiFi](../images/IL_WiFi.webp)
 
 *图：GlobalArt/IL_WiFi*
 
  以查看首选网络、其他网络，或者打开 Wi-Fi 设置。若要返回“控制中心”主视图，请再次点按
 
-![“控制中心”状态菜单](../images/IL_ControlCenter.png)
+![“控制中心”状态菜单](../images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
 。
 
-![Mac 上“控制中心”的放大视图。](../images/S0028_DesktopControlCenter.png)
+![Mac 上“控制中心”的放大视图。](../images/S0028_DesktopControlCenter.webp)
 
 *图：Mac 上“控制中心”的放大视图。*
 
@@ -37,7 +37,7 @@
 
 **【提示】**若要快速从菜单栏中移除项目，请按住 Command 键并将项目拖出菜单栏。
 
-![“控制中心”设置窗口。](../images/S0082_DesktopControlCenterSettings.png)
+![“控制中心”设置窗口。](../images/S0082_DesktopControlCenterSettings.webp)
 
 *图：“控制中心”设置窗口。*
 

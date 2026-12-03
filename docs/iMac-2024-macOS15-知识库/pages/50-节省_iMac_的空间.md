@@ -7,13 +7,13 @@
 
 **优化储存空间。**若要查看储存空间建议，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
  >“系统设置”，然后点按边栏中的“通用”。点按“储存空间”以查看基于 Mac 配置方式的不同建议。
 
-![储存空间的“推荐”设置，显示“储存在 iCloud 中”、“优化储存空间”和“自动清倒废纸篓”选项。](../images/S0059_DesktopOptimizeStorage.png)
+![储存空间的“推荐”设置，显示“储存在 iCloud 中”、“优化储存空间”和“自动清倒废纸篓”选项。](../images/S0059_DesktopOptimizeStorage.webp)
 
 *图：储存空间的“推荐”设置，显示“储存在 iCloud 中”、“优化储存空间”和“自动清倒废纸篓”选项。*
 

@@ -5,14 +5,14 @@
 
 iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的链接以进一步了解如何开始使用“无边记”、“照片”和 iMovie 剪辑。
 
-| ![GlobalArt/ICt_PhotosIcon](../images/ICt_PhotosIcon.png) *图：GlobalArt/ICt_PhotosIcon* 照片 通过“照片”浏览、编辑和共享你所有设备上的照片及视频。 [开始使用“照片”](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd98783e5ee) | ![GlobalArt/ICt_FreeformIcon](../images/ICt_FreeformIcon.png) *图：GlobalArt/ICt_FreeformIcon* 无边记 “无边记”为你提供了灵活的画布，可让你单独或与他人一起拼凑出完美方案。 [开始使用“无边记”](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd76de25e4c) | ![GlobalArt/ICt_iMovieIcon](../images/ICt_iMovieIcon.png) *图：GlobalArt/ICt_iMovieIcon* iMovie 剪辑 通过 iMovie 剪辑中各种易用的工具创作出惊艳的自制视频和预告片。 [开始使用 iMovie 剪辑](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd899f24077) |
+| ![GlobalArt/ICt_PhotosIcon](../images/ICt_PhotosIcon.webp) *图：GlobalArt/ICt_PhotosIcon* 照片 通过“照片”浏览、编辑和共享你所有设备上的照片及视频。 [开始使用“照片”](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd98783e5ee) | ![GlobalArt/ICt_FreeformIcon](../images/ICt_FreeformIcon.webp) *图：GlobalArt/ICt_FreeformIcon* 无边记 “无边记”为你提供了灵活的画布，可让你单独或与他人一起拼凑出完美方案。 [开始使用“无边记”](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd76de25e4c) | ![GlobalArt/ICt_iMovieIcon](../images/ICt_iMovieIcon.webp) *图：GlobalArt/ICt_iMovieIcon* iMovie 剪辑 通过 iMovie 剪辑中各种易用的工具创作出惊艳的自制视频和预告片。 [开始使用 iMovie 剪辑](https://support.apple.com/zh-cn/guide/imac/apdb8cbb896b/2024/mac/15#apd899f24077) |
 | --- | --- | --- |
 
 照片
 
 在“照片” App 中，你可以查看、编辑和共享所有设备上的照片及视频。使用智能且个性化的功能帮助你查找、欣赏和共享你的最佳照片和回忆。
 
-![“照片”窗口，显示左侧边栏中的“回忆”功能和“照片”窗口顶部的弹出式菜单，你可以在此处按日、月和年查看相簿中的照片。](../images/S0008_Photos.png)
+![“照片”窗口，显示左侧边栏中的“回忆”功能和“照片”窗口顶部的弹出式菜单，你可以在此处按日、月和年查看相簿中的照片。](../images/S0008_Photos.webp)
 
 *图：“照片”窗口，显示左侧边栏中的“回忆”功能和“照片”窗口顶部的弹出式菜单，你可以在此处按日、月和年查看相簿中的照片。*
 
@@ -24,7 +24,7 @@ iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的�
 
 **【提示】**若要选择多张照片，请按住 Command 键点按以选择列表中的一些照片，或者按住 Shift 键点按以选择列表中的一系列照片。
 
-![“照片” App 窗口显示正在编辑照片。](../images/S0032_PhotosEdit.png)
+![“照片” App 窗口显示正在编辑照片。](../images/S0032_PhotosEdit.webp)
 
 *图：“照片” App 窗口显示正在编辑照片。*
 
@@ -32,7 +32,7 @@ iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的�
 
 **浏览精选集并欣赏回忆。**精选集按照“日子”、“旅程”、“人物”和“回忆”等主题自动整理图库。若要查看照片图库中包含重要人物、地点或活动的照片和视频个性化精选集，请点按“照片”边栏中的“回忆”。照片和视频精选集配有音乐，方便你像影片一样观看。若要与朋友和家人共享，请连按回忆，点按
 
-![“共享”按钮](../images/IL_Share.png)
+![“共享”按钮](../images/IL_Share.webp)
 
 *图：“共享”按钮*
 
@@ -44,31 +44,31 @@ iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的�
 
 使用“无边记” App 勾勒项目草图、创建行程安排、构建故事板、设计心情看板等。无论是独自工作还是为共同目标而协作，“无边记”都能为头脑风暴提供灵活的画布。
 
-![“无边记”看板显示包含各种按钮的工具栏，这些按钮可让你添加内容。](../images/S0026_Freeform.png)
+![“无边记”看板显示包含各种按钮的工具栏，这些按钮可让你添加内容。](../images/S0026_Freeform.webp)
 
 *图：“无边记”看板显示包含各种按钮的工具栏，这些按钮可让你添加内容。*
 
 **创建看板。**点按工具栏中的
 
-![“创建看板”按钮](../images/IL_NewMessage.png)
+![“创建看板”按钮](../images/IL_NewMessage.webp)
 
 *图：“创建看板”按钮*
 
  以新建看板，然后开始添加内容。你可以在看板中添加几乎任何内容：例如，点按
 
-![“添加便笺条”按钮](../images/IL_Notes.png)
+![“添加便笺条”按钮](../images/IL_Notes.webp)
 
 *图：“添加便笺条”按钮*
 
  添加便笺条，点按
 
-![“添加文本框”按钮](../images/IL_AddTextbox.png)
+![“添加文本框”按钮](../images/IL_AddTextbox.webp)
 
 *图：“添加文本框”按钮*
 
  添加文本，或者点按
 
-![“添加照片或链接”按钮](../images/IL_AddMedia.png)
+![“添加照片或链接”按钮](../images/IL_AddMedia.webp)
 
 *图：“添加照片或链接”按钮*
 
@@ -76,7 +76,7 @@ iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的�
 
 **在“无边记”中协作。**你可以在“信息”或“邮件”中发送协作邀请，或者拷贝并共享链接。点按工具栏中的
 
-![“共享”按钮](../images/IL_Share.png)
+![“共享”按钮](../images/IL_Share.webp)
 
 *图：“共享”按钮*
 
@@ -84,25 +84,25 @@ iMac 提供了各种内建 App，可为你的创意赋能。点按表格中的�
 
 **通过看板讲故事。**场景可让你依据所选顺序整理并按逐个部分展示看板。点按
 
-![“显示场景控制”按钮](../images/IL_StarRectangle.png)
+![“显示场景控制”按钮](../images/IL_StarRectangle.webp)
 
 *图：“显示场景控制”按钮*
 
 ，点按
 
-![“显示场景”按钮](../images/IL_ListView.png)
+![“显示场景”按钮](../images/IL_ListView.webp)
 
 *图：“显示场景”按钮*
 
 ，然后点按“添加场景”。
 
-![Mac、iPhone 和 iPad 显示同一个“无边记”看板。](../images/P0007_iMacNFreeform.png)
+![Mac、iPhone 和 iPad 显示同一个“无边记”看板。](../images/P0007_iMacNFreeform.webp)
 
 *图：Mac、iPhone 和 iPad 显示同一个“无边记”看板。*
 
 **在 Mac 上开始，在 iPad 上完成。**在你的所有 Apple 设备上登录相同 Apple 账户以便随时随地访问看板。若要结合 iCloud 使用“无边记”，请选取
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -114,13 +114,13 @@ iMovie 剪辑
 
 iMovie 剪辑可让你将本地视频变成精美的影片和好莱坞风格预告片，只需简单点按几下即可共享。
 
-![iMovie 剪辑窗口，显示用来查看项目、校正和调整颜色以及共享影片、预告片或短片的按钮。](../images/S0020_iMovie.png)
+![iMovie 剪辑窗口，显示用来查看项目、校正和调整颜色以及共享影片、预告片或短片的按钮。](../images/S0020_iMovie.webp)
 
 *图：iMovie 剪辑窗口，显示用来查看项目、校正和调整颜色以及共享影片、预告片或短片的按钮。*
 
 **创作影片或好莱坞风格预告片。**若要开始创建项目，请点按“项目”面板中的
 
-![“新建”按钮](../images/IL_AddButton.png)
+![“新建”按钮](../images/IL_AddButton.webp)
 
 *图：“新建”按钮*
 
@@ -134,7 +134,7 @@ iMovie 剪辑可让你将本地视频变成精美的影片和好莱坞风格预�
 
 **【提示】**使用手持设备拍摄的视频可能会抖动，但是你可以对视频进行防抖动处理以使播放更加流畅。选择时间线中的片段，点按
 
-![“防抖动”按钮](../images/IL_Stabilization.png)
+![“防抖动”按钮](../images/IL_Stabilization.webp)
 
 *图：“防抖动”按钮*
 

@@ -11,7 +11,7 @@
 
 **恢复文件。**你可以使用时间机器
 
-![GlobalArt/IL_TimeMachine](../images/IL_TimeMachine.png)
+![GlobalArt/IL_TimeMachine](../images/IL_TimeMachine.webp)
 
 *图：GlobalArt/IL_TimeMachine*
 
@@ -19,7 +19,7 @@
 
 *【注】*如果时间机器图标不在菜单栏中，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 

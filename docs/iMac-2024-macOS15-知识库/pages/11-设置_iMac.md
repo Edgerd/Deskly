@@ -5,7 +5,7 @@
 
 设置新 iMac 时，你可以自定义 Mac 的部分设置、设置触控 ID 等功能，以及从另一台电脑传输数据。如果已有 Mac、iPad 或 iPhone，你可能还可以选择使用现有设置更快速设置新 Mac 来跳过一些步骤。
 
-![屏幕上显示“欢迎使用 Mac”的 iMac。](../images/P0037_iMacNWelcome.png)
+![屏幕上显示“欢迎使用 Mac”的 iMac。](../images/P0037_iMacNWelcome.webp)
 
 *图：屏幕上显示“欢迎使用 Mac”的 iMac。*
 

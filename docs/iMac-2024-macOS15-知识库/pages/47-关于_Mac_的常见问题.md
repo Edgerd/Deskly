@@ -11,7 +11,7 @@
 
 **如何查看序列号？**选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -19,7 +19,7 @@
 
 **如何获知 iMac 的机型？**请参阅 Apple 支持文章：[识别你的 iMac 机型](https://support.apple.com/108054)。你还可以选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 

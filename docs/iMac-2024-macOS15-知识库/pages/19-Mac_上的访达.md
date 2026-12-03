@@ -5,13 +5,13 @@
 
 “访达”用一个带笑脸的蓝色图标来表示，是 Mac 的大本营。你可以使用它来整理和访问 Mac 上的几乎所有内容，包括文稿、图像、影片及你拥有的任何其他文件。若要打开“访达”窗口，请点按屏幕底部程序坞中的
 
-![“访达”图标](../images/IL_FinderAppIcon.png)
+![“访达”图标](../images/IL_FinderAppIcon.webp)
 
 *图：“访达”图标*
 
 。用力点按文件图标来快速查看其内容，或用力点按文件名进行编辑。若要了解用力点按和其他手势，请参阅[妙控板](https://support.apple.com/zh-cn/guide/imac/apdea23385dd/2024/mac/15)。
 
-![打开的“访达”窗口，以图标形式显示文件和文件夹。](../images/S0011_FinderWindow.png)
+![打开的“访达”窗口，以图标形式显示文件和文件夹。](../images/S0011_FinderWindow.webp)
 
 *图：打开的“访达”窗口，以图标形式显示文件和文件夹。*
 
@@ -23,25 +23,25 @@
 
 **更改查看文件和文件夹的方式。**点按“访达”窗口顶部的弹出式菜单按钮以更改查看文稿和文件夹的方式。以图标
 
-![GlobalArt/IL_IconView](../images/IL_IconView.png)
+![GlobalArt/IL_IconView](../images/IL_IconView.webp)
 
 *图：GlobalArt/IL_IconView*
 
 、列表
 
-![GlobalArt/IL_ListView](../images/IL_ListView.png)
+![GlobalArt/IL_ListView](../images/IL_ListView.webp)
 
 *图：GlobalArt/IL_ListView*
 
 、层级分栏
 
-![GlobalArt/IL_ColumnView](../images/IL_ColumnView.png)
+![GlobalArt/IL_ColumnView](../images/IL_ColumnView.webp)
 
 *图：GlobalArt/IL_ColumnView*
 
  或画廊
 
-![GlobalArt/IL_GalleryView](../images/IL_GalleryView.png)
+![GlobalArt/IL_GalleryView](../images/IL_GalleryView.webp)
 
 *图：GlobalArt/IL_GalleryView*
 
@@ -51,13 +51,13 @@
 
 若要进一步了解各种显示选项，请参阅[在“访达”中更改文件夹的显示方式](https://support.apple.com/zh-cn/guide/mac-help/mchldaafb302)。
 
-![打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。](../images/S0066_GalleryView.png)
+![打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。](../images/S0066_GalleryView.webp)
 
 *图：打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。*
 
 **快速操作。**在“画廊视图”或“分栏视图”中，点按“访达”窗口右下方的
 
-![“更多”按钮](../images/IL_EllipsisCircle.png)
+![“更多”按钮](../images/IL_EllipsisCircle.webp)
 
 *图：“更多”按钮*
 

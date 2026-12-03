@@ -15,7 +15,7 @@ Apple 账户可让你访问所有 Apple 服务。使用 Apple 账户从 App Stor
 
 **汇于一处。**在同一个位置管理你 Apple 账户关联的所有内容。在 iMac 上打开[系统设置](https://support.apple.com/zh-cn/guide/imac/aside/apd796e4d5da/2024/mac/15)，Apple 账户和“家人共享”设置位于边栏顶部。如果尚未登录 Apple 账户，请点按边栏顶部的“登录你的 Apple 账户”。
 
-![“系统设置”中的“Apple 账户”设置，包含更新账户信息、打开或关闭 iCloud 功能、管理媒体账户和“家人共享”（可在其中管理家庭成员、家长控制和购买项目等）的标注框。](../images/S0078_iMacAppleAccount.png)
+![“系统设置”中的“Apple 账户”设置，包含更新账户信息、打开或关闭 iCloud 功能、管理媒体账户和“家人共享”（可在其中管理家庭成员、家长控制和购买项目等）的标注框。](../images/S0078_iMacAppleAccount.webp)
 
 *图：“系统设置”中的“Apple 账户”设置，包含更新账户信息、打开或关闭 iCloud 功能、管理媒体账户和“家人共享”（可在其中管理家庭成员、家长控制和购买项目等）的标注框。*
 
@@ -27,7 +27,7 @@ Apple 账户可让你访问所有 Apple 服务。使用 Apple 账户从 App Stor
 - *iCloud：*点按 iCloud，然后选取要打开的 iCloud 功能。你也可以打开 iCloud+ 功能以及管理 iCloud 储存空间。打开某项 iCloud 功能后，你的内容会储存在 iCloud 中，以便你在已打开 iCloud 且登录相同 Apple 账户的任何设备上访问所有内容。若要进一步了解 iCloud，请参阅[搭配 iMac 使用 iCloud](https://support.apple.com/zh-cn/guide/imac/apdc44eb8957/2024/mac/15)，以及[使用 iCloud 的 App 和功能](https://support.apple.com/zh-cn/guide/icloud/mm203ae070a2/)和[什么是 iCloud+？](https://support.apple.com/zh-cn/guide/icloud/mmfc854d9604/icloud)。
 - *媒体与购买项目：*管理与 Apple Music、Apple 播客、Apple TV 和 Apple Books 关联的账户；选择购买设置；以及管理你的订阅。
 
-![“系统设置”中 Apple 账户的“登录与安全性”部分。你可以在此处设置“账户恢复联系人”或“遗产联系人”。](../images/S0114_DesktopAppleIDLegacyRecovery.png)
+![“系统设置”中 Apple 账户的“登录与安全性”部分。你可以在此处设置“账户恢复联系人”或“遗产联系人”。](../images/S0114_DesktopAppleIDLegacyRecovery.webp)
 
 *图：“系统设置”中 Apple 账户的“登录与安全性”部分。你可以在此处设置“账户恢复联系人”或“遗产联系人”。*
 

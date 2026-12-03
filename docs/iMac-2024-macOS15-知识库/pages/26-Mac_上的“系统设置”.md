@@ -7,13 +7,13 @@
 
 若要开始，请点按程序坞中的
 
-![“系统设置”图标](../images/IL_SystemPrefsAppIcon.png)
+![“系统设置”图标](../images/IL_SystemPrefsAppIcon.webp)
 
 *图：“系统设置”图标*
 
 ，或者选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -21,7 +21,7 @@
 
 **【提示】**如果要调整特定的设置但不确定其位置，请使用搜索栏。随着你键入，结果会出现在边栏中。
 
-![“系统设置”中的“外观”窗口。](../images/S0012_DesktopSystemSettings.png)
+![“系统设置”中的“外观”窗口。](../images/S0012_DesktopSystemSettings.webp)
 
 *图：“系统设置”中的“外观”窗口。*
 
@@ -31,7 +31,7 @@
 
 **自定义控制中心和菜单栏。**选取要在控制中心
 
-![GlobalArt/IL_ControlCenter](../images/IL_ControlCenter.png)
+![GlobalArt/IL_ControlCenter](../images/IL_ControlCenter.webp)
 
 *图：GlobalArt/IL_ControlCenter*
 

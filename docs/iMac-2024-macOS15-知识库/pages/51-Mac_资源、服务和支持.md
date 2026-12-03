@@ -7,7 +7,7 @@
 
 **系统报告。**若要获得有关 iMac 的信息，请使用“系统报告”。它显示了硬件型号、序列号和操作系统版本、已安装内存的总量等。若要打开“系统报告”，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 

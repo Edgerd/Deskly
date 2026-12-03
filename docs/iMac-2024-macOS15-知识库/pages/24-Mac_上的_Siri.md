@@ -19,19 +19,19 @@
 
 **打开 Siri。**打开“系统设置”，点按边栏中的“Apple 智能与 Siri”
 
-![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.png)
+![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：GlobalArt/IL_AppleIntelligenceAppIcon*
 
 （或 Siri
 
-![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.png)
+![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.webp)
 
 *图：GlobalArt/AppIconTopic_Siri*
 
 ），打开 Siri，然后点按“启用”。如果在设置期间启用了 Siri 且有配备触控 ID 的妙控键盘，你还可以按住键盘上的听写/Siri (F5) 键
 
-![麦克风键](../images/IL_Microphone.png)
+![麦克风键](../images/IL_Microphone.webp)
 
 *图：麦克风键*
 
@@ -39,13 +39,13 @@
 
 **嘿 Siri 或 Siri。**在 iMac 上，只需说“嘿 Siri”或“Siri”便可获得请求的回复。打开“系统设置”，点按“Apple 智能与 Siri”
 
-![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.png)
+![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：GlobalArt/IL_AppleIntelligenceAppIcon*
 
 （或 Siri
 
-![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.png)
+![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.webp)
 
 *图：GlobalArt/AppIconTopic_Siri*
 
@@ -53,13 +53,13 @@
 
 **激活 Siri。**激活 Siri 的方式有多种。点按菜单栏中的
 
-![Siri 图标](../images/IL_SiriAppleIntelligence.png)
+![Siri 图标](../images/IL_SiriAppleIntelligence.webp)
 
 *图：Siri 图标*
 
  或
 
-![Siri 图标](../images/IL_Siri.png)
+![Siri 图标](../images/IL_Siri.webp)
 
 *图：Siri 图标*
 
@@ -69,7 +69,7 @@
 
 **键入以使用 Siri。**键入以代替说出对 Siri 的请求。在“系统设置”中点按“辅助功能”，然后点按 Siri 并打开“键入以使用 Siri”。如果 Apple 智能已打开，你可以自动键入 Siri 请求，只需点按
 
-![“Apple 智能 Siri”图标](../images/IL_SiriAppleIntelligence.png)
+![“Apple 智能 Siri”图标](../images/IL_SiriAppleIntelligence.webp)
 
 *图：“Apple 智能 Siri”图标*
 
@@ -79,13 +79,13 @@
 
 **显示回答。**在屏幕上显示 Siri 说的话。打开“系统设置”，点按“Apple 智能与 Siri”
 
-![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.png)
+![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：GlobalArt/IL_AppleIntelligenceAppIcon*
 
 （或 Siri
 
-![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.png)
+![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.webp)
 
 *图：GlobalArt/AppIconTopic_Siri*
 
@@ -93,13 +93,13 @@
 
 **更改声音。**打开“系统设置”，点按“Apple 智能与 Siri”
 
-![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.png)
+![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：GlobalArt/IL_AppleIntelligenceAppIcon*
 
 （或 Siri
 
-![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.png)
+![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.webp)
 
 *图：GlobalArt/AppIconTopic_Siri*
 

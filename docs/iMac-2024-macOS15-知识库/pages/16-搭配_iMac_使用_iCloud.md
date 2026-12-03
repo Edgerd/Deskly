@@ -13,7 +13,7 @@
 
 有关支持“连续互通”的设备系统要求列表，请参阅 Apple 支持文章：[Apple 设备上“连续互通”功能的系统要求](https://support.apple.com/108046)。若要进一步了解配合 iMac 使用“连续互通”功能，请参阅 Apple 支持文章：[使用“连续互通”连接 Mac、iPhone、iPad 和 Apple Watch](https://support.apple.com/102418)，或者访问[在你不同设备之间，体验无间](https://www.apple.com/cn/macos/continuity/)。
 
-![iPhone 和 Mac 上的 iCloud 设置。](../images/P0018_iMacAppleAccount.png)
+![iPhone 和 Mac 上的 iCloud 设置。](../images/P0018_iMacAppleAccount.webp)
 
 *图：iPhone 和 Mac 上的 iCloud 设置。*
 

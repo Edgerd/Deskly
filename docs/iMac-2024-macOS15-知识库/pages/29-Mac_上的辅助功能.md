@@ -13,7 +13,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 视觉辅助功能
 
-![右侧显示器上的“缩放显示”处于活跃状态，而左侧显示器的屏幕大小固定。](../images/P0030_iMacNZoomDisplay.png)
+![右侧显示器上的“缩放显示”处于活跃状态，而左侧显示器的屏幕大小固定。](../images/P0030_iMacNZoomDisplay.webp)
 
 *图：右侧显示器上的“缩放显示”处于活跃状态，而左侧显示器的屏幕大小固定。*
 
@@ -25,7 +25,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 - 使用 Siri。像这样说：“打开旁白”或“关闭旁白”。
 - 选取苹果菜单
 
-  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+  ![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
   *图：GlobalArt/IL_AppleLogo*
 
@@ -35,7 +35,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 **通过“缩放”调整视图。**你可以放大部分或整个屏幕。如果有多个监视器，你可以在一个监视器上放大显示，而在其他监视器上使用标准分辨率。若要更改缩放设置，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -43,7 +43,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 **通过“悬停文本”放大字词。**在“系统设置”中，点按“辅助功能”，点按“缩放”，然后打开底部的“悬停文本”。按下 Command 键并将指针放在文本上，屏幕上会出现包含缩放文本的窗口。
 
-![“悬停文本”功能将放大的文本显示在新窗口中。](../images/S0067_DesktopHoverText.png)
+![“悬停文本”功能将放大的文本显示在新窗口中。](../images/S0067_DesktopHoverText.webp)
 
 *图：“悬停文本”功能将放大的文本显示在新窗口中。*
 
@@ -59,7 +59,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 **使用助听设备。**将 Made for iPhone (MFi) 助听器或声音处理器直接与 Mac 配对，以流播放音频和调整其设置。若要配对设备，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -69,7 +69,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 **消弭不必要的噪声。**消弭不必要的环境杂声并通过播放海洋或雨声等舒缓的声音尽量减少干扰。若要打开背景音，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -79,13 +79,13 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 肢体活动能力辅助功能
 
-![“邮件”在桌面上打开，带有网格叠层。](../images/S0042_DesktopAccessibility.png)
+![“邮件”在桌面上打开，带有网格叠层。](../images/S0042_DesktopAccessibility.webp)
 
 *图：“邮件”在桌面上打开，带有网格叠层。*
 
 **通过语音控制 Mac。**你可以使用“语音控制”以通过语音执行一系列操作。“语音控制”在 Mac 上处理所有音频，确保你的个人数据安全私密。若要打开“语音控制”，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -103,7 +103,7 @@ Mac 包括辅助功能工具，它们使 Apple 功能可供所有人轻松使用
 
 **使用人声快捷指令。**设置 Mac 使其在你说出所选字词或其他声音时执行操作。若要使用人声快捷指令，请选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 

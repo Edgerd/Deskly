@@ -5,7 +5,7 @@
 
 在 iMac 上首先映入眼帘的便是*桌面*。*菜单栏*位于屏幕顶部，而*程序坞*显示在底部。
 
-![显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](../images/S0010_DesktopFinder.png)
+![显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](../images/S0010_DesktopFinder.webp)
 
 *图：显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。*
 
@@ -15,25 +15,25 @@
 
 **菜单栏。**菜单栏贯穿屏幕顶部。使用左侧的菜单在 App 中选取命令和执行任务。菜单项因你使用的 App 而变化。使用右侧的图标接入 Wi-Fi 网络、检查 Wi-Fi 状态
 
-![Wi-Fi 状态图标](../images/IL_WiFi.png)
+![Wi-Fi 状态图标](../images/IL_WiFi.webp)
 
 *图：Wi-Fi 状态图标*
 
 、打开控制中心
 
-![“控制中心”状态菜单](../images/IL_ControlCenter.png)
+![“控制中心”状态菜单](../images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
 、检查电池的充电状态
 
-![电池充满图标](../images/IL_Battery.png)
+![电池充满图标](../images/IL_Battery.webp)
 
 *图：电池充满图标*
 
 、使用“聚焦”
 
-![“聚焦”图标](../images/IL_Spotlight.png)
+![“聚焦”图标](../images/IL_Spotlight.webp)
 
 *图：“聚焦”图标*
 
@@ -41,19 +41,19 @@
 
 **【提示】**你可以更改显示在菜单栏中的图标。请参阅 [Mac 上的“控制中心”](https://support.apple.com/zh-cn/guide/imac/apdc362a41b2/2024/mac/15)。
 
-![FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。](../images/S0107_DesktopFaceTimeSharePlayMusic.png)
+![FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。](../images/S0107_DesktopFaceTimeSharePlayMusic.webp)
 
 *图：FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。*
 
 **苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
 。**苹果菜单包含经常使用的项目，始终显示在屏幕的左上角。若要打开苹果菜单，请点按苹果图标
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -61,7 +61,7 @@
 
 **App 菜单。**你可以同时打开多个 App 和窗口。活跃 App 的名称以粗体显示在苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 
@@ -71,7 +71,7 @@
 
 **【提示】**你可以将小组件中心的小组件添加到桌面，甚至可以添加 iPhone 上的小组件而无需安装相应的 App。若要进一步了解，请参阅[在 Mac 上管理窗口](https://support.apple.com/zh-cn/guide/imac/apd2345fc25d/2024/mac/15)。
 
-![部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。](../images/S0015_DesktopHelpMenu.png)
+![部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。](../images/S0015_DesktopHelpMenu.webp)
 
 *图：部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。*
 

@@ -5,7 +5,7 @@
 
 使用“聚焦”
 
-![GlobalArt/IL_Spotlight](../images/IL_Spotlight.png)
+![GlobalArt/IL_Spotlight](../images/IL_Spotlight.webp)
 
 *图：GlobalArt/IL_Spotlight*
 
@@ -13,7 +13,7 @@
 
 **搜索任何内容。**点按屏幕右上方的
 
-![“聚焦”图标](../images/IL_Spotlight.png)
+![“聚焦”图标](../images/IL_Spotlight.webp)
 
 *图：“聚焦”图标*
 
@@ -21,7 +21,7 @@
 
 **【提示】**按下 Command–空格键来显示或隐藏“聚焦”搜索栏。
 
-![显示“马匹照片”搜索结果的“聚焦”窗口。](../images/S0006_Spotlight.png)
+![显示“马匹照片”搜索结果的“聚焦”窗口。](../images/S0006_Spotlight.webp)
 
 *图：显示“马匹照片”搜索结果的“聚焦”窗口。*
 
@@ -29,7 +29,7 @@
 
 **执行快速操作。**你可以通过“聚焦”快速执行某些任务，例如运行快捷指令、打开勿扰模式或设置闹钟。打开“聚焦”，然后搜索想要执行的操作。
 
-![“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。](../images/S0016_SpotlightTimer.png)
+![“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。](../images/S0016_SpotlightTimer.webp)
 
 *图：“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。*
 

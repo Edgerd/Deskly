@@ -81,7 +81,7 @@
 
 | 手册要求 | Deskly 现状 | 判定 | 建议 |
 | --- | --- | --- | --- |
-| 通知中心面板：点日期/时间或双指从左缘滑入，含历史通知与小组件 | **完全没有**：点时间只弹月历（`src/javascripts/datetime_popover.js:152-241`），通知只有右上角横幅 + 一个计数（`ui/notification.js:41,64-103`），小组件 API 全是 `pending()` 占位（`src/javascripts/os-api.js:240-246`） | 缺失 | §4-P1-8 |
+| 通知中心面板：点日期/时间或双指从左缘滑入，含历史通知与小组件 | **面板缺失**：点时间只弹月历（`src/javascripts/datetime-popover.js:152-241`），通知只有右上角横幅 + 一个计数（`ui/notification.js:41,64-103`）；小组件 API **已实现**（`os-api.js` 的 `Deskly.widgets.*`，委托 `widgets/host.js`），旧文称其为 `pending()` 已过时 | 面板缺失（小组件 API 已具备） | §4-P1-8（只需补通知中心面板，API 无需再做） |
 | 专注模式：多种模式各自可配 App/联系人白名单与定时 | 4 个模式名只是下拉标签，**选哪个都不改变行为**；真实生效的只有总开关（`src/javascripts/controlcenter.js:170-176` → `ui/notification.js:59-60`） | 假象 | 要么做过滤条件，要么把模式选择改成单一"勿扰"开关 |
 | 通知可分组、可"稍后通知"、可在锁定屏幕显示 | 未找到 | 缺失 | — |
 
@@ -238,7 +238,7 @@
 | # | 建议 | 手册出处 | 落点 | 成本 |
 | --- | --- | --- | --- | --- |
 | P1-7 | 访达拖拽（条目可拖、跨窗口、拖到侧边栏/废纸篓）+ 显示简介窗口（`OSFS.stat` 已有）+ 右键压缩/解压（JSZip 已按需加载）+ `⌘.` 隐藏文件 + `Return` 重命名 | 第 3 章 19 页 | `mods/finder/`、`mods/finder/finder-views.js:366` 解除 `draggable=false` | M–L |
-| P1-8 | 通知中心面板（历史通知列表 + 小组件 + 锁定屏幕展示），把 `widgets.*` 从 `pending()` 变成实现 | 第 3 章 21 页 | `ui/notification.js`、`datetime_popover.js`、`src/javascripts/os-api.js:240-246` | L |
+| P1-8 | 通知中心面板（历史通知列表 + 小组件 + 锁定屏幕展示）；`widgets.*` API 已实现，无需再做 | 第 3 章 21 页 | `ui/notification.js`、`datetime-popover.js`、`src/javascripts/widgets/host.js`（API 已落地） | L |
 | P1-9 | 专注模式差异化：每模式可配允许 App / 定时；否则把 4 个模式名改成单一勿扰开关 | 第 3 章 21 页 | `src/javascripts/controlcenter.js:170-176`、`mods/system-settings/panes/focus.js:164-196` | M |
 | P1-10 | 新增「辅助功能」面板（旁白占位说明、缩放、增强对比度、键盘光标、减少动态归口） | 第 4 章 29 页 | `registry.js` 加条目 + `mods/system-settings/panes/accessibility.js` | M |
 | P1-11 | 屏幕使用时间（`mods/system-settings/registry.js:176` 已留位）：本地窗口焦点时长账本 + 报表 + App 限额 | 第 4 章 28 页 | `mods/system-settings/panes/screen-time.js` 新建 | M |

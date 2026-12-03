@@ -6,7 +6,7 @@
 
 首屏分三部分：*桌面*（工作区）、屏幕顶部的*菜单栏*、屏幕底部的*程序坞*。
 
-![显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](images/S0010_DesktopFinder.png)
+![显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](images/S0010_DesktopFinder.webp)
 
 *图：显示苹果菜单、App 菜单、“帮助”菜单、桌面、菜单栏、“访达”窗口、Wi-Fi 图标、“控制中心”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。*
 
@@ -16,25 +16,25 @@
 
 **菜单栏。** 贯穿屏幕顶部。左侧是菜单，用于在 App 中选取命令、执行任务，菜单项随 App 而变化；右侧是状态图标——接入 Wi-Fi 网络、检查 Wi-Fi 状态：
 
-![Wi-Fi 状态图标](images/IL_WiFi.png)
+![Wi-Fi 状态图标](images/IL_WiFi.webp)
 
 *图：Wi-Fi 状态图标 —— 接入 Wi-Fi 网络、检查 Wi-Fi 状态。*
 
 检查电池的充电状态：
 
-![电池充满图标](images/IL_Battery.png)
+![电池充满图标](images/IL_Battery.webp)
 
 *图：电池充满图标 —— 检查电池的充电状态。*
 
 以及打开「控制中心」、用「聚焦」搜索（图标见下文对应小节）。菜单栏图标可自定义（见「控制中心」节）。桌面可同时开多个窗口，如 FaceTime 通话窗口：
 
-![FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。](images/S0107_DesktopFaceTimeSharePlayMusic.png)
+![FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。](images/S0107_DesktopFaceTimeSharePlayMusic.webp)
 
 *图：FaceTime 通话窗口显示通话参与者通过同播共享一起聆听专辑。*
 
 **苹果菜单。**
 
-![苹果菜单图标](images/IL_AppleLogo.png)
+![苹果菜单图标](images/IL_AppleLogo.webp)
 
 *图：苹果菜单图标（标志）。*
 
@@ -44,7 +44,7 @@
 
 **「帮助」菜单。** 在程序坞打开「访达」，点按「帮助」>「macOS 帮助」即打开《macOS 使用手册》；也可在搜索栏键入并选取建议。特定 App 的帮助：打开该 App 并点按菜单栏「帮助」。
 
-![部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。](images/S0015_DesktopHelpMenu.png)
+![部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。](images/S0015_DesktopHelpMenu.webp)
 
 *图：部分桌面，其中“帮助”菜单已打开，显示“搜索”和“macOS 帮助”菜单选项。*
 
@@ -54,13 +54,13 @@
 
 「访达」是带笑脸的蓝色图标，为 Mac 的大本营，用于整理和访问文稿、图像、影片及其他几乎所有文件。打开窗口：点按屏幕底部程序坞中的
 
-![“访达”图标](images/IL_FinderAppIcon.png)
+![“访达”图标](images/IL_FinderAppIcon.webp)
 
 *图：“访达”图标。*
 
 用力点按文件图标可快速查看内容，用力点按文件名可编辑名称；相关手势见手册「妙控板」一节。
 
-![打开的“访达”窗口，以图标形式显示文件和文件夹。](images/S0011_FinderWindow.png)
+![打开的“访达”窗口，以图标形式显示文件和文件夹。](images/S0011_FinderWindow.webp)
 
 *图：打开的“访达”窗口，以图标形式显示文件和文件夹。*
 
@@ -72,19 +72,19 @@
 
 **更改查看文件和文件夹的方式。** 点按「访达」窗口顶部的弹出式菜单按钮切换视图：
 
-![图标视图按钮](images/IL_IconView.png)
+![图标视图按钮](images/IL_IconView.webp)
 
 *图：图标视图按钮。*
 
-![列表视图按钮](images/IL_ListView.png)
+![列表视图按钮](images/IL_ListView.webp)
 
 *图：列表视图按钮。*
 
-![层级分栏视图按钮](images/IL_ColumnView.png)
+![层级分栏视图按钮](images/IL_ColumnView.webp)
 
 *图：层级分栏视图按钮。*
 
-![画廊视图按钮](images/IL_GalleryView.png)
+![画廊视图按钮](images/IL_GalleryView.webp)
 
 *图：画廊视图按钮。*
 
@@ -92,13 +92,13 @@
 
 **【提示】** 若要在「画廊视图」显示文件名，按下 `Command-J` 并选择「显示文件名」。
 
-![打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。](images/S0066_GalleryView.png)
+![打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。](images/S0066_GalleryView.webp)
 
 *图：打开的“访达”窗口，处于“画廊视图”，显示了一张较大的照片，其下方是一排较小的照片，即滑动条。滑动条右侧是旋转、标记等控制。*
 
 **快速操作。** 在「画廊视图」或「分栏视图」中，点按「访达」窗口右下方的
 
-![“更多”按钮](images/IL_EllipsisCircle.png)
+![“更多”按钮](images/IL_EllipsisCircle.webp)
 
 *图：“更多”按钮。*
 
@@ -114,13 +114,13 @@
 
 屏幕底部的程序坞保留最常用的 App 和文稿。分隔条把 App 与文件及文件夹分开：App 在左侧，文件或文件夹在右侧，最近打开的 App 显示在中间部分。
 
-![程序坞，显示“访达”、“系统设置”以及程序坞中将 App 和文件及文件夹分隔的分隔条。](images/S0046_Dock.png)
+![程序坞，显示“访达”、“系统设置”以及程序坞中将 App 和文件及文件夹分隔的分隔条。](images/S0046_Dock.webp)
 
 *图：程序坞，显示“访达”、“系统设置”以及程序坞中将 App 和文件及文件夹分隔的分隔条。*
 
 **打开 App 或文件。** 点按程序坞中的 App 图标；或点按程序坞中的「启动台」图标
 
-![启动台图标](images/IL_LaunchpadAppIcon.png)
+![启动台图标](images/IL_LaunchpadAppIcon.webp)
 
 *图：启动台图标。*
 
@@ -128,7 +128,7 @@
 
 **关闭 App。** 点按打开的窗口左上角的红色圆点时，该窗口关闭但 App 仍保持打开；程序坞中打开的 App 图标下面有一个黑色圆点。
 
-![程序坞的一部分，显示打开的 App 下面的黑色圆点。](images/S0088_DotsinDock.png)
+![程序坞的一部分，显示打开的 App 下面的黑色圆点。](images/S0088_DotsinDock.webp)
 
 *图：程序坞的一部分，显示打开的 App 下面的黑色圆点。*
 
@@ -138,13 +138,13 @@
 
 **查看 Mac 上所有打开的内容。** 按下键盘上的调度中心键
 
-![调度中心键](images/IL_MissionControl.png)
+![调度中心键](images/IL_MissionControl.webp)
 
 *图：调度中心键。*
 
 或用三指轻扫触控板打开调度中心，查看并在打开的窗口、桌面空间、全屏幕显示的 App 之间切换；也可把「调度中心」图标
 
-![调度中心 App 图标](images/IL_MissionControlAppIcon.png)
+![调度中心 App 图标](images/IL_MissionControlAppIcon.webp)
 
 *图：调度中心 App 图标。*
 
@@ -162,7 +162,7 @@
 
 **打开。** 点按屏幕右上方的日期或时间，或用双指从触控板右边缘向左轻扫；向下滚动查看更多。
 
-![“通知中心”显示了通知以及“日历”、“天气”、“时钟”和“屏幕使用时间”的小组件。](images/S0056_DesktopNotificationCenter.png)
+![“通知中心”显示了通知以及“日历”、“天气”、“时钟”和“屏幕使用时间”的小组件。](images/S0056_DesktopNotificationCenter.webp)
 
 *图：“通知中心”显示了通知以及“日历”、“天气”、“时钟”和“屏幕使用时间”的小组件。*
 
@@ -178,13 +178,13 @@
 
 「控制中心」集中显示重要设置，让你从菜单栏直接访问最常用控制：蓝牙、隔空投送、屏幕镜像、专注模式、亮度和音量。点按屏幕右上角的
 
-![“控制中心”状态菜单](images/IL_ControlCenter.png)
+![“控制中心”状态菜单](images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单。*
 
 以打开「控制中心」。
 
-![Mac 上“控制中心”的放大视图。](images/S0028_DesktopControlCenter.png)
+![Mac 上“控制中心”的放大视图。](images/S0028_DesktopControlCenter.webp)
 
 *图：Mac 上“控制中心”的放大视图。*
 
@@ -196,7 +196,7 @@
 
 **置顶常用项目。** 把常用项目从「控制中心」拖到菜单栏置顶，点按一下即可访问。更改菜单栏显示内容：「系统设置」>「控制中心」> 点按各项旁的弹出式菜单 >「在菜单栏显示」，并可预览该控制显示在菜单栏的哪个位置。某些项目无法添加到「控制中心」或菜单栏，或从中移除。
 
-![“控制中心”设置窗口。](images/S0082_DesktopControlCenterSettings.png)
+![“控制中心”设置窗口。](images/S0082_DesktopControlCenterSettings.webp)
 
 *图：“控制中心”设置窗口。*
 
@@ -206,7 +206,7 @@
 
 使用「聚焦」
 
-![“聚焦”图标](images/IL_Spotlight.png)
+![“聚焦”图标](images/IL_Spotlight.webp)
 
 *图：“聚焦”图标。*
 
@@ -216,7 +216,7 @@
 
 **【提示】** 按下 `Command–空格` 键来显示或隐藏「聚焦」搜索栏。
 
-![显示“马匹照片”搜索结果的“聚焦”窗口。](images/S0006_Spotlight.png)
+![显示“马匹照片”搜索结果的“聚焦”窗口。](images/S0006_Spotlight.webp)
 
 *图：显示“马匹照片”搜索结果的“聚焦”窗口。*
 
@@ -226,7 +226,7 @@
 
 **转换货币、温度和度量单位。** 输入货币（如 `$`、`€` 或 `¥`）和金额，按下 `Return` 键获取转换后的值列表；或者指定单位转换的度量单位。
 
-![“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。](images/S0016_SpotlightTimer.png)
+![“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。](images/S0016_SpotlightTimer.webp)
 
 *图：“聚焦”搜索显示 25 磅转换成千克、短吨、盎司、克和毫克。*
 
@@ -250,19 +250,19 @@
 
 **打开 Siri。** 打开「系统设置」，点按边栏中的「Apple 智能与 Siri」
 
-![Apple 智能与 Siri 设置项图标](images/IL_AppleIntelligenceAppIcon.png)
+![Apple 智能与 Siri 设置项图标](images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：Apple 智能与 Siri 设置项图标。*
 
 （或「Siri」
 
-![Siri 设置项图标](images/AppIconTopic_Siri.png)
+![Siri 设置项图标](images/AppIconTopic_Siri.webp)
 
 *图：Siri 设置项图标。*
 
 ），打开 Siri 并点按「启用」。若设置期间已启用 Siri 且配有触控 ID 的妙控键盘，可按住键盘上的听写／Siri 键 (`F5`)
 
-![听写／Siri（麦克风）键](images/IL_Microphone.png)
+![听写／Siri（麦克风）键](images/IL_Microphone.webp)
 
 *图：听写／Siri（麦克风）键。*
 
@@ -272,13 +272,13 @@
 
 **激活 Siri。** 点按菜单栏中的
 
-![Siri 图标](images/IL_SiriAppleIntelligence.png)
+![Siri 图标](images/IL_SiriAppleIntelligence.webp)
 
 *图：启用 Apple 智能后的 Siri 图标。*
 
 或
 
-![Siri 图标](images/IL_Siri.png)
+![Siri 图标](images/IL_Siri.webp)
 
 *图：Siri 图标。*
 

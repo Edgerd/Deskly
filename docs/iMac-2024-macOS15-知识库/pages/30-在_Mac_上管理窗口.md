@@ -5,7 +5,7 @@
 
 你经常会遇到桌面上打开了多个 App 且每个 App 打开了一个或多个窗口。幸好有一些高效方式来查看和导航你已打开的窗口。需要集中注意力时，你可以使某个 App 铺满整个屏幕，选取两个 App 来共享屏幕，或者调整自定义工作空间的布局。通过“台前调度”自动整理 App 和窗口以避免桌面杂乱无章并在任务间快速移动。如果需要查找被遮挡的窗口，请使用调度中心来在一层中显示所有打开的窗口。你可以使用多个桌面空间以在不同的桌面上展开你的工作并在桌面间轻松移动。
 
-![Keynote 演示文稿填充了屏幕的左侧，Pages 文稿填充了右侧。绿色按钮下方打开了一个弹出式菜单，显示“替换拼贴窗口”、“将窗口移到桌面”和“全屏显示窗口”的选项。](../images/S0115_DesktopSplitView.png)
+![Keynote 演示文稿填充了屏幕的左侧，Pages 文稿填充了右侧。绿色按钮下方打开了一个弹出式菜单，显示“替换拼贴窗口”、“将窗口移到桌面”和“全屏显示窗口”的选项。](../images/S0115_DesktopSplitView.webp)
 
 *图：Keynote 演示文稿填充了屏幕的左侧，Pages 文稿填充了右侧。绿色按钮下方打开了一个弹出式菜单，显示“替换拼贴窗口”、“将窗口移到桌面”和“全屏显示窗口”的选项。*
 
@@ -17,13 +17,13 @@
 
 **【提示】**如果想要看清打开了多个窗口的桌面，请点按桌面墙纸的任意位置以快速将所有打开的窗口移到一边。准备好继续处理手头任务时，再次点按桌面墙纸以重新打开这些窗口。
 
-![屏幕显示平铺在左侧的 Safari 浏览器和平铺在右侧的“备忘录”和“信息”。](../images/S0021_DesktopAppsTiled.png)
+![屏幕显示平铺在左侧的 Safari 浏览器和平铺在右侧的“备忘录”和“信息”。](../images/S0021_DesktopAppsTiled.webp)
 
 *图：屏幕显示平铺在左侧的 Safari 浏览器和平铺在右侧的“备忘录”和“信息”。*
 
 **小组件。**将小组件中心的小组件放在桌面上，以供你在需要时可以访问常用的 App。点按菜单栏中的日期和时间或者按住 Control 键点按桌面，然后点按“编辑小组件”以添加、移除或重新排列小组件。你可以将新的小组件拖到桌面上的任意位置或拖入通知中心。如果通过相同 [Apple 账户](https://support.apple.com/zh-cn/guide/imac/aside/apd74003fe84/2024/mac/15)登录 iPhone 和 Mac，你还可以将 iPhone 小组件添加到桌面，无需在 Mac 上安装相应的 App。
 
-![屏幕显示“台前调度”，Safari 浏览器屏幕在主页面上，其他 App 在左侧。](../images/S0121_DesktopStageManager.png)
+![屏幕显示“台前调度”，Safari 浏览器屏幕在主页面上，其他 App 在左侧。](../images/S0121_DesktopStageManager.webp)
 
 *图：屏幕显示“台前调度”，Safari 浏览器屏幕在主页面上，其他 App 在左侧。*
 
@@ -31,13 +31,13 @@
 
 **调度中心。**快速将打开的窗口移到单个分层中，然后点按窗口以返回到常规视图，其中该窗口位于前面且处于活跃状态。如果你有更多桌面（空间）或在分屏浏览中打开了 App，它们沿屏幕顶部成排显示。若要进入或退出调度中心，请按下键盘顶部行中的
 
-![调度中心键](../images/IL_MissionControl.png)
+![调度中心键](../images/IL_MissionControl.webp)
 
 *图：调度中心键*
 
 ，或者按下 Control-上箭头键。你还可以将“调度中心”图标
 
-![GlobalArt/IL_MissionControlAppIcon](../images/IL_MissionControlAppIcon.png)
+![GlobalArt/IL_MissionControlAppIcon](../images/IL_MissionControlAppIcon.webp)
 
 *图：GlobalArt/IL_MissionControlAppIcon*
 
@@ -45,7 +45,7 @@
 
 **一个桌面不够用时。**将 App 窗口整理到多个桌面空间中，然后在工作时按需切换。若要创建空间，请进入调度中心并点按
 
-![“添加桌面”按钮](../images/IL_AddButton.png)
+![“添加桌面”按钮](../images/IL_AddButton.webp)
 
 *图：“添加桌面”按钮*
 

@@ -15,13 +15,13 @@
 
 **打开蓝牙。**点按菜单栏中的
 
-![“控制中心”状态菜单](../images/IL_ControlCenter.png)
+![“控制中心”状态菜单](../images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
 。如果蓝牙图标
 
-![GlobalArt/IL_Bluetooth](../images/IL_Bluetooth.png)
+![GlobalArt/IL_Bluetooth](../images/IL_Bluetooth.webp)
 
 *图：GlobalArt/IL_Bluetooth*
 
@@ -33,13 +33,13 @@
 
 **连接蓝牙配件。**配件配对后会自动连接 iMac。若要查看已连接 iMac 的蓝牙设备，请点按菜单栏中的
 
-![“控制中心”状态菜单](../images/IL_ControlCenter.png)
+![“控制中心”状态菜单](../images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
 ，然后将指针移到蓝牙上并点按
 
-![箭头](../images/IL_ChevronRight.png)
+![箭头](../images/IL_ChevronRight.webp)
 
 *图：箭头*
 
@@ -49,7 +49,7 @@
 
 **断开连接或忽略蓝牙配件。**若要断开连接蓝牙配件，请打开 Mac 上的“系统设置”并点按“蓝牙”。在“我的设备”列表中，将指针移到配件上，然后点按出现的“断开连接”。若要忽略蓝牙配件以便 iMac 不自动进行连接，请点按该配件旁边的
 
-![“信息”图标](../images/IL_InfoGray.png)
+![“信息”图标](../images/IL_InfoGray.webp)
 
 *图：“信息”图标*
 

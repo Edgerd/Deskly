@@ -7,13 +7,13 @@ iMac 预装了各种 App，可让你与亲友保持联络、高效工作和发�
 
 *【注】*某些 macOS App 并非在所有地区或语言都可用。
 
-![Mac 显示 Safari 浏览器、“备忘录”和“信息” App。](../images/S0021_DesktopAppsTiled.png)
+![Mac 显示 Safari 浏览器、“备忘录”和“信息” App。](../images/S0021_DesktopAppsTiled.webp)
 
 *图：Mac 显示 Safari 浏览器、“备忘录”和“信息” App。*
 
 **查看 App。**若要在 Mac 上快速查看所有 App，请点按程序坞中的
 
-![“启动台”图标](../images/IL_LaunchpadAppIcon.png)
+![“启动台”图标](../images/IL_LaunchpadAppIcon.webp)
 
 *图：“启动台”图标*
 
@@ -25,14 +25,14 @@ iMac 预装了各种 App，可让你与亲友保持联络、高效工作和发�
 
 - *使用程序坞：*点按程序坞中的 App 图标。如果 App 不在程序坞中，请点按程序坞中的
 
-  ![“启动台”图标](../images/IL_LaunchpadAppIcon.png)
+  ![“启动台”图标](../images/IL_LaunchpadAppIcon.webp)
 
   *图：“启动台”图标*
 
   ，然后点按该 App。有关程序坞的更多信息，例如如何添加常用 App，请参阅 [Mac 上的程序坞](https://support.apple.com/zh-cn/guide/imac/apd4b7fb731f/2024/mac/15)。
 - *使用访达：*点按程序坞中的
 
-  ![“访达”图标](../images/IL_FinderAppIcon.png)
+  ![“访达”图标](../images/IL_FinderAppIcon.webp)
 
   *图：“访达”图标*
 
@@ -40,13 +40,13 @@ iMac 预装了各种 App，可让你与亲友保持联络、高效工作和发�
 
 **【提示】**若要快速打开 App，请使用“聚焦”搜索。按下 Command-空格键，在搜索栏中键入 App 名称，然后按下 Return 键。请参阅[使用“聚焦”搜索](https://support.apple.com/zh-cn/guide/mac-help/mchlp1008)。
 
-![Mac 屏幕上程序坞中的启动台图标，以及显示各种 App 按网格排列的已打开启动台窗口。](../images/S0053_Launchpad.png)
+![Mac 屏幕上程序坞中的启动台图标，以及显示各种 App 按网格排列的已打开启动台窗口。](../images/S0053_Launchpad.webp)
 
 *图：Mac 屏幕上程序坞中的启动台图标，以及显示各种 App 按网格排列的已打开启动台窗口。*
 
 **关闭 App。**关闭 App 会将窗口关闭，但 App 仍保持打开，即使没有活跃窗口（程序坞中 App 图标下方的小圆点表示 App 处于打开状态）。若要关闭 App，请点按 App 窗口左上角的
 
-![“关闭”按钮](../images/IL_RedCloseDot.png)
+![“关闭”按钮](../images/IL_RedCloseDot.webp)
 
 *图：“关闭”按钮*
 
@@ -56,7 +56,7 @@ iMac 预装了各种 App，可让你与亲友保持联络、高效工作和发�
 
 *【注】*如果某个 App 没有正常退出或者无响应，你可以强制退出该 App，但可能会丢失未存储的更改。若要强制退出 App，请按下 Command + Option + Esc 或者选取苹果菜单
 
-![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.png)
+![GlobalArt/IL_AppleLogo](../images/IL_AppleLogo.webp)
 
 *图：GlobalArt/IL_AppleLogo*
 

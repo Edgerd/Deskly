@@ -5,13 +5,13 @@
 
 App Store 是 iMac 上的一站式商店，可查找、购买和下载新的 App 和游戏。你还可以获取最近更新，查看和管理订阅等。你所需要的只是一个 Apple 账户。
 
-![显示搜索栏和一页 Safari 浏览器扩展的 App Store 窗口。](../images/S0025_AppStore.png)
+![显示搜索栏和一页 Safari 浏览器扩展的 App Store 窗口。](../images/S0025_AppStore.webp)
 
 *图：显示搜索栏和一页 Safari 浏览器扩展的 App Store 窗口。*
 
 **登录 Apple 账户。**若要下载免费 App，请登录 Apple 账户。在 Mac 上前往 App Store App
 
-![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.png)
+![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.webp)
 
 *图：GlobalArt/IL_AppStoreAppIcon*
 
@@ -23,7 +23,7 @@ App Store 是 iMac 上的一站式商店，可查找、购买和下载新的 App
 
 **获取更多 App。**从 App Store 下载的 App 自动出现在[启动台](https://support.apple.com/zh-cn/guide/imac/aside/apd2d2a58738/2024/mac/15)中。在 Mac 上的 App Store App
 
-![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.png)
+![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.webp)
 
 *图：GlobalArt/IL_AppStoreAppIcon*
 
@@ -37,13 +37,13 @@ App Store 是 iMac 上的一站式商店，可查找、购买和下载新的 App
 
 **更新 App 和游戏。**如果在程序坞中的 App Store 图标上看到红色标记，则说明有可用的更新。在 App Store App
 
-![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.png)
+![GlobalArt/IL_AppStoreAppIcon](../images/IL_AppStoreAppIcon.webp)
 
 *图：GlobalArt/IL_AppStoreAppIcon*
 
  中，点按边栏中的“更新”标签页以查看可用更新，然后点按“更新”按钮。
 
-![窗口显示正在 Mac 上玩游戏。](../images/S0143_Games.png)
+![窗口显示正在 Mac 上玩游戏。](../images/S0143_Games.webp)
 
 *图：窗口显示正在 Mac 上玩游戏。*
 

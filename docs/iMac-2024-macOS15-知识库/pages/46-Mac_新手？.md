@@ -7,7 +7,7 @@
 
 **熟悉桌面。**桌面是你执行各种操作的地方，你可以在此处快速打开 App、搜索和整理文件。
 
-![显示苹果菜单、App 菜单、“帮助”菜单、菜单栏、“访达”窗口、“聚焦”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](../images/S0116_DesktopNewtoMacDesktop.png)
+![显示苹果菜单、App 菜单、“帮助”菜单、菜单栏、“访达”窗口、“聚焦”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。](../images/S0116_DesktopNewtoMacDesktop.webp)
 
 *图：显示苹果菜单、App 菜单、“帮助”菜单、菜单栏、“访达”窗口、“聚焦”图标、“访达”图标、“系统设置”图标以及程序坞的 Mac 屏幕。*
 
@@ -17,45 +17,45 @@
 - *程序坞：*程序坞类似于 Windows 中的任务栏和“开始”菜单，位于桌面底部（你可以在[系统设置](https://support.apple.com/zh-cn/guide/imac/aside/apd796e4d5da/2024/mac/15)中更改其位置）。程序坞可让你轻松查看所有已打开的 App 以及快速启动喜爱的 App。若要打开 App，请在程序坞中点按其图标。你还可以使用[启动台](https://support.apple.com/zh-cn/guide/imac/aside/apd2d2a58738/2024/mac/15)打开 App。请参阅 [Mac 上的程序坞](https://support.apple.com/zh-cn/guide/imac/apd4b7fb731f/2024/mac/15)。
 - *访达：*点按程序坞中的
 
-  ![“访达”图标](../images/IL_FinderAppIcon.png)
+  ![“访达”图标](../images/IL_FinderAppIcon.webp)
 
   *图：“访达”图标*
 
    以打开“访达”，你可以在此处整理和查找文件（类似于 Windows 中的“文件资源管理器”）。使用“访达”窗口顶部的按钮以更改查看文件的方式：图标
 
-  ![“图标视图”图标](../images/IL_IconView.png)
+  ![“图标视图”图标](../images/IL_IconView.webp)
 
   *图：“图标视图”图标*
 
   、列表
 
-  ![“列表视图”图标](../images/IL_ListView.png)
+  ![“列表视图”图标](../images/IL_ListView.webp)
 
   *图：“列表视图”图标*
 
   、分栏
 
-  ![“分栏视图”图标](../images/IL_ColumnView.png)
+  ![“分栏视图”图标](../images/IL_ColumnView.webp)
 
   *图：“分栏视图”图标*
 
    或画廊
 
-  ![“画廊视图”图标](../images/IL_GalleryView.png)
+  ![“画廊视图”图标](../images/IL_GalleryView.webp)
 
   *图：“画廊视图”图标*
 
   。在任何视图中，你都可以选择文件并按下空格键以通过“快速查看”来预览，无需打开文件。请参阅 [Mac 上的访达](https://support.apple.com/zh-cn/guide/imac/apddf030866a/2024/mac/15)。
 - *“聚焦”菜单：*“聚焦”可让你搜索 Mac 上的任何内容，包括文稿、联系人、电子邮件信息等。你还可以启动 App 以及搜索网页。若要打开“聚焦”，请点按屏幕右上方的
 
-  ![“聚焦”图标](../images/IL_Spotlight.png)
+  ![“聚焦”图标](../images/IL_Spotlight.webp)
 
   *图：“聚焦”图标*
 
    或按下 Command-空格键。请参阅 [Mac 上的“聚焦”](https://support.apple.com/zh-cn/guide/imac/apd10f8d1038/2024/mac/15)。
 - *系统设置：*“系统设置”
 
-  ![“系统设置”图标](../images/IL_SystemPrefsAppIcon.png)
+  ![“系统设置”图标](../images/IL_SystemPrefsAppIcon.webp)
 
   *图：“系统设置”图标*
 
@@ -63,7 +63,7 @@
 
 **了解键盘和触控板。**Mac 上的 Command 键
 
-![Command 键图标](../images/IL_CommandIcon.png)
+![Command 键图标](../images/IL_CommandIcon.webp)
 
 *图：Command 键图标*
 
@@ -79,21 +79,21 @@
 
 - 点按
 
-  ![“关闭窗口”按钮](../images/IL_RedCloseDot.png)
+  ![“关闭窗口”按钮](../images/IL_RedCloseDot.webp)
 
   *图：“关闭窗口”按钮*
 
    或按下 Command-W 以关闭窗口而非 App。按下 Option-Command-W 以关闭 App 所有打开的窗口。按下 Command-Q 以退出 App。
 - 点按
 
-  ![“最小化窗口”按钮](../images/IL_YellowMinimizeDot.png)
+  ![“最小化窗口”按钮](../images/IL_YellowMinimizeDot.webp)
 
   *图：“最小化窗口”按钮*
 
    以最小化窗口（或按下 Command-M）。最小化窗口会使 App 保持打开状态，但将窗口缩小为显示在程序坞右侧的图标。点按图标可将窗口恢复到先前的大小。
 - 点按
 
-  ![“全屏幕窗口”按钮](../images/IL_GreenMaximizeDot.png)
+  ![“全屏幕窗口”按钮](../images/IL_GreenMaximizeDot.webp)
 
   *图：“全屏幕窗口”按钮*
 
@@ -107,13 +107,13 @@
 
 **让 Siri 为你执行任务。**若要在 iMac 上激活 Siri，请点按菜单栏中的
 
-![Siri 图标](../images/IL_Siri.png)
+![Siri 图标](../images/IL_Siri.webp)
 
 *图：Siri 图标*
 
  或
 
-![“Apple 智能 Siri”图标](../images/IL_SiriAppleIntelligence.png)
+![“Apple 智能 Siri”图标](../images/IL_SiriAppleIntelligence.webp)
 
 *图：“Apple 智能 Siri”图标*
 

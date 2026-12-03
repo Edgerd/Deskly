@@ -4,31 +4,31 @@
 
 ## 欢迎使用
 
-![24 英寸 iMac 的正面视图和侧视图。](images/P1000_iMacNWelcome1.png)
+![24 英寸 iMac 的正面视图和侧视图。](images/P1000_iMacNWelcome1.webp)
 
 *图：24 英寸 iMac 的正面视图和侧视图。*
 
 **开始使用**：按下 iMac 背面的电源按钮，打开键盘和鼠标，按「设置助理」的提示操作即可上手。
 
-![24 英寸 iMac 的背面视图，标注了电源按钮。](images/P1001_iMacNWelcome2.png)
+![24 英寸 iMac 的背面视图，标注了电源按钮。](images/P1001_iMacNWelcome2.webp)
 
 *图：24 英寸 iMac 的背面视图，标注了电源按钮。*
 
 **保持同步**：借助 iCloud 在所有设备访问信息、照片、备忘录等；iOS 与 iPadOS 设备可同 iMac 配合拨打电话、接力任务、跨设备拷贝和粘贴。
 
-![“备忘录” App 中的购物清单显示在 iMac、iPhone 和 iPad 上。](images/P1002_iMacNWelcome3.png)
+![“备忘录” App 中的购物清单显示在 iMac、iPhone 和 iPad 上。](images/P1002_iMacNWelcome3.webp)
 
 *图：“备忘录” App 中的购物清单显示在 iMac、iPhone 和 iPad 上。*
 
 **做更多事情**：iMac 附带各种内建 App，帮助保持联络、为创作赋能、提供娱乐。
 
-![Mac 随附的 App 图标。](images/P1003_Welcome4.png)
+![Mac 随附的 App 图标。](images/P1003_Welcome4.webp)
 
 *图：Mac 随附的 App 图标。*
 
 **探索新功能**：macOS Sequoia 及附带 App 的变化见 [macOS Sequoia 的新功能](https://support.apple.com/zh-cn/guide/mac-help/apd07d671600)。
 
-![“地图”、Safari 浏览器和“备忘录” App 的重叠屏幕。](images/P1004_iMacNWelcome5.png)
+![“地图”、Safari 浏览器和“备忘录” App 的重叠屏幕。](images/P1004_iMacNWelcome5.webp)
 
 *图：“地图”、Safari 浏览器和“备忘录” App 的重叠屏幕。*
 
@@ -38,17 +38,17 @@
 
 **雷雳 (USB-C) 端口**：以雷雳速度（高达 40 Gbit/s）传输数据，并可给可充电鼠标、键盘或 iPhone 等设备充电；可连接雷雳设备和最多两台外接 6K 显示器（如 Apple Pro Display XDR）。端口还兼容雷雳 3、DisplayPort 1.4 与 USB 3.2 及更早型号，可接外接储存设备、网络摄像头、音频设备；其他接口的 USB 设备用转换器接入。
 
-![显示四个雷雳 4 端口的 iMac。](images/P0002_iMacNPorts4.png)
+![显示四个雷雳 4 端口的 iMac。](images/P0002_iMacNPorts4.webp)
 
 *图：显示四个雷雳 4 端口的 iMac。*
 
-![显示两个雷雳/USB 4 端口的 iMac。](images/P0002_iMacNPorts2.png)
+![显示两个雷雳/USB 4 端口的 iMac。](images/P0002_iMacNPorts2.webp)
 
 *图：显示两个雷雳/USB 4 端口的 iMac。*
 
 *【注】*四端口机型配备雷雳 4，支持最多两台外接 6K 显示器；配备雷雳/USB 4 的双端口机型支持最多一台。
 
-![iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。](images/P0003_iMacNBack.png)
+![iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。](images/P0003_iMacNBack.webp)
 
 *图：iMac 的背面视图，显示电源接口和电源按钮。其旁边是侧视图，显示耳机插孔。*
 
@@ -57,7 +57,7 @@
 - **千兆位以太网 (RJ-45)**：在电源适配器上，路由器或调制解调器接入该端口。四端口机型随附内建以太网的适配器；双端口机型标配不含、可购买时选配，未选配时可能需 USB 至以太网转换器。
 - **3.5 毫米耳机插孔**：接立体声耳机或外置扬声器。
 
-![iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。](images/P0004_iMacNOverview.png)
+![iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。](images/P0004_iMacNOverview.webp)
 
 *图：iMac 的正面视图，显示显示屏、摄像头、麦克风和扬声器。*
 
@@ -74,7 +74,7 @@
 
 **电源适配器**：24 英寸 iMac 附带 143W 电源适配器；四端口机型随附的适配器内建以太网，双端口机型可选配含或不含内建以太网的 143W 适配器。
 
-![一个不含以太网端口的电源适配器和一个含以太网端口的电源适配器。](images/P0010_iMacNPowerAdapter.png)
+![一个不含以太网端口的电源适配器和一个含以太网端口的电源适配器。](images/P0010_iMacNPowerAdapter.webp)
 
 *图：一个不含以太网端口的电源适配器和一个含以太网端口的电源适配器。*
 
@@ -84,13 +84,13 @@
 
 **【重要事项】** 确保每台设备的打开/关闭开关
 
-![打开/关闭开关](images/IL_OnOffSwitch.png)
+![打开/关闭开关](images/IL_OnOffSwitch.webp)
 
 *图：打开/关闭开关*
 
 已打开（绿色可见），设备会自动连接 iMac。
 
-![配备触控 ID 的妙控键盘和妙控鼠标。](images/P0014_iMacNKeyboardMouse.png)
+![配备触控 ID 的妙控键盘和妙控鼠标。](images/P0014_iMacNKeyboardMouse.webp)
 
 *图：配备触控 ID 的妙控键盘和妙控鼠标。*
 
@@ -109,13 +109,13 @@
 
 **打开蓝牙**：点按菜单栏中的「控制中心」状态菜单
 
-![“控制中心”状态菜单](images/IL_ControlCenter.png)
+![“控制中心”状态菜单](images/IL_ControlCenter.webp)
 
 *图：“控制中心”状态菜单*
 
 。蓝牙图标若
 
-![GlobalArt/IL_Bluetooth](images/IL_Bluetooth.png)
+![GlobalArt/IL_Bluetooth](images/IL_Bluetooth.webp)
 
 *图：GlobalArt/IL_Bluetooth*
 
@@ -125,7 +125,7 @@
 
 **连接与查看**：配对后自动连接。点按菜单栏「控制中心」，把指针移到蓝牙上再点按箭头
 
-![箭头](images/IL_ChevronRight.png)
+![箭头](images/IL_ChevronRight.webp)
 
 *图：箭头*
 
@@ -133,7 +133,7 @@
 
 **断开或忽略**：在「我的设备」中把指针移到配件上，点按出现的「断开连接」；要阻止自动连接，点按配件旁的信息图标
 
-![“信息”图标](images/IL_InfoGray.png)
+![“信息”图标](images/IL_InfoGray.webp)
 
 *图：“信息”图标*
 
@@ -159,7 +159,7 @@
 
 随附的无线妙控键盘可输入表情符号、切换键盘语言、锁定 iMac，并按单键执行多种系统功能；配备触控 ID 的型号还可指纹登录并用 Apple Pay 购物。
 
-![配备触控 ID 的妙控键盘，顶部显示一排功能键和触控 ID，功能键 (Fn)/地球仪键位于左下角。](images/P0011_iMacNKeyboard.png)
+![配备触控 ID 的妙控键盘，顶部显示一排功能键和触控 ID，功能键 (Fn)/地球仪键位于左下角。](images/P0011_iMacNKeyboard.webp)
 
 *图：配备触控 ID 的妙控键盘，顶部显示一排功能键和触控 ID，功能键 (Fn)/地球仪键位于左下角。*
 
@@ -167,7 +167,7 @@
 
 **锁定**：快按触控 ID 或锁定键
 
-![GlobalArt/IL_Lock](images/IL_Lock.png)
+![GlobalArt/IL_Lock](images/IL_Lock.webp)
 
 *图：GlobalArt/IL_Lock*
 
@@ -177,7 +177,7 @@
 
 **键盘设置**：若要指定键盘及功能键 (Fn)/地球仪键
 
-![地球仪键](images/IL_Globe.png)
+![地球仪键](images/IL_Globe.webp)
 
 *图：地球仪键*
 
@@ -189,14 +189,14 @@
 
 | 功能键 | 按键 | 操作 |
 | --- | --- | --- |
-| 亮度 (F1、F2) | ![减少亮度键](images/IL_BrightDecrease.png) *图：减少亮度键* ![增加亮度键](images/IL_BrightIncrease.png) *图：增加亮度键* | 减少或增加屏幕亮度。 |
-| 调度中心 (F3) | ![调度中心键](images/IL_MissionControl.png) *图：调度中心键* | 查看正在运行的程序，含所有空间与已打开的窗口。 |
-| 聚焦搜索 (F4) | ![聚焦键](images/IL_Spotlight.png) *图：聚焦键* | 打开「聚焦」搜索 iMac 上的内容。 |
-| 听写/Siri (F5) | ![麦克风键](images/IL_Microphone.png) *图：麦克风键* | 按下启用听写（「信息」「邮件」、Pages 文稿等可键入文本处）；按住激活 Siri 并立即说出请求。 |
-| 勿扰模式 (F6) | ![勿扰模式键](images/IL_DoNotDisturb.png) *图：勿扰模式键* | 开/关「勿扰模式」：不显示也听不到通知，但可在「通知中心」查看。 |
-| 媒体 (F7、F8、F9) | ![倒回键](images/IL_RewindOutline.png) *图：倒回键* ![播放/暂停键](images/IL_PlayPauseOutline.png) *图：播放/暂停键* ![快进键](images/IL_FastForwardOutline.png) *图：快进键* | 倒回、播放或暂停、快进歌曲、影片或幻灯片放映。 |
-| 静音 (F10) | ![静音键](images/IL_MuteOutline.png) *图：静音键* | 内建扬声器或耳机插孔静音。 |
-| 音量 (F11、F12) | ![减小音量键](images/IL_VolDownOutline.png) *图：减小音量键* ![增大音量键](images/IL_VolumeUpOutline.png) *图：增大音量键* | 减小或增大内建扬声器或耳机插孔音量。 |
+| 亮度 (F1、F2) | ![减少亮度键](images/IL_BrightDecrease.webp) *图：减少亮度键* ![增加亮度键](images/IL_BrightIncrease.webp) *图：增加亮度键* | 减少或增加屏幕亮度。 |
+| 调度中心 (F3) | ![调度中心键](images/IL_MissionControl.webp) *图：调度中心键* | 查看正在运行的程序，含所有空间与已打开的窗口。 |
+| 聚焦搜索 (F4) | ![聚焦键](images/IL_Spotlight.webp) *图：聚焦键* | 打开「聚焦」搜索 iMac 上的内容。 |
+| 听写/Siri (F5) | ![麦克风键](images/IL_Microphone.webp) *图：麦克风键* | 按下启用听写（「信息」「邮件」、Pages 文稿等可键入文本处）；按住激活 Siri 并立即说出请求。 |
+| 勿扰模式 (F6) | ![勿扰模式键](images/IL_DoNotDisturb.webp) *图：勿扰模式键* | 开/关「勿扰模式」：不显示也听不到通知，但可在「通知中心」查看。 |
+| 媒体 (F7、F8、F9) | ![倒回键](images/IL_RewindOutline.webp) *图：倒回键* ![播放/暂停键](images/IL_PlayPauseOutline.webp) *图：播放/暂停键* ![快进键](images/IL_FastForwardOutline.webp) *图：快进键* | 倒回、播放或暂停、快进歌曲、影片或幻灯片放映。 |
+| 静音 (F10) | ![静音键](images/IL_MuteOutline.webp) *图：静音键* | 内建扬声器或耳机插孔静音。 |
+| 音量 (F11、F12) | ![减小音量键](images/IL_VolDownOutline.webp) *图：减小音量键* ![增大音量键](images/IL_VolumeUpOutline.webp) *图：增大音量键* | 减小或增大内建扬声器或耳机插孔音量。 |
 
 **备选功能**：功能键可为特定 App 执行操作或执行备选功能（如 F11 隐藏所有窗口显示桌面）；按住 `Fn` 同时按功能键即触发。
 
@@ -212,12 +212,12 @@
 
 | 手势 | 操作 |
 | --- | --- |
-| ![鼠标底部，显示打开和关闭鼠标的开关。](images/L0018_TurnOnMouse.png) *图：鼠标底部，显示打开和关闭鼠标的开关。* | **打开/关闭**：滑动鼠标底部的打开/关闭开关，绿色可见即打开。 |
-| ![显示点按操作的鼠标，可在鼠标表面的任意位置进行点按。](images/L0021_OneButtonClick.png) *图：显示点按操作的鼠标，可在鼠标表面的任意位置进行点按。* | **点按**：按下鼠标表面的上半部分以点按或连按。 |
-| ![显示辅助点按操作的鼠标，可为鼠标左侧或右侧启用辅助点按。](images/L0019_TwoButtonClick.png) *图：显示辅助点按操作的鼠标，可为鼠标左侧或右侧启用辅助点按。* | **辅助点按（右键点按）**：按下鼠标左侧或右侧；要启用左/右键点按，在「系统设置」>「鼠标」选「辅助点按」；也可按住 `Control` 再点按。 |
-| ![显示如何在鼠标表面上将手指向任意方向扫过以向相应方向滚动的鼠标。](images/L0022_360Scroll.png) *图：显示如何在鼠标表面上将手指向任意方向扫过以向相应方向滚动的鼠标。* | **360º 滚动**：单指在表面扫过，向任意方向滚动或移动。 |
-| ![显示如何在按住 Control 键时通过按下和缩放来在屏幕上放大项目的鼠标。](images/L0020_ScreenZoom.png) *图：显示如何在按住 Control 键时通过按下和缩放来在屏幕上放大项目的鼠标。* | **屏幕缩放**：按住 `Control` 并单指滚动以放大屏幕上的项目；需在「系统设置」>「辅助功能」>「缩放」选「配合修饰键使用滚动手势来缩放」。 |
-| ![显示如何使用双指轻扫以翻阅项目的鼠标。](images/L0023_TwoFingerSwipe.png) *图：显示如何使用双指轻扫以翻阅项目的鼠标。* | **双指轻扫**：左右轻扫，在页面、照片等项目间移动。 |
+| ![鼠标底部，显示打开和关闭鼠标的开关。](images/L0018_TurnOnMouse.webp) *图：鼠标底部，显示打开和关闭鼠标的开关。* | **打开/关闭**：滑动鼠标底部的打开/关闭开关，绿色可见即打开。 |
+| ![显示点按操作的鼠标，可在鼠标表面的任意位置进行点按。](images/L0021_OneButtonClick.webp) *图：显示点按操作的鼠标，可在鼠标表面的任意位置进行点按。* | **点按**：按下鼠标表面的上半部分以点按或连按。 |
+| ![显示辅助点按操作的鼠标，可为鼠标左侧或右侧启用辅助点按。](images/L0019_TwoButtonClick.webp) *图：显示辅助点按操作的鼠标，可为鼠标左侧或右侧启用辅助点按。* | **辅助点按（右键点按）**：按下鼠标左侧或右侧；要启用左/右键点按，在「系统设置」>「鼠标」选「辅助点按」；也可按住 `Control` 再点按。 |
+| ![显示如何在鼠标表面上将手指向任意方向扫过以向相应方向滚动的鼠标。](images/L0022_360Scroll.webp) *图：显示如何在鼠标表面上将手指向任意方向扫过以向相应方向滚动的鼠标。* | **360º 滚动**：单指在表面扫过，向任意方向滚动或移动。 |
+| ![显示如何在按住 Control 键时通过按下和缩放来在屏幕上放大项目的鼠标。](images/L0020_ScreenZoom.webp) *图：显示如何在按住 Control 键时通过按下和缩放来在屏幕上放大项目的鼠标。* | **屏幕缩放**：按住 `Control` 并单指滚动以放大屏幕上的项目；需在「系统设置」>「辅助功能」>「缩放」选「配合修饰键使用滚动手势来缩放」。 |
+| ![显示如何使用双指轻扫以翻阅项目的鼠标。](images/L0023_TwoFingerSwipe.webp) *图：显示如何使用双指轻扫以翻阅项目的鼠标。* | **双指轻扫**：左右轻扫，在页面、照片等项目间移动。 |
 
 **自定义鼠标**：「系统设置」>「鼠标」可调整跟踪与滚动速度等设置、启用或自定义手势。
 
@@ -227,14 +227,14 @@
 
 | 手势 | 操作 |
 | --- | --- |
-| ![点按手势符号。](images/L0010_Click.png) *图：点按手势符号。* | **点按**：按下触控板任意位置；或在「触控板」设置启用「轻点来点按」后轻点。 |
-| ![用力点按手势符号。](images/L0009_PressFirmly.png) *图：用力点按手势符号。* | **用力点按**：点按后用力按下查看更多信息，如点按文字看定义、点按地址看在「地图」中打开的预览。 |
-| ![辅助点按或右键点按手势符号。](images/L0011_SecondClick.png) *图：辅助点按或右键点按手势符号。* | **辅助点按（右键点按）**：双指点按打开快捷键菜单；启用「轻点来点按」后用双指轻点或点按；也可按住 `Control` 再点按。 |
-| ![双指滚动手势符号。](images/L0012_TwoFingerScroll.png) *图：双指滚动手势符号。* | **双指滚动**：双指上下滑动来滚动。 |
-| ![张开或捏合来缩放手势符号。](images/L0013_PinchZoom.png) *图：张开或捏合来缩放手势符号。* | **张开或捏合来缩放**：大拇指与食指张开或捏合，放大或缩小照片和网页。 |
-| ![轻扫以浏览手势符号。](images/L0014_Swipe.png) *图：轻扫以浏览手势符号。* | **轻扫以浏览**：双指左右轻扫，像翻书一样浏览网页、文稿等。 |
-| ![打开启动台手势符号。](images/L0015_LaunchPad.png) *图：打开启动台手势符号。* | **打开启动台**：四指或五指捏合快速打开「启动台」，再点按某个 App 打开。 |
-| ![在 App 之间轻扫手势符号。](images/L0017_SwitchScreens.png) *图：在 App 之间轻扫手势符号。* | **在 App 之间轻扫**：三指或四指左右轻扫，在全屏幕 App 之间切换。 |
+| ![点按手势符号。](images/L0010_Click.webp) *图：点按手势符号。* | **点按**：按下触控板任意位置；或在「触控板」设置启用「轻点来点按」后轻点。 |
+| ![用力点按手势符号。](images/L0009_PressFirmly.webp) *图：用力点按手势符号。* | **用力点按**：点按后用力按下查看更多信息，如点按文字看定义、点按地址看在「地图」中打开的预览。 |
+| ![辅助点按或右键点按手势符号。](images/L0011_SecondClick.webp) *图：辅助点按或右键点按手势符号。* | **辅助点按（右键点按）**：双指点按打开快捷键菜单；启用「轻点来点按」后用双指轻点或点按；也可按住 `Control` 再点按。 |
+| ![双指滚动手势符号。](images/L0012_TwoFingerScroll.webp) *图：双指滚动手势符号。* | **双指滚动**：双指上下滑动来滚动。 |
+| ![张开或捏合来缩放手势符号。](images/L0013_PinchZoom.webp) *图：张开或捏合来缩放手势符号。* | **张开或捏合来缩放**：大拇指与食指张开或捏合，放大或缩小照片和网页。 |
+| ![轻扫以浏览手势符号。](images/L0014_Swipe.webp) *图：轻扫以浏览手势符号。* | **轻扫以浏览**：双指左右轻扫，像翻书一样浏览网页、文稿等。 |
+| ![打开启动台手势符号。](images/L0015_LaunchPad.webp) *图：打开启动台手势符号。* | **打开启动台**：四指或五指捏合快速打开「启动台」，再点按某个 App 打开。 |
+| ![在 App 之间轻扫手势符号。](images/L0017_SwitchScreens.webp) *图：在 App 之间轻扫手势符号。* | **在 App 之间轻扫**：三指或四指左右轻扫，在全屏幕 App 之间切换。 |
 
 **自定义手势**：「系统设置」>「触控板」可进一步了解每个手势、设定点按力度、决定是否使用压力感应、自定义其他手势。
 
@@ -257,11 +257,11 @@
 
 | 转换器 | 描述 |
 | --- | --- |
-| ![雷雳 3 (USB-C) 转雷雳 2 转换器。](images/P0027_ThunderboltAdapter.png) *图：雷雳 3 (USB-C) 转雷雳 2 转换器。* | **雷雳 3 (USB-C) 转雷雳 2 转换器**：连接雷雳 2 设备或雷雳显示器。 |
-| ![USB-C 数字 AV 多端口转换器。](images/P0023_DigitalAVadapter.png) *图：USB-C 数字 AV 多端口转换器。* | **USB-C 数字 AV 多端口转换器**：连接 HDMI 显示器，同时接入标准 USB 设备。 |
-| ![USB-C VGA 多端口转换器。](images/P0021_VGAadapter.png) *图：USB-C VGA 多端口转换器。* | **USB-C VGA 多端口转换器**：连接 VGA 投影仪或显示器，同时接入标准 USB 设备。 |
-| ![USB-C 转 USB 转换器](images/P0022_USBadapter.png) *图：USB-C 转 USB 转换器* | **USB-C 转 USB 转换器**：接入闪存驱动器、相机或其他标准 USB 设备。 |
-| ![USB-C 转 SD 读卡器转换器](images/P0032_USBCtoSDadapter.png) *图：USB-C 转 SD 读卡器转换器* | **USB-C 转 SD 读卡器转换器**：接 SD 卡以传输高分辨率照片和视频。 |
+| ![雷雳 3 (USB-C) 转雷雳 2 转换器。](images/P0027_ThunderboltAdapter.webp) *图：雷雳 3 (USB-C) 转雷雳 2 转换器。* | **雷雳 3 (USB-C) 转雷雳 2 转换器**：连接雷雳 2 设备或雷雳显示器。 |
+| ![USB-C 数字 AV 多端口转换器。](images/P0023_DigitalAVadapter.webp) *图：USB-C 数字 AV 多端口转换器。* | **USB-C 数字 AV 多端口转换器**：连接 HDMI 显示器，同时接入标准 USB 设备。 |
+| ![USB-C VGA 多端口转换器。](images/P0021_VGAadapter.webp) *图：USB-C VGA 多端口转换器。* | **USB-C VGA 多端口转换器**：连接 VGA 投影仪或显示器，同时接入标准 USB 设备。 |
+| ![USB-C 转 USB 转换器](images/P0022_USBadapter.webp) *图：USB-C 转 USB 转换器* | **USB-C 转 USB 转换器**：接入闪存驱动器、相机或其他标准 USB 设备。 |
+| ![USB-C 转 SD 读卡器转换器](images/P0032_USBCtoSDadapter.webp) *图：USB-C 转 SD 读卡器转换器* | **USB-C 转 SD 读卡器转换器**：接 SD 卡以传输高分辨率照片和视频。 |
 
 转换器和其他配件单独销售，见 [apple.com/cn](https://apple.com/cn/store)、当地 Apple Store 或其他经销商；更多外观与端口用法见[适用于 Mac 上雷雳或 USB-C 端口的转换器](https://support.apple.com/102477)。选购前请查阅文稿或与生产企业确认。
 

@@ -10,7 +10,7 @@
 - 将之前的电脑和新电脑同时升级至最新版本的操作系统。有关如何基于当前操作系统更新 Mac 的更多信息，请参阅[保持 Mac 为最新](https://support.apple.com/zh-cn/guide/mac-help/mchlpx1065)。请确保使用页面顶部的菜单来选取当前操作系统以及获取最准确的说明。
 - 若要以无线方式传输数据，请确保两台电脑都已接入同一个网络。
 
-![同时显示“迁移助理”屏幕的 MacBook Pro 和 iMac。一个从 MacBook Pro 指向 iMac 的箭头表示数据从 MacBook Pro 传输到 iMac。](../images/P0008_iMacNMigrationAsst.png)
+![同时显示“迁移助理”屏幕的 MacBook Pro 和 iMac。一个从 MacBook Pro 指向 iMac 的箭头表示数据从 MacBook Pro 传输到 iMac。](../images/P0008_iMacNMigrationAsst.webp)
 
 *图：同时显示“迁移助理”屏幕的 MacBook Pro 和 iMac。一个从 MacBook Pro 指向 iMac 的箭头表示数据从 MacBook Pro 传输到 iMac。*
 

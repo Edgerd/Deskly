@@ -27,7 +27,7 @@
 
 **设定国家或地区。**这会设定 Mac 的日期、货币和温度等格式。若要稍后更改国家或地区，请打开“系统设置”，点按边栏中的“通用”，点按“语言与地区”，然后选取选项。
 
-![“设置助理”屏幕显示用于选择用户国家或地区的选项。](../images/S0125_SetupCountryRegion.png)
+![“设置助理”屏幕显示用于选择用户国家或地区的选项。](../images/S0125_SetupCountryRegion.webp)
 
 *图：“设置助理”屏幕显示用于选择用户国家或地区的选项。*
 
@@ -39,7 +39,7 @@
 
 **【提示】**设置后，如果在菜单栏中没有看到 Wi-Fi 状态图标
 
-![GlobalArt/IL_WiFi](../images/IL_WiFi.png)
+![GlobalArt/IL_WiFi](../images/IL_WiFi.webp)
 
 *图：GlobalArt/IL_WiFi*
 
@@ -51,7 +51,7 @@
 
 如果要恢复 Mac，请参阅[从备份恢复 Mac](https://support.apple.com/102551)。
 
-![“设置助理”屏幕上显示“迁移助理”。从 Mac 传输信息的复选框已选中。](../images/S0122_SetupMigrationAssistantMac.png)
+![“设置助理”屏幕上显示“迁移助理”。从 Mac 传输信息的复选框已选中。](../images/S0122_SetupMigrationAssistantMac.webp)
 
 *图：“设置助理”屏幕上显示“迁移助理”。从 Mac 传输信息的复选框已选中。*
 
@@ -77,7 +77,7 @@
 
 **创建电脑账户。**添加你的名字并创建账户名和密码，它们稍后可用于解锁 iMac 或批准其他操作。你可以选择添加提示，可在你忘记电脑账户的密码时助你寻回。若要更改账户的登录图片，请点按它，然后选取选项。
 
-![“设置助理”屏幕上显示“创建电脑账户”。](../images/S0124_SetupComputerAccount.png)
+![“设置助理”屏幕上显示“创建电脑账户”。](../images/S0124_SetupComputerAccount.webp)
 
 *图：“设置助理”屏幕上显示“创建电脑账户”。*
 
@@ -105,13 +105,13 @@
 
 **启用 Siri 和“嘿 Siri”。**你可以在设置过程中打开 Siri 和“嘿 Siri”，便于你说出 Siri 请求。若要设置 Siri，请点按“启用‘询问 Siri’”。若要设置“嘿 Siri”，请在提示时说出几个 Siri 命令。若要稍后打开 Siri 和“嘿 Siri”，请打开“系统设置”，点按边栏中的“Apple 智能与 Siri”
 
-![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.png)
+![GlobalArt/IL_AppleIntelligenceAppIcon](../images/IL_AppleIntelligenceAppIcon.webp)
 
 *图：GlobalArt/IL_AppleIntelligenceAppIcon*
 
 （或 Siri
 
-![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.png)
+![GlobalArt/AppIconTopic_Siri](../images/AppIconTopic_Siri.webp)
 
 *图：GlobalArt/AppIconTopic_Siri*
 
@@ -125,7 +125,7 @@
 
 **设置触控 ID。**你可以将指纹添加到触控 ID，供你用于解锁 iMac、授权 Apple Pay 购买以及登录部分第三方 App。按照屏幕指示设置触控 ID。若要稍后设置触控 ID 或者添加其他指纹，请打开[系统设置](https://support.apple.com/zh-cn/guide/imac/aside/apd796e4d5da/2024/mac/15)，然后点按边栏中的“触控 ID 与密码”。若要添加指纹，请点按
 
-![“添加”按钮](../images/IL_AddButton.png)
+![“添加”按钮](../images/IL_AddButton.webp)
 
 *图：“添加”按钮*
 

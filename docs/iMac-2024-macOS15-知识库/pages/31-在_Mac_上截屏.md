@@ -9,13 +9,13 @@
 
 使用屏幕底部的图标捕捉所选内容
 
-![捕捉屏幕所选内容图标](../images/IL_CaptureSelection.png)
+![捕捉屏幕所选内容图标](../images/IL_CaptureSelection.webp)
 
 *图：捕捉屏幕所选内容图标*
 
 、录制屏幕
 
-![录制屏幕图标](../images/IL_CaptureScreen.png)
+![录制屏幕图标](../images/IL_CaptureScreen.webp)
 
 *图：录制屏幕图标*
 
@@ -27,13 +27,13 @@
 
 **标记截屏。**点按截屏的缩略图以使用“标记”工具并添加注解。你还可以点按
 
-![“共享”图标](../images/IL_Share.png)
+![“共享”图标](../images/IL_Share.webp)
 
 *图：“共享”图标*
 
  以直接从截屏将标记的屏幕发送给同事或朋友。请参阅[在 Mac 上标记文件](https://support.apple.com/zh-cn/guide/mac-help/mchl1fd88863)。
 
-![标记的截屏以红色显示编辑和改正处。](../images/S0068_MarkUp.png)
+![标记的截屏以红色显示编辑和改正处。](../images/S0068_MarkUp.webp)
 
 *图：标记的截屏以红色显示编辑和改正处。*
 

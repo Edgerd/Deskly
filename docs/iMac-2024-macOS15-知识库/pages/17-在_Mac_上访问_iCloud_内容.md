@@ -9,7 +9,7 @@
 
 对于支持 iCloud 设备的系统要求，请参阅 Apple 支持文章：[iCloud 的系统要求](https://support.apple.com/118308)。
 
-![iMac、iPad、和 iPhone 上显示同样的内容。](../images/P0006_iMacNiCloud.png)
+![iMac、iPad、和 iPhone 上显示同样的内容。](../images/P0006_iMacNiCloud.webp)
 
 *图：iMac、iPad、和 iPhone 上显示同样的内容。*
 

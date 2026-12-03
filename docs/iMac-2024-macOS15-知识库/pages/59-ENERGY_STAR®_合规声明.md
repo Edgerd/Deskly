@@ -3,7 +3,7 @@
 
 # ENERGY STAR® 合规声明
 
-![ENERGY STAR 标志。](../images/L0106_ENEcrtbp.png)
+![ENERGY STAR 标志。](../images/L0106_ENEcrtbp.webp)
 
 *图：ENERGY STAR 标志。*
 

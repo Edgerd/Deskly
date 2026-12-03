@@ -1,4 +1,4 @@
-﻿/* 程序坞弹跳：1.35s 内连续 3 次 hop（约 0.55s / 0.50s / 0.30s）。
+/* 程序坞弹跳：1.35s 内连续 3 次 hop（约 0.55s / 0.50s / 0.30s）。
    每次 hop 独立走「快起 → 顶点减速悬停 → 加速下落 → 压扁吸震 → 轻微回弹 → 复位」，
    每段单独声明 animation-timing-function，不用一个 ease-in-out 从头贯到尾。
    位移只作用在 <img> 上，不会碰 .dock 的亚克力 transform 禁令。 */
@@ -564,7 +564,7 @@ html[data-transparency="off"] .dock-stack {
   animation: parabola var(--dock-bounce-duration, 1.35s) 1, scale 0.9s ease forwards;
 }
 .dock .container img:active {
-  filter: brightness(0.5);
+  filter: brightness(0.85);
 }
 /* 删除死规则 `.dock .container hr`：dock 从不在 .container 里渲染 <hr>，分段分隔线是 .dock-sep（见 dock.js）。 */
 .dock .container .light {
@@ -610,13 +610,13 @@ html[data-theme="dark"] .dock .container .light.on {
   pointer-events: none;
   transform-origin: center;
   scale: 1.08;
-  opacity: 0.92;
+  opacity: 1;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35));
   transition: scale 0.16s ease, opacity 0.16s ease;
 }
 .dock-drag-ghost.is-outside {
   scale: 0.72;
-  opacity: 0.45;
+  opacity: 1;
 }
 .dock-drag-ghost img {
   display: block;

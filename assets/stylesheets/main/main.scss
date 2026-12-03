@@ -67,7 +67,7 @@ body > div.wallpaper {
        （或引导脚本未执行）时回落到内置默认壁纸。相对地址以文档为基准解析，
        与 wallpaper.js 写的内联 background-image 指向同一资源。 */
     background-color: #1e1e1e;
-    background-image: var(--deskly-wallpaper-image, url(../../images/Wallpaper.png));
+    background-image: var(--deskly-wallpaper-image, url(../../images/Wallpaper.webp));
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

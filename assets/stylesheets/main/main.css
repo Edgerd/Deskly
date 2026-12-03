@@ -64,7 +64,7 @@ body > div.wallpaper {
        （或引导脚本未执行）时回落到内置默认壁纸。相对地址以文档为基准解析，
        与 wallpaper.js 写的内联 background-image 指向同一资源。 */
     background-color: #1e1e1e;
-    background-image: var(--deskly-wallpaper-image, url(../../images/Wallpaper.png));
+    background-image: var(--deskly-wallpaper-image, url(../../images/Wallpaper.webp));
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -508,6 +508,10 @@ html[data-transparency="off"] body > div.overlay {
 /* ===== 通知横幅的暗色档（原本只有浅色） =====
    横幅的颜色写在 notification.js 的 cssText 内联样式里，普通权重赢不了，
    这里同样只能用 !important；除 .os-notification 之外没有别的宿主可误伤。 */
+
+/* ===== 通知横幅的暗色档（原本只有浅色） =====
+    横幅的颜色写在 notification.js 的 cssText 内联样式里，普通权重赢不了，
+    这里同样只能用 !important；除 .os-notification 之外没有别的宿主可误伤。 */
 html[data-theme="dark"] .os-notification {
     background: rgba(46, 46, 50, 0.62) !important;
     color: var(--text-primary) !important;

@@ -2,7 +2,7 @@
  * wallpaper.js — 桌面背景系统模块
  *
  * 功能：
- *   1. 默认使用项目内置的 macOS Sequoia 壁纸（assets/images/Wallpaper.png）。
+ *   1. 默认使用项目内置的 macOS Sequoia 壁纸（assets/images/Wallpaper.webp）。
  *   2. 支持自定义网络壁纸源：输入任意图片 URL 应用并持久化，可随时恢复默认。
  *   3. 支持本地上传图片：读取本地图片，压缩后转为 base64 持久化，刷新后仍生效。
  *   4. 支持 Bing 每日壁纸：官方 JSON 接口 + 备选第三方接口，失败自动回退。
@@ -31,9 +31,9 @@ import { assetPath } from "./paths.js";
 import { settings } from "./settings.js";
 
 // 系统内置壁纸资源（默认壁纸同时是列表第一项，也是取不到配置时的回退）
-const WALLPAPER_DEFAULT = assetPath("images/Wallpaper.png");
-const WALLPAPER_DAY = assetPath("images/sequoia.shape.day.jpg");
-const WALLPAPER_NIGHT = assetPath("images/sequoia.shape.night.jpg");
+const WALLPAPER_DEFAULT = assetPath("images/Wallpaper.webp");
+const WALLPAPER_DAY = assetPath("images/sequoia.shape.day.webp");
+const WALLPAPER_NIGHT = assetPath("images/sequoia.shape.night.webp");
 const DEFAULT_WALLPAPER = WALLPAPER_DEFAULT;
 
 const WALLPAPER_CONFIG_KEY = "wallpaper-config";

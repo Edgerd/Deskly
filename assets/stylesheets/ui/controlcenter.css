@@ -12,7 +12,6 @@
 .cc-focus-title,
 .cc-focus-sub,
 .cc-quick-title,
-.cc-quick-sub,
 .cc-slider-label,
 .cc-np-song,
 .cc-np-artist,
@@ -292,24 +291,8 @@ body.dark-mode .cc-quick-icon {
   max-width: 100%;
 }
 
-.cc-quick-sub {
-  font-size: 9.5px;
-  color: var(--surface-text-tertiary);
-}
-
-.cc-quick-card.is-unavailable {
-  cursor: default;
-  opacity: 0.7;
-}
-
-.cc-quick-card.is-unavailable:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
-
-html[data-theme=dark] .cc-quick-card.is-unavailable:hover,
-body.dark-mode .cc-quick-card.is-unavailable:hover {
-  background: rgba(60, 60, 66, 0.55);
-}
+/* 注：原先「屏幕镜像」不可用死卡的 .cc-quick-sub / .is-unavailable 样式
+   已随 C1/C2 能力驱动重构移除 —— 不存在的能力不进 DOM，也不留占位样式。 */
 
 /* ========== 滑杆卡 ========== */
 .cc-slider-card {

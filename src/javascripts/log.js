@@ -72,7 +72,7 @@ const KERNEL_MODULES = new Set([
     // app-store 已下架：商店界面整个搬进 mods/app-store/，宿主侧只剩 store-api 数据层，
     // 留在内核白名单里会把插件的日志错分成内核日志。
     "app-registry", "appearance", "audio", "bootstrap", "client", "contextMenuSettings",
-    "controlcenter", "cursor", "datetime_popover", "debug", "desktop", "dock", "finderbar", "i18n",
+    "controlcenter", "cursor", "datetime-popover", "debug", "desktop", "dock", "finderbar", "i18n",
     "lock", "main", "paths", "permissions", "plugin-manager", "session", "settings", "settings-definitions",
     "sound", "spotlight", "store-api", "trashIcon", "version", "vfs", "wallpaper", "window", "zindex",
     "alert", "contextMenu", "desktopItems", "menu", "menuCommands", "notification", "trafficLights",

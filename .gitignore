@@ -47,3 +47,11 @@ __pycache__/
 
 # 本地个人文档（不入库）
 /九上化学方程式总结.html
+
+# 本地工作目录（工具与整理产物，不入库）
+/tmp/
+/materials/
+/.dsh-pilot/
+/.dsh-plugin-work/
+/.dsh-vision-router/
+/.resource_organize/

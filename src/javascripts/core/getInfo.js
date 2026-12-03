@@ -15,6 +15,7 @@ import { FS } from "../fs/index.js";
 import { i18n } from "../i18n.js";
 import { FOLDER_ICON } from "../paths.js";
 import { fileIconFor } from "../file-type-icons.js";
+import { resolveAppRecord } from "../app-registry.js";
 
 const t = (key, fallback) => i18n.t(key, fallback);
 
@@ -43,6 +44,7 @@ export function formatDate(ms) {
 /** 种类描述：文件夹 / 常见文档给中文名，其余按扩展名。 */
 export function describeKind(stat) {
     if (!stat) return t("info.kind.unknown", "未知");
+    if (stat.type === "app") return t("info.kind.app", "应用程序");
     if (stat.type === "folder") return t("info.kind.folder", "文件夹");
     const ext = String((stat.name || "").match(/\.([^.]+)$/)?.[1] || "").toLowerCase();
     const map = {
@@ -65,6 +67,27 @@ export function describeKind(stat) {
         html: t("info.kind.html", "HTML 文件"),
     };
     return map[ext] || (ext ? `${ext.toUpperCase()} ${t("info.kind.file", "文件")}` : t("info.kind.file", "文件"));
+}
+
+/**
+ * 应用程序条目（/应用程序/<appId>）不在 OSFS 虚拟树里，FS.stat 拿到 null；
+ * 这类条目改走应用注册表合成一条只读 stat：kind=应用程序，大小/日期没有真实
+ * 文件语义，如实给 null（面板显示「—」），不编造。
+ * @param {{path:string,name:string,type?:string,appId?:string}} item 条目
+ * @returns {object|null} 合成 stat；非应用条目返回 null 交回原流程
+ */
+function syntheticAppStat(item) {
+    const isAppItem = item.type === "app" || /^\/应用程序\/[^/]+$/.test(String(item.path || ""));
+    if (!isAppItem) return null;
+    const rec = resolveAppRecord(item.appId || item.name || "");
+    if (!rec) return null;
+    return {
+        path: item.path,
+        name: rec.displayName || rec.name || item.name,
+        type: "app",
+        size: null,
+        modified: null,
+    };
 }
 
 /** 汇总多选：名称、类型、总大小、父目录。 */
@@ -176,14 +199,17 @@ async function open(items) {
     // 先用已知字段占位，避免面板空白等 IO（stat 是异步的）
     const first = list[0];
     panel.els.name.textContent = list.length > 1 ? `${list.length} ${t("info.items", "个项目")}` : first.name;
-    panel.els.icon.src = first.type === "folder" ? FOLDER_ICON : fileIconFor(first.name);
-    setField(panel.els, "kind", describeKind(first));
+    panel.els.icon.src = first.type === "folder" ? FOLDER_ICON : fileIconFor(first.name);    setField(panel.els, "kind", describeKind(first));
     setField(panel.els, "size", "—");
     setField(panel.els, "where", FS.parentOf(first.path));
     setField(panel.els, "mod", "—");
     setField(panel.els, "count", "—");
 
-    const stats = await Promise.all(list.map((item) => FS.stat(item.path).catch(() => null)));
+    const stats = await Promise.all(list.map(async (item) => {
+        const synthetic = syntheticAppStat(item);
+        if (synthetic) return synthetic;
+        return FS.stat(item.path).catch(() => null);
+    }));
     if (token !== openToken) return;   // 已被更新的调用接管
     const info = summarize(stats);
     if (!info) { close(); return; }

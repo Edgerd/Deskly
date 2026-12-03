@@ -22,6 +22,7 @@
  */
 
 import { callerFromStack, currentCaller } from "./caller-context.js";
+import { record as auditRecord } from "./api-audit.js";
 
 const DB_NAME = "webstartos-grants";
 const DB_VERSION = 1;
@@ -371,6 +372,7 @@ async function ensurePermission(pluginId, permission) {
     if (isActivated(pluginId, permission)) return true;
     if (!isGranted(pluginId, permission)) {
         log("warn", `插件 ${pluginId} 调用了未在 manifest 声明的能力：${permission}`);
+        auditRecord({ kind: "undeclared", pluginId, permission, reason: "未在 manifest 声明的能力" });
         return false;
     }
     if (!isSensitive(permission)) return activate(pluginId, permission, "always");
@@ -443,8 +445,11 @@ function grantIds() {
  * 常量写在本文件而不是 import：os-api 反向依赖本模块，顶层互拉会成环。
  */
 const UNIMPLEMENTED_PERMISSIONS = new Set([
-    "widgets", "dynamic-icons", "window-style:others", "theme:apply",
-    "system-patch:dock", "system-patch:finderbar", "system-patch:desktop", "system-patch:wallpaper", "system-patch:menu",
+    // widgets / theme:apply / dynamic-icons / system-patch:finderbar / :menu 均已落地，
+    // 不再标「尚未开放」（原清单会让用户在安装面板为已存在的能力看到误导提示）。
+    // 必须与 os-api.js 的同名集合逐项一致；static-check §7b/§7c 会校验这一点。
+    "window-style:others",
+    "system-patch:dock", "system-patch:desktop", "system-patch:wallpaper",
 ]);
 
 async function showPermissionChecklist(manifest) {

@@ -30,6 +30,10 @@ import {
     setPluginEnabled,
     BUILTIN_IDS,
 } from "./plugin-manager.js";
+// 命名空间导入：新增的回滚/备份函数只在真实模块里存在；自检替身（SyntheticModule）没有这些导出，
+// 用可选访问 + 回退保证老测试环境照常运行，不强迫修改 dev/ 下的替身。
+import * as pm from "./plugin-manager.js";
+import * as grants from "./api-grants.js";
 import { showPermissionChecklist, describe, isKnownPermission, isSensitive } from "./api-grants.js";
 import { displayNameFor, isSystemApp } from "./app-registry.js";
 import { GENERIC_APP_ICON, modFile } from "./paths.js";
@@ -95,6 +99,66 @@ function dropMeta(id) {
     const all = readJson("store.meta", {}) || {};
     delete all[id];
     writeJson("store.meta", all);
+}
+
+/* ── 覆盖安装回滚备份（SEC-02） ──
+ * 备份只存活于本次 installZip 调用的局部变量中（不写 localStorage/settings）：
+ * 旧记录的 files 是 Blob，序列化进设置中枢会变成空对象，回滚恢复出的插件照样打不开。
+ * 局部变量天然是「独立临时键」——不与任何插件 id 或持久化键冲突，函数退出即释放。
+ */
+async function backupForOverwrite(id) {
+    const backup = { record: null, grants: [], meta: metaOf(id) };
+    try {
+        if (pm.getInstalledRecord) backup.record = await pm.getInstalledRecord(id);
+    } catch (err) {
+        console.warn("[store] 备份旧安装记录失败", err);
+    }
+    if (backup.record) {
+        try {
+            if (grants.listGrants) backup.grants = grants.listGrants(id);
+        } catch (err) {
+            console.warn("[store] 备份旧授权失败", err);
+        }
+    }
+    return backup;
+}
+
+/**
+ * 校验失败后恢复旧记录与授权。强制删除（绕过 visibility 守卫，SEC-01）后，
+ * 先恢复授权快照，再写回旧记录（后者会触发 onRegistered 钩子，其 grantAll 是并集合并，
+ * 所以先恢复可避免新 manifest 的权限声明污染旧授权快照 —— SEC-02）。
+ * @param {string} id 插件 id
+ * @param {object} backup backupForOverwrite 的产物
+ * @returns {Promise<boolean>}
+ */
+async function restoreFromBackup(id, backup) {
+    // 无论备份是否完整，都必须先清掉校验失败的新记录（SEC-01）。
+    const forceRemove = pm.forceUnregisterInstalledPlugin || unregisterInstalledPlugin;
+    try {
+        await forceRemove(id);
+    } catch (err) {
+        console.warn("[store] 回滚时删除新记录失败", err);
+    }
+    if (!backup || !backup.record) return false;
+    try {
+        if (grants.clearGrants && grants.grantAll) {
+            await grants.clearGrants(id);
+            await grants.grantAll(id, backup.grants.map((g) => g.permission));
+            for (const g of backup.grants) {
+                if (g.granted && g.activated && grants.activate) {
+                    await grants.activate(id, g.permission, "always");
+                }
+            }
+        }
+    } catch (err) {
+        console.warn("[store] 恢复旧授权失败", err);
+    }
+    try {
+        if (pm.restoreInstalledRecord) return await pm.restoreInstalledRecord(backup.record);
+    } catch (err) {
+        console.warn("[store] 恢复旧安装记录失败", err);
+    }
+    return false;
 }
 
 /**
@@ -431,6 +495,9 @@ export async function installZip(file, opts = {}) {
         if (!opts.confirmed && !(await showPermissionChecklist(manifest))) return fail("cancelled", { id, name: manifest.name || id });
 
         progress("write", "正在写入本地插件库…");
+        // 覆盖安装先备份旧记录与授权：新记录以同 id put 会直接覆盖旧 files，
+        // 校验失败时旧授权也会被 clearGrants 清掉 —— 必须在写入之前留好快照（SEC-02）。
+        const backup = existed ? await backupForOverwrite(id) : null;
         let registered = false;
         try {
             registered = await registerInstalledPlugin(manifest, files);
@@ -442,8 +509,10 @@ export async function installZip(file, opts = {}) {
         progress("verify", "正在校验包内资源…");
         const check = await verifyInstall(id);
         if (!check.ok) {
-            // 回滚：装了就打不开的插件比装不上更糟
-            await unregisterInstalledPlugin(id).catch(() => {});
+            // 回滚：装了就打不开的插件比装不上更糟。
+            // 强制删除绕过 visibility 守卫（SEC-01）；覆盖安装还要恢复旧记录与授权（SEC-02）。
+            if (backup) await restoreFromBackup(id, backup);
+            else await (pm.forceUnregisterInstalledPlugin || unregisterInstalledPlugin)(id).catch(() => {});
             dropMeta(id);
             return fail("包内资源不完整，已回滚", { id, problems: check.problems });
         }

@@ -44,10 +44,11 @@ import {
     getAll as getAllBindings, listTypes, reset as resetDefaultApp, resetAll as resetAllDefaultApps,
 } from "./default-apps.js";
 import {
-    ensurePermission, resolveCaller, describe, isActivated,
+    ensurePermission, resolveCaller, describe, isActivated, isGranted,
     listGrants, PERMISSION_NAMES, SENSITIVE,
 } from "./api-grants.js";
 import { claimCaller, runAs } from "./caller-context.js";
+import { checkGate, auditDeny } from "./api-audit.js";
 import * as AI from "./ai/index.js";
 import { VERSION } from "./version.js";
 
@@ -70,9 +71,19 @@ function guard(permission, handler) {
         const caller = resolveCaller();
         if (!caller) {
             window.__log?.warn("kernel/os-api", `拒绝 ${permission}：无法确认调用者`);
+            auditDeny("no-caller", null, permission, "无法确认调用者");
             return { ok: false, denied: true, code: "DENIED", permission, reason: "无法确认调用者（插件脚本必须位于 ./mods/<id>/ 下）" };
         }
+        // 系统级门禁：被判定为越权试探（反复调未声明能力）的插件，临时隔离其 Deskly 能力。
+        const gate = checkGate(caller);
+        if (!gate.allowed) {
+            auditDeny("quarantined", caller, permission, gate.reason);
+            return { ok: false, denied: true, code: gate.code, permission, reason: gate.reason };
+        }
         if (!(await ensurePermission(caller, permission))) {
+            // manifest 未声明 → undeclared；声明了但敏感弹窗被拒 / 记账未激活 → denied。
+            const undeclared = !isGranted(caller, permission);
+            auditDeny(undeclared ? "undeclared" : "denied", caller, permission, `未授权：${describe(permission).label}`);
             return { ok: false, denied: true, code: "DENIED", permission, reason: `未授权：${describe(permission).label}` };
         }
         try {
@@ -93,10 +104,15 @@ function pending(segment) {
     return async () => ({ ok: false, code: "UNIMPLEMENTED", reason: `未实现（改造提示词 ${segment}）` });
 }
 
-/** 能力尚未开放的权限名（对应 pending 占位的方法面）：安装清单与 meta.permissions() 据它打「尚未开放」标。 */
+/** 能力尚未开放的权限名（对应未落地的方法面）：安装清单与 meta.permissions() 据它打「尚未开放」标。 */
 const UNIMPLEMENTED_PERMISSIONS = new Set([
-    "dynamic-icons", "window-style:others", "theme:apply",
-    "system-patch:dock", "system-patch:finderbar", "system-patch:desktop", "system-patch:wallpaper", "system-patch:menu",
+    // theme:apply            已随 windows.style.applyTheme 落地（委派 appearance.setTheme）。
+    // dynamic-icons          已随 icons.set 落地（委派 plugin-manager 覆盖层 + 广播刷新）。
+    // system-patch:finderbar / :menu 已随 system.patch 落地（登记式注册表，见 system-patch.js）。
+    // window-style:others    有意不开放：跨应用改样式风险高，暂无受控审计方案。
+    // system-patch:dock/desktop/wallpaper 有意不开放：暂无可审计的可逆补丁方案。
+    "window-style:others",
+    "system-patch:dock", "system-patch:desktop", "system-patch:wallpaper",
 ]);
 
 /**
@@ -113,7 +129,9 @@ const scopeOf = (caller) => OSFS.scope(caller || KERNEL_SCOPE);
  */
 function assertNotOtherScope(caller, absPath) {
     if (OSFS.isOtherAppData(absPath, caller || KERNEL_SCOPE)) {
-        throw new Error(`不允许访问其它插件的 AppData：${absPath}`);
+        const err = new Error(`不允许访问其它插件的 AppData：${absPath}`);
+        err.code = "FORBIDDEN_SCOPE";
+        throw err;
     }
     return absPath;
 }
@@ -362,8 +380,11 @@ const fs = Object.freeze({
             return moveToTrash(norm);
         })),
         putBack: guard("files:write", withKernel(async (ctx, trashPath) => {
-            const norm = OSFS.normalizePath(trashPath);
-            return putBack(norm);
+            const norm = assertNotOtherScope(ctx.caller, OSFS.normalizePath(trashPath));
+            // 伴生 .deskly-origin 里的 originalPath 是插件可控数据：trash.putBack 解析后
+            // 也调用这个断言，越界抛 FORBIDDEN_SCOPE（SEC-03）。
+            const assertPath = (path) => assertNotOtherScope(ctx.caller, OSFS.normalizePath(path));
+            return putBack(norm, assertPath);
         })),
         empty: guard("files:write", withKernel(async () => emptyTrash())),
         /** 溯源伴生文件后缀（渲染废纸篓列表时据此过滤），免权限。 */
@@ -666,7 +687,10 @@ const windows = Object.freeze({
         const caller = resolveCaller();
         const el = typeof target === "string" ? document.getElementById(target) : target;
         if (!el || !el.winctl) return null;
-        if (caller && el.dataset.pluginId && el.dataset.pluginId !== caller && !isActivated(caller, "window:read-others")) {
+        // 与 ownWindow 一致：归属校验不能有「字段缺失就放行」的旁门。
+        // legacy 窗口没有 data-plugin-id 时也必须要求 window:read-others，
+        // 否则插件可无权限读取内核/他人窗口状态（SEC-05）。
+        if (caller && el.dataset.pluginId !== caller && !isActivated(caller, "window:read-others")) {
             if (!crossReadWarned) {
                 crossReadWarned = true;
                 window.__log?.warn("kernel/os-api", `插件 ${caller} 读取其它应用窗口状态需 window:read-others`);
@@ -802,18 +826,172 @@ const windows = Object.freeze({
         return wm.setWindowOnClose(el, handler) ? { ok: true } : { ok: false, reason: "窗口未托管" };
     },
     style: Object.freeze({
-        set: pending("5"),
-        applyTheme: pending("5"),
+        /**
+         * 直接设置样式声明（configure 的别名，语义更贴近「写样式」）。
+         * 与 configure 共用 window-style:self 守卫与同一套归属校验，成功返回 wm.stateOf(el)。
+         * @param {HTMLElement|string|null} target 窗口元素 / id / 应用显示名；null = 调用者自己的窗口
+         * @param {object} conf 与 data-window 同名的声明键（见 window-manager.js 的 DECL）
+         */
+        set: guard("window-style:self", async (ctx, target, conf) => {
+            const wm = await import("./window-manager.js");
+            const { el, reason } = ownWindow(wm, ctx.caller, target);
+            if (!el) { const err = new Error(reason); err.code = "NOT_FOUND"; throw err; }
+            if (!conf || typeof conf !== "object") { const err = new Error("缺少配置对象"); err.code = "INVALID_ARG"; throw err; }
+            if (conf.trafficLights === "none" && !(await ensurePermission(ctx.caller, "window:chrome"))) {
+                return { ok: false, denied: true, code: "DENIED", permission: "window:chrome", reason: `未授权：${describe("window:chrome").label}` };
+            }
+            const ok = wm.configure(el, conf);
+            if (!ok) { const err = new Error("配置未生效"); err.code = "INTERNAL"; throw err; }
+            return wm.stateOf(el);
+        }),
+        /**
+         * 整套替换窗口与界面的配色（需 theme:apply，敏感权限）。
+         * 委派 appearance.setTheme —— 它负责写 localStorage 并广播 appearance-theme-change，
+         * 本层不重造任何配色逻辑；返回实际解析生效的主题值。
+         * @param {string} theme light / dark / auto
+         */
+        applyTheme: guard("theme:apply", async (ctx, theme) => {
+            if (typeof theme !== "string" || !["light", "dark", "auto"].includes(theme)) {
+                const err = new Error("主题必须是 light / dark / auto"); err.code = "INVALID_ARG"; throw err;
+            }
+            const { setTheme } = await import("./appearance.js");
+            setTheme(theme);
+            return theme;
+        }),
     }),
 });
 
-const icons = Object.freeze({ set: pending("6") });
+const icons = Object.freeze({
+    /**
+     * 替换自己应用的图标（需 dynamic-icons）。
+     * 委派 plugin-manager 的 setCustomIcon —— 它把覆盖写在 getIcon / getIconForName
+     * 的最前面并广播 deskly-icon-changed，Dock 与启动台据此同步刷新。
+     *
+     * 归属校验：src 必须位于调用者自己的插件目录（./mods/<caller>/…）内，
+     * 不能拿别的插件或公共 assets 的路径来冒充（否则一个插件能把内核图标改掉）。
+     * 传 null 清除覆盖、恢复清单声明的图标。
+     *
+     * @param {string|null} src 图标路径（./mods/<caller>/…）或 null 清除；省略 src 时按 app 参数处理
+     * @param {string} [app] 应用身份名 / 插件 id；缺省为调用者插件 id
+     */
+    set: guard("dynamic-icons", async (ctx, src, app) => {
+        const pm = await import("./plugin-manager.js");
+        // app 省略 = 插件自身；否则解析为 appId 作为覆盖键，并据插件 id 校验归属。
+        const rec = resolveAppRecord(app || ctx.caller);
+        if (!rec) { const err = new Error("找不到该应用"); err.code = "NOT_FOUND"; throw err; }
+        const ownerId = rec.id; // 插件 id：归属判据（子应用 id 形如 plugin.sub，不能当 owner）
+        if (ownerId !== ctx.caller) {
+            const err = new Error(`只能替换自己应用的图标（该应用属于 ${ownerId || "未知"}）`);
+            err.code = "DENIED"; throw err;
+        }
+        const storeKey = rec.appId; // getIcon / getIconForName 据此命中覆盖
+        if (src == null) {
+            return { ok: true, value: { cleared: pm.clearCustomIcon(storeKey) } };
+        }
+        if (typeof src !== "string") {
+            const err = new Error("图标路径必须是字符串或 null"); err.code = "INVALID_ARG"; throw err;
+        }
+        // 路径必须在自己的插件目录内（在 plugins 的站内校验之上收紧到 caller 专属）。
+        const normalized = src.replace(/^\.\//, "");
+        const ownPrefix = `mods/${ctx.caller}/`;
+        if (!normalized.startsWith(ownPrefix) || normalized.includes("..")) {
+            const err = new Error(`图标路径必须位于 ./mods/${ctx.caller}/ 内`); err.code = "INVALID_ARG"; throw err;
+        }
+        const ok = pm.setCustomIcon(storeKey, `./${normalized}`);
+        if (!ok) { const err = new Error("图标路径不合法"); err.code = "INVALID_ARG"; throw err; }
+        return { ok: true, value: { app: storeKey, src: `./${normalized}` } };
+    }),
+    /** 读当前图标覆盖值（信封，仅返回自己 / 自己名下应用）。 */
+    get: guard("dynamic-icons", async (ctx, app) => {
+        const pm = await import("./plugin-manager.js");
+        const rec = resolveAppRecord(app || ctx.caller);
+        if (!rec) { const err = new Error("找不到该应用"); err.code = "NOT_FOUND"; throw err; }
+        if (rec.id !== ctx.caller) {
+            const err = new Error(`只能查询自己应用的图标（该应用属于 ${rec.id || "未知"}）`);
+            err.code = "DENIED"; throw err;
+        }
+        return pm.getCustomIcon(rec.appId);
+    }),
+});
 
-/** target 白名单 dock/finderbar/desktop/wallpaper/menu，对应 system-patch:* 权限。 */
+/**
+ * target 白名单 dock/finderbar/desktop/wallpaper/menu，对应 system-patch:* 权限。
+ * 只有 finderbar / menu 有可回滚的现成注册表支撑（见 system-patch.js），其余维持未开放。
+ */
 const system = Object.freeze({
     patch: Object.freeze({
-        apply: pending("7"),
-        remove: pending("7"),
+        /**
+         * 登记一条系统组件补丁。权限随 target 动态判定（system-patch:<target>），
+         * 因此不用静态 guard()，而是复用同一套信封/调用者/权限逻辑。
+         * @param {string} target finderbar / menu（dock/desktop/wallpaper 尚未开放）
+         * @param {object} patch 目标特有定义（见 system-patch.js）
+         */
+        apply: (async (target, patch) => {
+            const caller = resolveCaller();
+            if (!caller) {
+                auditDeny("no-caller", null, "system-patch", "无法确认调用者");
+                return { ok: false, denied: true, code: "DENIED", reason: "无法确认调用者" };
+            }
+            const gate = checkGate(caller);
+            if (!gate.allowed) {
+                auditDeny("quarantined", caller, "system-patch", gate.reason);
+                return { ok: false, denied: true, code: gate.code, reason: gate.reason };
+            }
+            const { SystemPatch } = await import("./system-patch.js");
+            if (!SystemPatch.OPEN_TARGETS.has(target)) {
+                auditDeny("unimplemented", caller, `system-patch:${target}`, `系统补丁 ${target} 尚未开放`);
+                return { ok: false, code: "UNIMPLEMENTED", reason: `系统补丁 ${target} 尚未开放` };
+            }
+            const permission = `system-patch:${target}`;
+            if (!(await ensurePermission(caller, permission))) {
+                auditDeny(!isGranted(caller, permission) ? "undeclared" : "denied", caller, permission, `未授权：${describe(permission).label}`);
+                return { ok: false, denied: true, code: "DENIED", permission, reason: `未授权：${describe(permission).label}` };
+            }
+            try {
+                return await SystemPatch.apply(target, patch, caller);
+            } catch (err) {
+                const message = err && err.message ? err.message : String(err);
+                window.__log?.error(`plugin/${caller}`, `Deskly.system.patch.apply 失败：`, { message });
+                return { ok: false, code: (err && err.code) || "INTERNAL", reason: message };
+            }
+        }),
+        /** 回滚自己登记的一条补丁。 */
+        remove: (async (target, id) => {
+            const caller = resolveCaller();
+            if (!caller) {
+                auditDeny("no-caller", null, "system-patch", "无法确认调用者");
+                return { ok: false, denied: true, code: "DENIED", reason: "无法确认调用者" };
+            }
+            const gate = checkGate(caller);
+            if (!gate.allowed) {
+                auditDeny("quarantined", caller, "system-patch", gate.reason);
+                return { ok: false, denied: true, code: gate.code, reason: gate.reason };
+            }
+            const { SystemPatch } = await import("./system-patch.js");
+            if (!SystemPatch.OPEN_TARGETS.has(target)) {
+                auditDeny("unimplemented", caller, `system-patch:${target}`, `系统补丁 ${target} 尚未开放`);
+                return { ok: false, code: "UNIMPLEMENTED", reason: `系统补丁 ${target} 尚未开放` };
+            }
+            const permission = `system-patch:${target}`;
+            if (!(await ensurePermission(caller, permission))) {
+                auditDeny(!isGranted(caller, permission) ? "undeclared" : "denied", caller, permission, `未授权：${describe(permission).label}`);
+                return { ok: false, denied: true, code: "DENIED", permission, reason: `未授权：${describe(permission).label}` };
+            }
+            try {
+                return await SystemPatch.remove(target, id, caller);
+            } catch (err) {
+                const message = err && err.message ? err.message : String(err);
+                window.__log?.error(`plugin/${caller}`, `Deskly.system.patch.remove 失败：`, { message });
+                return { ok: false, code: (err && err.code) || "INTERNAL", reason: message };
+            }
+        }),
+        /** 自省：当前已登记的补丁（只列自己的）。 */
+        list: (async () => {
+            const caller = resolveCaller();
+            if (!caller) return { ok: false, code: "DENIED", reason: "无法确认调用者" };
+            const { SystemPatch } = await import("./system-patch.js");
+            return { ok: true, value: SystemPatch.list(caller) };
+        }),
     }),
 });
 

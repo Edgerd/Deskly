@@ -158,6 +158,7 @@ const KERNEL_TOPICS = new Set([
     "launchpad-icon-size-change", "launchpad-font-size-change",
     "datetime-format-change", "notify-config-change", "keyboard-shortcut-hints-change",
     "wallpaper-change", "wallpaper-tint-change", "deskly-brand-pack-changed",
+    "deskly-icon-changed",
     "debug-menu-visibility-change",
 ]);
 

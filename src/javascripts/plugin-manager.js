@@ -89,6 +89,7 @@ const BUILTIN_IDS = [
     "manual",
     "spotlight",
     "deskly-ai",
+    "clock",
 ];
 
 // 重显启动台：取消遗留退出计时器并标记运行态（启动台为 fullscreen 入口，根元素 .launchpad 无 id）
@@ -423,6 +424,13 @@ function invalidatePluginCaches(id) {
     for (const key of prefetchedApps.keys()) {
         if (key === id || key.startsWith(`${id}.`)) prefetchedApps.delete(key);
     }
+    // 已求值脚本 URL 也按前缀清掉：每次开窗都会用 modDateUrl 生成全新 URL
+    // （只为绕过 ESM 模块缓存），不清就会随开关次数线性膨胀。带尾斜杠的
+    // 前缀不会误伤 id 互为前缀的插件（foo/ 不匹配 foobar/）。
+    const scriptPrefix = modFile(id, "");
+    for (const url of evaluatedScripts) {
+        if (url.startsWith(scriptPrefix)) evaluatedScripts.delete(url);
+    }
 }
 
 /** 清单预取 Promise：bootstrap 会在等待授权账本的同一段时间里提前启动它。 */
@@ -491,13 +499,15 @@ export async function init() {
         if (installed) {
             const dbIds = await idbKeysPromise;
             const indexedIds = new Set(installed.map((m) => m && m.id));
+            // size 不等（含索引比库多，即跨标签卸载后的幽灵项）或库里有索引没有的 id，都要对账。
             const diverged = dbIds && (dbIds.length !== indexedIds.size || dbIds.some((id) => !indexedIds.has(id)));
             if (diverged) {
-                const fromDb = await _getAllInstalled().catch(() => []);
-                const missing = fromDb.filter((rec) => rec && rec.id && !indexedIds.has(rec.id));
-                if (missing.length) {
-                    // 以 IndexedDB 为真相补齐；files Blob 不出库，注册表只拿 manifest 部分。
-                    installed = [...installed, ...missing];
+                const fromDb = await _getAllInstalled().catch(() => null);
+                // 读取失败时用 null 区分「库确实是空的」与「没读出来」，后者绝不重建，
+                // 否则一次 IndexedDB 抖动就把所有已安装插件判成幽灵删掉（BUG-22 教训）。
+                if (fromDb && (fromDb.length || !dbIds.length)) {
+                    // 以 IndexedDB 为真相重建：既补齐漏索引项，也剔除库里已不存在的幽灵插件（SEC-04）。
+                    installed = fromDb.filter((rec) => rec && rec.id);
                     _replaceInstalledIndex(installed);
                 }
             }
@@ -534,17 +544,80 @@ export async function init() {
 // 占位图标定义在 paths.js（唯一来源），这里 re-export 给 dock / launchpad / app-store。
 export { GENERIC_APP_ICON };
 
+/* ── 动态图标覆盖（window.Deskly.icons.set 的落点）────────────────────────
+ * 插件在运行期替换自己的图标。Dock 的 dock/icons.js 与启动台最终都经本模块的
+ * getIcon / getIconForName 取图，所以覆盖层放在这两个权威入口的最前面即可全端同步；
+ * 刷新由 deskly-icon-changed 广播驱动（dock 收到后失效解析缓存并重绘）。
+ * 只接受站内 ./mods/ 或 ./assets/ 路径，拒绝 data:/javascript:/外链与任何 .. 越界。
+ * 归属校验（调用者只能改自己的图标）在 os-api 的 icons.set 网关完成，这里只认 id。
+ */
+const CUSTOM_ICON_KEY = "webstartos_custom_icons";
+const CUSTOM_ICON_URL = /^\.\/(?:mods|assets)\/[^?#\\]*$/;
+let customIcons = readCustomIcons();
+
+function readCustomIcons() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOM_ICON_KEY) || "{}");
+        return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+    } catch { return {}; }
+}
+function saveCustomIcons() {
+    try { localStorage.setItem(CUSTOM_ICON_KEY, JSON.stringify(customIcons)); } catch { /* 存储不可用则仅本次会话有效 */ }
+}
+function isSafeCustomIcon(src) {
+    return typeof src === "string" && CUSTOM_ICON_URL.test(src) && !src.includes("..");
+}
+/** 设置图标覆盖；返回是否接受。广播使 Dock / 启动台同步刷新。 */
+export function setCustomIcon(id, src) {
+    if (!id || typeof id !== "string" || !isSafeCustomIcon(src)) return false;
+    customIcons[id] = src;
+    saveCustomIcons();
+    broadcast("deskly-icon-changed", { id, src });
+    return true;
+}
+/** 清除图标覆盖，恢复 manifest 声明的图标。 */
+export function clearCustomIcon(id) {
+    if (!id || !Object.prototype.hasOwnProperty.call(customIcons, id)) return false;
+    delete customIcons[id];
+    saveCustomIcons();
+    broadcast("deskly-icon-changed", { id, src: null });
+    return true;
+}
+/** 读取当前覆盖值（无可覆盖时 null），供自省与测试。 */
+export function getCustomIcon(id) {
+    return Object.prototype.hasOwnProperty.call(customIcons, id) ? customIcons[id] : null;
+}
+
+/**
+ * 运行期图标覆盖：只写内存，不落 localStorage。
+ *
+ * 与 setCustomIcon 的区别在于「不留痕」：像时钟图标这种每分钟换一帧的场景
+ * 不该把 720 个候选路径写进存储（写一次占一串、换一次又写一次），
+ * 关掉页面后自然恢复成 manifest 声明的图标。
+ * @param {string} id 插件 id
+ * @param {string} src 站内资源路径（./mods/… 或 ./assets/…）
+ * @returns {boolean} 是否接受
+ */
+export function setRuntimeIcon(id, src) {
+    if (!id || typeof id !== "string" || !isSafeCustomIcon(src)) return false;
+    customIcons[id] = src;
+    broadcast("deskly-icon-changed", { id, src });
+    return true;
+}
+
 /**
  * 返回插件图标资源路径。
- * 顺序：manifest.icon（插件自己的声明，唯一权威来源）→ 插件目录 icon.png
+ * 顺序：运行期覆盖 → manifest.icon（插件自己的声明，唯一权威来源）→ 插件目录 icon.png
  * → 由调用方的 img.onerror 落到 GENERIC_APP_ICON。
  * 中间那份 PLUGIN_ICON 人工映射已删：它存在的唯一理由是内置插件不写 manifest.icon，
- * 而现在 14 个内置插件全部把图标带在自己目录里（ZIP 安装要求插件目录自包含，
+ * 而现在 16 个内置插件全部把图标带在自己目录里（ZIP 安装要求插件目录自包含，
  * 把图标留在 assets/ 就成了包外依赖），映射表本身再没人读过。
  * @param {string} id 插件 id
  * @returns {string} 图标路径
  */
 export function getIcon(id) {
+    const custom = customIcons[id];
+    if (custom) return custom;
     const manifest = getPlugin(id);
     // 未注册（清单还没就绪，Dock 收藏项在此之前就已渲染）时直接给占位图：
     // 拼 ./mods/<id>/icon.png 是一张必然 404 的图，还会先闪一下占位再被换回真图标。
@@ -567,6 +640,10 @@ export function getIcon(id) {
 export function getIconForName(nameOrId) {
     const rec = resolveAppRecord(nameOrId);
     if (!rec) return null;
+    // 运行期图标覆盖优先于一切（含办公品牌包）：icons.set 改的是插件 id，
+    // 这里同时认 appId（子应用）与插件 id，使套件整体与单个子应用都能被替换。
+    const custom = customIcons[rec.appId] || customIcons[rec.id];
+    if (custom) return custom;
     // 办公子应用按品牌包取图标（MS 图标缺失时 brandIcon 自动回退 iWork）。
     if (String(rec.appId || "").startsWith("office.")) {
         const branded = brandIcon(rec.appId);
@@ -1275,24 +1352,34 @@ async function _getAllInstalled() {
     return (await _tx("readonly", (store) => store.getAll())) || [];
 }
 
+/**
+ * 只读取单条已安装记录（含 files Blob），供覆盖安装失败回滚时备份旧版本。
+ * 不导出到全局，只有内核模块显式 import 才能得到，插件无法借此读别人的资源。
+ * @param {string} id 插件 id
+ * @returns {Promise<object|null>}
+ */
+export async function getInstalledRecord(id) {
+    if (!id) return null;
+    try {
+        return (await _tx("readonly", (store) => store.get(id))) || null;
+    } catch (err) {
+        console.warn("[plugin-manager] 读取已安装插件记录失败", err);
+        return null;
+    }
+}
+
 /** 只取已安装 id 键集（不反序列化记录）：启动时索引对账用，Blob 不出库。 */
 async function _getAllInstalledKeys() {
     return (await _tx("readonly", (store) => store.getAllKeys())) || [];
 }
 
 /**
- * 卸载并删除一个已安装（ZIP）插件的持久化记录（含 IndexedDB 与内存注册表）。
- * 仅删除用户安装的插件；内置插件不受影响。
- * 可见性 API 声明 uninstallable:false 的（系统应用等）在数据层直接拒绝：
- * 商店/设置 UI 未来漏判时，这里仍是最后一道闸。
+ * 真正删除一个已安装（ZIP）插件的持久化记录（含 IndexedDB 与内存注册表）。
+ * 不做可见性判断：是否允许卸载由调用方决定。
  * @param {string} id 插件 id
  * @returns {Promise<boolean>}
  */
-export async function unregisterInstalledPlugin(id) {
-    if (!isUninstallable(id)) {
-        console.warn(`[plugin-manager] 拒绝卸载不可卸载的应用：${id}`);
-        return false;
-    }
+async function _removeInstalledPlugin(id) {
     // 先关运行中实例（窗口/样式/脚本一并回收），再走持久化删除：
     // 只摘注册表会让存活窗口继续跑已被 SW 404 的资源，且同 id 立刻重装会复用到旧窗口（BUG-24）。
     try { unload(id); } catch (err) { console.warn(`[plugin-manager] 卸载前关闭实例失败: ${id}`, err); }
@@ -1310,6 +1397,59 @@ export async function unregisterInstalledPlugin(id) {
     _updateInstalledIndex(id, null);
     await notifyInstalledChanged();
     return unregisterPlugin(id);
+}
+
+/**
+ * 卸载并删除一个已安装（ZIP）插件的持久化记录。
+ * 仅删除用户安装的插件；内置插件不受影响。
+ * 可见性 API 声明 uninstallable:false 的（系统应用等）在数据层直接拒绝：
+ * 商店/设置 UI 未来漏判时，这里仍是最后一道闸。
+ * @param {string} id 插件 id
+ * @returns {Promise<boolean>}
+ */
+export async function unregisterInstalledPlugin(id) {
+    if (!isUninstallable(id)) {
+        console.warn(`[plugin-manager] 拒绝卸载不可卸载的应用：${id}`);
+        return false;
+    }
+    return _removeInstalledPlugin(id);
+}
+
+/**
+ * 绕过 visibility 守卫强制删除（仅供安装失败回滚等内核路径使用，绝不接到用户卸载入口）。
+ * 安装失败时恶意 manifest 写 visibility.system / uninstallable:false 也不能
+ * 把半装状态永久留在库里（SEC-01）。
+ * @param {string} id 插件 id
+ * @returns {Promise<boolean>}
+ */
+export async function forceUnregisterInstalledPlugin(id) {
+    return _removeInstalledPlugin(id);
+}
+
+/**
+ * 回滚专用：恢复一条旧的安装记录（含 files Blob），写入库并同步内存索引。
+ * 与 registerInstalledPlugin 不同，这里不注册插件、不改授权（授权由调用方单独恢复），
+ * 只让「库 + 索引」回到覆盖安装前的状态（SEC-02）。
+ * @param {object} record 之前 getInstalledRecord 读到的完整记录
+ * @returns {Promise<boolean>}
+ */
+export async function restoreInstalledRecord(record) {
+    if (!record || !record.id) return false;
+    let persisted = false;
+    try {
+        await _tx("readwrite", (store) => store.put(record));
+        persisted = true;
+    } catch (err) {
+        console.warn("[plugin-manager] 恢复已安装插件记录失败", err);
+        return false;
+    }
+    if (persisted) _updateInstalledIndex(record.id, record);
+    await notifyInstalledChanged();
+    // 同步恢复内存注册表：否则回滚成功后当前会话的商店看不到该插件，要刷新才回来。
+    const { files, ...manifest } = record;
+    manifest._installed = true;
+    registerPlugin(manifest);
+    return true;
 }
 
 /**

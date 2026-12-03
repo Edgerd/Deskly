@@ -96,11 +96,15 @@ export async function moveToTrash(srcPath) {
  * 把一个 /废纸篓 条目放回原处。没有溯源伴生（如程序坞直接拖入的原生文件）时返回
  * ok=false reason="noorigin"，调用方据此保持「放回原处」禁用 —— 不编造原路径。
  * @param {string} trashPath /废纸篓/<条目> 的绝对路径
+ * @param {(path: string) => string} [assertPath] 内核注入的路径校验钩子：
+ *        对废纸篓条目路径与伴生文件里解析出的原路径都要调用（SEC-03），
+ *        越界时抛带 code 的错误，防止恶意插件用伪造 .deskly-origin 写进他人 AppData。
  * @returns {Promise<{ok: boolean, path?: string, reason?: string}>}
  */
-export async function putBack(trashPath) {
-    const p = OSFS.normalizePath(trashPath);
+export async function putBack(trashPath, assertPath) {
+    let p = OSFS.normalizePath(trashPath);
     if (p !== TRASH_ROOT && !p.startsWith(TRASH_ROOT + "/")) return { ok: false, reason: "notfound" };
+    if (typeof assertPath === "function") p = assertPath(p);
     const sidecar = p + TRASH_ORIGIN_SUFFIX;
     let originalPath = null;
     try {
@@ -111,6 +115,9 @@ export async function putBack(trashPath) {
     try {
         // 原目录还在就回原处；原目录没了（比如被清倒过）落 /文档，绝不回不到家
         let home = OSFS.normalizePath(originalPath);
+        // 伴生 JSON 是插件可写的数据：原路径必须经内核作用域校验，
+        // 否则 /废纸篓/evil 的伴生指向 /AppData/<victim>/x 就能跨作用域写（SEC-03）。
+        if (typeof assertPath === "function") home = assertPath(home);
         if (!(await OSFS.exists(OSFS.parentOf(home)))) {
             const docs = await OSFS.list(DOCS_ROOT).then(() => true).catch(() => false);
             if (docs) home = DOCS_ROOT + "/" + OSFS.baseName(p);

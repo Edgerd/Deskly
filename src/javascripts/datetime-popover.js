@@ -1,5 +1,5 @@
 /**
- * datetime_popover.js — 菜单栏时间/日期入口 + 日历面板（F-17）
+ * datetime-popover.js — 菜单栏时间/日期入口 + 日历面板（F-17）
  *
  * 复刻 macOS 菜单栏日历工具（Itsycal 风格）的下拉面板：
  *   - 月份标题 + 上月/下月/今日导航
@@ -14,7 +14,7 @@
  * openPopover/closePopover/togglePopover 保留为显式 API（含模块加载失败时的回退路径）。
  *
  * 使用方法：
- *   import { initDatetimePopover } from "./datetime_popover.js";
+ *   import { initDatetimePopover } from "./datetime-popover.js";
  *   initDatetimePopover(timeElement, dateElement);
  *
  * 暴露方法：

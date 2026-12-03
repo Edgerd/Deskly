@@ -2,7 +2,7 @@
  * ui/notification-center.js —— 通知中心面板（F-17）
  *
  * 原版依据：docs/iMac-2024-macOS15-知识库/pages/21-Mac_上的“通知中心”.md
- * 与 images/S0056_DesktopNotificationCenter.png：
+ * 与 images/S0056_DesktopNotificationCenter.webp：
  * - macOS 点菜单栏右上角日期/时间，屏幕右缘滑入全高通知中心：日期抬头、
  *   小组件区、按「今天/更早」分组的通知栈（可展开、可逐条/一键清除）。
  * - 边缘手势：触控板自右缘向左轻扫打开（此处等价为屏幕右缘按住 pointer 左拖）。
@@ -16,7 +16,7 @@
  *     nc-footer      编辑小组件入口（widgets/center.js）
  *
  * 数据源：notifications/store.js（与横幅共用同一份持久化 store）。
- * 层级：Z.PANEL（9630），与控制中心同层互斥（开一个收另一个，见 datetime_popover.js 注释）。
+ * 层级：Z.PANEL（9630），与控制中心同层互斥（开一个收另一个，见 datetime-popover.js 注释）。
  * 动效：缓动 cubic-bezier(0.16,1,0.3,1)；reduceMotion（html[data-reduce-motion="on"]）
  *       下降级为透明度过渡（见 notification-center.css，G5）。
  */

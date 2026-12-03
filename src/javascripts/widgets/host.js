@@ -1,7 +1,7 @@
 /**
  * widgets/host.js —— 小组件容器与布局（F-18）
  *
- * 原版依据：docs/iMac-2024-macOS15-知识库/images/S0056_DesktopNotificationCenter.png
+ * 原版依据：docs/iMac-2024-macOS15-知识库/images/S0056_DesktopNotificationCenter.webp
  * macOS 小组件可落在通知中心与桌面两处；本模块负责「放哪里」：
  * - center：通知中心面板里的小组件区（面板创建时经 mountCenter 挂入）；
  * - desktop：桌面小组件层（独立悬浮层，body 直挂 —— desktop.js 渲染时会整体清空
@@ -30,6 +30,13 @@ settings.defineMany([
     {
         key: "widgets.layout", type: "json", default: DEFAULT_LAYOUT,
         hidden: true, label: "小组件布局", owner: "system",
+    },
+    {
+        // 桌面小组件着色策略（W5，对齐 macOS「Widget style」）：
+        // auto = 窗口聚焦时降饱和/淡出，点回桌面恢复全彩；mono = 恒单色；full = 恒全彩。
+        key: "widgets.desktopStyle", type: "string", default: "auto",
+        values: ["auto", "mono", "full"],
+        label: "桌面小组件外观", owner: "system",
     },
 ]);
 
@@ -89,6 +96,8 @@ function renderInstance(item) {
     const def = getType(item.type);
     if (!def) return;
     const el = frameEl(item);
+    // W9：有真实激活行为时给出可点击的视觉暗示（原版小组件「focused interaction」）。
+    if (typeof def.onActivate === "function") el.classList.add("widget-frame--activatable");
     const content = el.querySelector(".widget-frame__content");
     let cleanup = null;
     try {
@@ -105,6 +114,15 @@ function renderInstance(item) {
     el.querySelector(".widget-frame__remove").addEventListener("click", (e) => {
         e.stopPropagation();
         removeWidget(item.id);
+    });
+    // W9：非编辑态点击组件主体 → 调用类型声明的真实深链（无 onActivate 则不可点，G9）。
+    el.addEventListener("click", (e) => {
+        if (editMode) return;
+        if (e.target.closest(".widget-frame__remove")) return;
+        if (e.target.closest("a, button, input, iframe")) return;
+        if (typeof def.onActivate === "function") {
+            try { def.onActivate(el); } catch (err) { console.warn("[widgets] 激活失败:", item.type, err); }
+        }
     });
     if (item.container === "desktop") {
         applyDesktopPos(el, item);
@@ -133,6 +151,38 @@ function syncEditMode(inst) {
 
 /* ── 拖拽：桌面自由定位；通知中心为纵向重排 ── */
 
+/* ── 桌面拖拽吸附（W8） ──
+ * macOS 桌面小组件不吸附固定网格，但靠近其它组件边缘时会对齐；按住 Command 绕过。
+ * 这里对 x / y 两轴各自找最近的「边到边」对齐候选，阈值内则吸附。 */
+const SNAP_THRESHOLD = 8;
+
+function snapDesktopPos(item, rawX, rawY, bypass) {
+    if (bypass) return { x: rawX, y: rawY };
+    const w = item.size === "small" ? 148 : 336;
+    const h = item.size === "small" ? 148 : (item.size === "large" ? 300 : 160);
+    const others = readLayout().filter((it) => it.container === "desktop" && it.id !== item.id);
+    const snapAxis = (pos, dim, max, getOther) => {
+        let best = pos;
+        let bestDist = SNAP_THRESHOLD + 1;
+        others.forEach((o) => {
+            const { dim: odim, pos: opos } = getOther(o);
+            if (!Number.isFinite(opos) || !Number.isFinite(odim)) return;
+            // 左/上边对齐、右/下边对齐、自己的右边贴别人的左边（反之亦然）
+            const candidates = [opos, opos + odim, opos - dim, opos + odim - dim];
+            candidates.forEach((c) => {
+                const d = Math.abs(c - pos);
+                if (d <= SNAP_THRESHOLD && d < bestDist) { bestDist = d; best = c; }
+            });
+        });
+        return clampPos(best, max, dim);
+    };
+    const x = snapAxis(rawX, w, window.innerWidth,
+        (o) => ({ pos: o.x ?? 24, dim: o.size === "small" ? 148 : 336 }));
+    const y = snapAxis(rawY, h, window.innerHeight,
+        (o) => ({ pos: o.y ?? 80, dim: o.size === "small" ? 148 : (o.size === "large" ? 300 : 160) }));
+    return { x, y };
+}
+
 function bindDesktopDrag(el, item) {
     el.addEventListener("pointerdown", (e) => {
         if (!editMode || e.button !== 0) return;
@@ -141,9 +191,15 @@ function bindDesktopDrag(el, item) {
         const startY = e.clientY;
         const originX = item.x ?? 24;
         const originY = item.y ?? 80;
+        const w = item.size === "small" ? 148 : 336;
+        const h = item.size === "small" ? 148 : (item.size === "large" ? 300 : 160);
         const onMove = (ev) => {
-            item.x = clampPos(originX + (ev.clientX - startX), window.innerWidth, el.offsetWidth);
-            item.y = clampPos(originY + (ev.clientY - startY), window.innerHeight, el.offsetHeight);
+            const rawX = clampPos(originX + (ev.clientX - startX), window.innerWidth, w);
+            const rawY = clampPos(originY + (ev.clientY - startY), window.innerHeight, h);
+            // Command（metaKey）绕过吸附；Windows 上退化为 Ctrl，便于无 Command 键的环境。
+            const snapped = snapDesktopPos(item, rawX, rawY, ev.metaKey || ev.ctrlKey);
+            item.x = snapped.x;
+            item.y = snapped.y;
             el.style.left = `${item.x}px`;
             el.style.top = `${item.y}px`;
         };
@@ -214,6 +270,27 @@ function ensureDesktopLayer() {
     desktopLayerEl.style.cssText = `position:fixed;inset:0;z-index:940;pointer-events:none;`;
     document.body.appendChild(desktopLayerEl);
     return desktopLayerEl;
+}
+
+/* ── 桌面智能着色 / 淡出（W5） ──
+ * macOS Sonoma：App 窗口聚焦时桌面小组件降饱和/淡出，点回桌面恢复全彩。
+ * 这里用 wm 派发的 window:focus / window:blur 判定「是否有窗口在前台」，
+ * 再结合 widgets.desktopStyle 设置决定要不要淡出。 */
+let windowFocused = false;
+
+function readDesktopStyle() {
+    const raw = settings.get("widgets.desktopStyle", "auto");
+    return raw === "mono" || raw === "full" ? raw : "auto";
+}
+
+function syncDesktopDim() {
+    if (!desktopLayerEl) return;
+    const style = readDesktopStyle();
+    // mono：恒淡出（单色）；full：恒全彩；auto：有窗口聚焦时淡出。
+    const dimmed = style === "mono" || (style === "auto" && windowFocused);
+    desktopLayerEl.classList.toggle("is-dimmed", dimmed);
+    // 把策略也写到 DOM，便于 CSS 精确控制（如 mono 下彻底去饱和）。
+    desktopLayerEl.dataset.desktopStyle = style;
 }
 
 function ensureCenterHost() {
@@ -370,10 +447,15 @@ export const host = {
 /* ── 引导 ── */
 
 ensureDesktopLayer();
+syncDesktopDim();
 document.addEventListener(REGISTRY_EVENT, renderAll);
 document.addEventListener("settings-changed", (e) => {
     if (e?.detail?.key === "widgets.layout") renderAll();
+    if (e?.detail?.key === "widgets.desktopStyle") syncDesktopDim();
 });
+// W5：窗口聚焦 / 失焦驱动桌面组件淡出与恢复。
+document.addEventListener("window:focus", () => { windowFocused = true; syncDesktopDim(); });
+document.addEventListener("window:blur", () => { windowFocused = false; syncDesktopDim(); });
 window.addEventListener("resize", () => {
     if (!desktopLayerEl) return;
     for (const inst of instances.values()) {

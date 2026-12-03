@@ -1,18 +1,20 @@
 /**
  * controlcenter.js — macOS 15 控制中心逻辑模块
  *
- * 完全重写为 macOS Sequoia 风格布局：
- * - 顶部连通性 2×2 磁贴（Wi-Fi / 蓝牙 / 隔空投送 / 飞行模式，蓝激活）
- * - 右侧专注模式大卡（橙激活）
- * - 台前调度 / 屏幕镜像 / 锁定屏幕快捷小卡
- * - 显示器 / 声音横滑块卡
+ * macOS Sequoia 风格布局；面板内容严格「能力驱动」（重构建议 C1 / C2）：
+ * - 快捷磁贴：台前调度 / 锁定屏幕（两者都有真实实现，详见 capabilities.js）
+ * - 显示器 / 声音横滑块卡（走真实设置 sound.master / sound.muted / display.brightness）
  * - 正在播放卡（仅当页面里真的有媒体在播时出现）
+ * - 隐私指示条（仅当麦克风/摄像头/位置真实占用时出现）
+ *
+ * 硬约束（用户明确要求）：**不显示没有的功能**。浏览器环境没有 Wi-Fi / 蓝牙 /
+ * 隔空投送 / 飞行模式 / 屏幕镜像等系统能力，这些磁贴一律不渲染；也不再画
+ * 「标注不可用、点了不做假动作」的灰色死卡 —— 能力不存在即不进 DOM。
+ * 能力判定统一来自 capabilities.js（单一事实来源）。
  *
  * 图标全部来自 ui/phosphor-icons.js（与 App Store 同源），不再自绘 SVG。
- *
- * 整体背景为毛玻璃半透明，配色仅蓝（网络相关）+ 橙（专注模式）两主色。
- * 所有状态经设置中枢（window.__settings）读写并持久化在 webstartos_controlcenter
- * JSON 槽里，面板从菜单栏右侧图标弹出。
+ * 整体背景为毛玻璃半透明。所有状态经设置中枢（window.__settings）读写并持久化
+ * 在 webstartos_controlcenter JSON 槽里，面板从菜单栏右侧图标弹出。
  *
  * 与「系统设置」的双向一致：
  * - 面板上的每一次点击/拖动都调 `settings.set(key, next, { source: "controlcenter" })`，
@@ -21,16 +23,15 @@
  * - 设置中枢尚未注册对应键（声音/亮度模块未加载、或纯静态页跑单测）时回落到
  *   直接写内存状态 + localStorage，功能不缺。
  *
- * 两条联动与一项显隐：
- * - 飞行模式与 Wi-Fi / 蓝牙 / 隔空投送 / 屏幕镜像互锁（开飞行断无线，开无线退飞行）；
- * - 菜单栏图标本身是否占位由 `controlcenter.showInMenuBar` 决定（本模块自己 define），
- *   图标常驻 DOM，只是按设置显隐，来回拨开关不需要重新挂载。
+ * 菜单栏图标本身是否占位由 `controlcenter.showInMenuBar` 决定（本模块自己 define），
+ * 图标常驻 DOM，只是按设置显隐，来回拨开关不需要重新挂载。
  */
 
 import { i18n } from "./i18n.js";
 import { Z } from "./zindex.js";
 import { dispatchMenuCommand } from "./ui/menuCommands.js";
 import { iconSvg } from "./ui/phosphor-icons.js";
+import { capabilities } from "./capabilities.js";
 
 /**
  * 取一枚 Phosphor 图标（与 App Store 同源：256 网格、currentColor、`.ui-icon`）。
@@ -45,7 +46,6 @@ const icon = (name, size = 20, className = "") => iconSvg(name, { size, classNam
 const ICON_NAME = {
   controlcenter: "sliders-horizontal",
   stage: "squares-four",
-  mirroring: "monitor-arrow-up",
   sun: "sun",
   volume: "speaker-high",
   volumeMute: "speaker-slash",
@@ -68,7 +68,6 @@ const NOW_PLAYING_KEY = "controlcenter.nowPlaying";
 
 const DEFAULT_STATE = {
   stage: false,          // 台前调度
-  mirroring: false,      // 屏幕镜像
   displayBrightness: 0.85,
   volume: 0.65,
   volumeMuted: false,
@@ -119,7 +118,8 @@ function escapeText(value) {
  */
 export const CONTROL_CENTER_FIELDS = [
   { key: "controlcenter.stage", path: "stage", type: "boolean", default: DEFAULT_STATE.stage, label: "台前调度", owner: "system" },
-  { key: "controlcenter.mirroring", path: "mirroring", type: "boolean", default: DEFAULT_STATE.mirroring, label: "屏幕镜像", owner: "system", unavailable: true },
+  // 屏幕镜像（ Wi-Fi / 蓝牙 / 隔空投送 / 飞行模式同理）不是浏览器环境真实存在的能力，
+  // 故不进字段表、不进面板 —— 见 capabilities.js 与重构建议 C1/C2。
 ];
 
 /** 路径 -> 字段定义（含由其它内核模块托管的声音 / 亮度字段）。 */
@@ -143,7 +143,6 @@ const FALLBACK_BOUNDS = { battery: [0, 100] };
 /** 卡片动作 -> 存储字段（handleCardAction 的分发表）。 */
 const CARD_ACTION = {
   stage: "stage",
-  mirroring: "mirroring",
 };
 
 function readPath(obj, path) {
@@ -319,13 +318,28 @@ function renderPanel() {
   const volume = Number(currentValueOf("volume"));
   const muted = Boolean(currentValueOf("volumeMuted"));
 
-  // 顶部：台前调度 / 屏幕镜像 / 锁定屏幕
-  const quickHtml = `
-    <div class="cc-quick">
-      ${renderQuick("stage", ICON_NAME.stage, t("controlcenter.stageManager", "台前调度"), stageOn)}
-      ${renderQuick("mirroring", ICON_NAME.mirroring, t("controlcenter.screenMirroring", "屏幕镜像"), false, true)}
-      ${renderQuick("lockscreen", ICON_NAME.lock, t("controlcenter.lockScreen", "锁定屏幕"), false)}
-    </div>`;
+  // 顶部快捷磁贴：能力驱动渲染（C1/C2）。
+  // 每条声明自己的 available() 判定，能力不存在就连磁带卡不进 DOM ——
+  // 而不是画一张灰色不可用的死卡。屏幕镜像因浏览器无此能力已被排除。
+  const QUICK_MODULES = [
+    {
+      action: "stage",
+      iconName: ICON_NAME.stage,
+      title: t("controlcenter.stageManager", "台前调度"),
+      active: stageOn,
+      available: () => capabilities.stageManager(),
+    },
+    {
+      action: "lockscreen",
+      iconName: ICON_NAME.lock,
+      title: t("controlcenter.lockScreen", "锁定屏幕"),
+      active: false,
+      available: () => capabilities.lockScreen(),
+    },
+  ];
+  const quickCards = QUICK_MODULES.filter((m) => m.available())
+    .map((m) => renderQuick(m.action, m.iconName, m.title, m.active));
+  const quickHtml = quickCards.length ? `<div class="cc-quick">${quickCards.join("")}</div>` : "";
 
   const sliderHtml = `
     ${renderSlider(
@@ -346,8 +360,9 @@ function renderPanel() {
     )}
   `;
 
-  // 最后一行：正在播放（只显示页面里真实在播的媒体；没有就整卡隐藏，绝不预置假曲目）
-  const playingMedia = findPlayingMedia();
+  // 最后一行：正在播放（能力判定来自 capabilities.inPageMedia；没有真实在播媒体就整卡隐藏，
+  // 绝不预置假曲目 —— G9）。findPlayingMedia 返回的具体元素仍需再取一次用于播放控制。
+  const playingMedia = capabilities.inPageMedia() ? findPlayingMedia() : null;
   const musicHtml = playingMedia ? renderNowPlaying(playingMedia) : "";
 
   panelEl.innerHTML = privacyHtml + quickHtml + sliderHtml + musicHtml;
@@ -360,7 +375,6 @@ function renderPanel() {
       const action = el.getAttribute("data-action");
       if (action === "stage") handleCardAction(action);
       else if (action === "lockscreen") lockFromControlCenter();
-      // 屏幕镜像受系统能力限制：卡片已标注不可用，点击不做假动作
     });
   });
 
@@ -374,23 +388,22 @@ function renderPanel() {
   bindSliders();
 }
 
-// ── 快捷小卡（台前调度 / 屏幕镜像 / 锁定屏幕） ──
+// ── 快捷小卡（台前调度 / 锁定屏幕） ──
 /**
+ * 快捷小卡。能力判定已上移到 renderPanel 的 QUICK_MODULES.filter，
+ * 这里只负责渲染「真实存在且可用」的卡 —— 不存在 unavailable 死卡分支。
  * @param {string} action 动作标识
  * @param {string} iconName Phosphor 图标名
  * @param {string} title 标题
  * @param {boolean} active 是否处于开启态
- * @param {boolean} [unavailable=false] 是否标注为系统能力不可用
  * @returns {string} 小卡 HTML
  */
-function renderQuick(action, iconName, title, active, unavailable = false) {
+function renderQuick(action, iconName, title, active) {
   return `
-    <button type="button" class="cc-quick-card${active ? " is-active" : ""}${unavailable ? " is-unavailable" : ""}"
-            data-action="${action}" aria-pressed="${active ? "true" : "false"}"
-            ${unavailable ? 'aria-disabled="true"' : ""}>
+    <button type="button" class="cc-quick-card${active ? " is-active" : ""}"
+            data-action="${action}" aria-pressed="${active ? "true" : "false"}">
       <span class="cc-quick-icon" aria-hidden="true">${icon(iconName, 20)}</span>
       <span class="cc-quick-title">${escapeText(title)}</span>
-      ${unavailable ? `<span class="cc-quick-sub">${escapeText(t("controlcenter.unavailable", "不可用"))}</span>` : ""}
     </button>`;
 }
 
@@ -798,22 +811,32 @@ function currentValueOf(path) {
   return readPath(state, path);
 }
 
-// ── 麦克风活动：包装 getUserMedia，统计活动音轨 ──
+// ── 隐私活动指示：包装 getUserMedia，统计真实的音频 / 视频轨 ──
 /**
- * 浏览器不暴露全局麦克风是否在被使用，只能在自家调用点统计：
- * 包装 navigator.mediaDevices.getUserMedia，成功返回后按音轨数计数，
- * 音轨 ended / 流 inactive 时递减。插件与页面内代码都走同一个 API，因此都能被看到。
+ * 浏览器不暴露全局「麦克风/摄像头是否正在被使用」，只能在自家调用点统计：
+ * 包装 navigator.mediaDevices.getUserMedia，成功返回后按音轨 / 视频轨数分别计数，
+ * 轨道 ended / 流 inactive 时递减。插件与页面内代码都走同一个 API，因此都能被看到。
+ *
+ * 设计约束（C4 / G9）：只有真实存在的占用才点亮对应指示灯。
+ * - mic  ← 有活动音轨；camera ← 有活动视频轨；
+ * - location 浏览器无法可靠侦测「别人正在用定位」，故不猜测、不伪造，恒为 false，
+ *   定位指示灯因此永不虚假出现（永远只显示真实触发的项）。
  * 拿不到 mediaDevices（无权限、非安全上下文）时静默跳过，指示器保持不显示。
  * @returns {void}
  */
 function installMicActivity() {
   const md = navigator.mediaDevices;
   if (!md || typeof md.getUserMedia !== "function" || md.__desklyMicPatched) return;
-  let activeTracks = 0;
+  let activeAudio = 0;
+  let activeVideo = 0;
   const sync = () => {
-    const active = activeTracks > 0;
-    if (state.privacy.mic === active) return;
-    state.privacy.mic = active;
+    const micActive = activeAudio > 0;
+    const cameraActive = activeVideo > 0;
+    const micChanged = state.privacy.mic !== micActive;
+    const cameraChanged = state.privacy.camera !== cameraActive;
+    if (!micChanged && !cameraChanged) return;
+    state.privacy.mic = micActive;
+    state.privacy.camera = cameraActive;
     saveState();
     if (panelVisible()) renderPanel();
   };
@@ -821,17 +844,21 @@ function installMicActivity() {
     const original = md.getUserMedia.bind(md);
     md.getUserMedia = async (constraints) => {
       const stream = await original(constraints);
-      const tracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
-      if (tracks.length) {
-        activeTracks += tracks.length;
+      const audioTracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
+      const videoTracks = stream.getVideoTracks ? stream.getVideoTracks() : [];
+      if (audioTracks.length || videoTracks.length) {
+        activeAudio += audioTracks.length;
+        activeVideo += videoTracks.length;
         let released = false;
         const release = () => {
           if (released) return;
           released = true;
-          activeTracks = Math.max(0, activeTracks - tracks.length);
+          activeAudio = Math.max(0, activeAudio - audioTracks.length);
+          activeVideo = Math.max(0, activeVideo - videoTracks.length);
           sync();
         };
-        tracks.forEach((track) => track.addEventListener("ended", release, { once: true }));
+        [...audioTracks, ...videoTracks].forEach((track) =>
+          track.addEventListener("ended", release, { once: true }));
         if (typeof stream.addEventListener === "function") stream.addEventListener("inactive", release, { once: true });
         sync();
       }
@@ -839,7 +866,7 @@ function installMicActivity() {
     };
     md.__desklyMicPatched = true;
   } catch (err) {
-    logCC("warn", "无法安装麦克风活动监听：", err);
+    logCC("warn", "无法安装隐私活动监听：", err);
   }
 }
 
@@ -927,7 +954,7 @@ export function init() {
     }, true);
   });
 
-  // 麦克风活动指示器：包装 getUserMedia 统计活动音轨
+  // 隐私活动指示器：包装 getUserMedia 统计真实音轨 / 视频轨（C4）
   installMicActivity();
 
   // 双向同步：别的界面（系统设置面板、声音 / 显示器模块）改动同一份状态时，

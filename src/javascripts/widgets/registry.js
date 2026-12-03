@@ -1,7 +1,7 @@
 /**
  * widgets/registry.js —— 小组件类型注册表（F-18）
  *
- * 原版依据：docs/iMac-2024-macOS15-知识库/images/S0056_DesktopNotificationCenter.png
+ * 原版依据：docs/iMac-2024-macOS15-知识库/images/S0056_DesktopNotificationCenter.webp
  * macOS 小组件有尺寸（小/中/大）、可加入通知中心与桌面；本表登记「有哪些类型」，
  * 容器与布局（widgets/host.js）负责「放哪里」。
  *
@@ -51,6 +51,9 @@ function normalize(def) {
         render: def.render,
         // destroy：有定时器/监听的类型必须提供，实例销毁时调用
         destroy: typeof def.destroy === "function" ? def.destroy : null,
+        // onActivate（W9）：非编辑态点击组件主体时的真实行为回调（如打开通知中心/日历）。
+        // 不提供则组件主体不可点击 —— 不伪造「点开 App」这种桌面环境做不到的行为（G9）。
+        onActivate: typeof def.onActivate === "function" ? def.onActivate : null,
         // 插件来源标记（"" = 内置）；用于 os-api update/remove 的归属校验
         owner: typeof def.owner === "string" ? def.owner : "",
         // 插件 widget 内容页（相对插件根的路径）；内置类型为 ""

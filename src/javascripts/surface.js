@@ -272,6 +272,7 @@ function writeTokens() {
         root.style.setProperty(`--surface-blur-${index + 1}`, unit ? `calc(${unit}px * ${step})` : "0px");
     });
     root.style.setProperty("--surface-blur", "var(--surface-blur-3)");
+    root.style.setProperty("--surface-saturate", "1.6");
     root.style.setProperty("--tint-strength", String(Math.max(0, Math.min(1, Number(settings.get("appearance.tintStrength", 1)) || 0))));
     root.style.setProperty("--surface-blur-role", String(level));
 

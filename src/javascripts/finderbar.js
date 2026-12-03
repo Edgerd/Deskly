@@ -15,7 +15,7 @@
 import { i18n } from "./i18n.js";
 import { settings } from "./settings.js";
 import { mountToFinderbar } from "./controlcenter.js";
-import { initDatetimePopover } from "./datetime_popover.js";
+import { initDatetimePopover } from "./datetime-popover.js";
 import { pressMenuItem } from "./ui/menuFeedback.js";
 import { bringToFront } from "./zindex.js";
 import { dispatchMenuCommand } from "./ui/menuCommands.js";

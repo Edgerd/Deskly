@@ -1,4 +1,4 @@
-﻿/**
+/**
  * script.js — 文本编辑入口（ES module）
  * 装配 store / 三类编辑器 / 侧边栏 / 标签 / 工具栏 / 查找替换 / 快捷键 / 持久化。
  *
@@ -13,12 +13,15 @@ import { createSourceEditor } from './core/editor-source.js';
 import { createSplitView } from './core/editor-split.js';
 import { initSidebar } from './core/sidebar.js';
 import { initTabs } from './core/tabs.js';
+import { formatDateStamp } from './core/dates.js';
 import { createSearch } from './core/search.js';
 import { registerShortcuts } from './core/shortcuts.js';
 import { alertBox, errorBox, confirmBox } from './core/dialog.js';
 import * as storage from './core/storage.js';
 import { initFormatToolbar } from './features/toolbar-format.js';
 import { initViewSwitch } from './features/toolbar-view.js';
+import { initFolderSidebar } from './features/folder-sidebar.js';
+import { injectIcons } from './features/icons.js';
 import { i18n } from '../../src/javascripts/i18n.js';
 import { openPopover } from '../../src/javascripts/ui/popover.js';
 import { pressMenuItem } from '../../src/javascripts/ui/menuFeedback.js';
@@ -67,8 +70,13 @@ function init(root) {
     const encodingEl = root.querySelector('.encoding');
     const formatBadge = root.querySelector('.format-badge');
     const saveStateEl = root.querySelector('.save-state');
+    const noteCountEl = root.querySelector('.note-count');
+    const dateStampEl = root.querySelector('.note-date-stamp');
+    const sideSearch = root.querySelector('.np-search');
 
     applyI18n(root);
+    // icons: phosphor set injected at runtime
+    injectIcons(root);
 
     // ── 编辑器实例（源码/分屏冷加载：只在首次进入对应视图时创建）──
     const wysiwyg = createWysiwygEditor(wysiwygEl, { store, onCursor: updateCursor });
@@ -137,6 +145,21 @@ function init(root) {
         updateFileName();
         updateEncoding();
         updateSaveState();
+        updateNoteCount();
+        updateDateStamp();
+    }
+
+    /** 工具栏标题下的笔记数（备忘录式副标题） */
+    function updateNoteCount() {
+        if (!noteCountEl) return;
+        noteCountEl.textContent = t('noteCount', '{count} 条笔记').replace('{count}', String(store.notes.length));
+    }
+
+    /** 笔记顶部居中的日期戳：取当前笔记的修改时间，无笔记时清空 */
+    function updateDateStamp() {
+        if (!dateStampEl) return;
+        const note = store.current;
+        dateStampEl.textContent = note ? formatDateStamp(note.updatedAt) : '';
     }
 
     function updateCursor({ line, col }) {
@@ -333,7 +356,18 @@ function init(root) {
     }
 
     // ── 模块装配 ──
-    const sidebar = initSidebar(root.querySelector('.sidebar'), { store, onSelect: selectNote, onDelete: deleteNote });
+    // 文件夹栏（第一栏）持有筛选态；列表侧栏通过 getFilter 读取，筛选变化时重绘列表。
+    const folderSidebar = initFolderSidebar(root.querySelector('.np-sidebar'), {
+        store,
+        onFilterChange: () => { sidebar.render(); },
+    });
+    const sidebar = initSidebar(root.querySelector('.np-list'), {
+        store,
+        onSelect: selectNote,
+        onDelete: deleteNote,
+        getFilter: folderSidebar.getFilter,
+        getQuery: () => (sideSearch ? sideSearch.value : ''),
+    });
     const tabs = initTabs(root, { store, onSelect: selectNote, onClose: closeTab, onNew: newNote });
     const viewSwitch = initViewSwitch(root, { store, onViewChange: switchView });
     const formatToolbar = initFormatToolbar(root, { store, wysiwyg, switchView });
@@ -349,6 +383,12 @@ function init(root) {
 
     // ── 下拉菜单 ──
     const menu = initMenu();
+
+    // ── 工具栏按钮（侧栏开关 / 搜索 / 新建）──
+    initToolbarButtons();
+
+    // ── 格式浮层（Aᴀ）──
+    const formatMenu = initFormatMenu();
 
     // ── 快捷键 ──
     const shortcuts = registerShortcuts(root, buildBindings());
@@ -376,8 +416,12 @@ function init(root) {
             'mod+shift+z': { run: () => formatAction(() => wysiwyg.redo()), when: (e) => inWysiwyg() && notTypingInPanel(e) },
             'mod+y': { run: () => formatAction(() => wysiwyg.redo()), when: (e) => inWysiwyg() && notTypingInPanel(e) },
             escape: {
-                run: () => { if (search.isOpen()) search.close(); else menu.close(); },
-                when: () => search.isOpen() || menu.isOpen(),
+                run: () => {
+                    if (search.isOpen()) search.close();
+                    else if (menu.isOpen()) menu.close();
+                    else if (formatMenu.isOpen()) formatMenu.close();
+                },
+                when: () => search.isOpen() || menu.isOpen() || formatMenu.isOpen(),
             },
         };
     }
@@ -390,6 +434,61 @@ function init(root) {
         } catch (err) {
             console.warn('[notepad] 格式化命令失败：', err);
         }
+    }
+
+    /** 工具栏按钮：侧栏开关 / 搜索 / 新建备忘录 */
+    function initToolbarButtons() {
+        const toggleBtn = root.querySelector('.btn-sidebar-toggle');
+        if (toggleBtn) {
+            on(toggleBtn, 'click', () => {
+                const hidden = root.classList.toggle('np-sidebar-hidden');
+                toggleBtn.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+            });
+        }
+        const searchBtn = root.querySelector('.btn-search');
+        if (searchBtn) on(searchBtn, 'click', () => search.toggle());
+        const newBtn = root.querySelector('.btn-new-note');
+        if (newBtn) on(newBtn, 'click', () => newNote());
+        if (sideSearch) {
+            on(sideSearch, 'input', () => sidebar.render());
+            on(sideSearch, 'keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                const hits = sidebar.visibleNotes();
+                if (hits.length) selectNote(hits[0].id);
+            });
+        }
+    }
+
+    /** 格式浮层（Aᴀ）：走通用浮出层，scope 带 notepad + format-dropdown 以保住后代选择器 */
+    function initFormatMenu() {
+        const btn = root.querySelector('.btn-format');
+        const popup = root.querySelector('.format-popup');
+        if (!btn || !popup) return { close: () => {}, isOpen: () => false };
+
+        let handle = null;
+        const isOpen = () => Boolean(handle && handle.isOpen());
+        const close = () => { if (handle) handle.close(); };
+
+        on(btn, 'click', (e) => {
+            e.stopPropagation();
+            if (isOpen()) return close();
+            handle = openPopover({
+                anchor: btn,
+                content: popup,
+                align: 'end',
+                gap: 6,
+                scope: ['notepad', 'np-window', 'format-dropdown'],
+                onDismiss: () => { handle = null; btn.setAttribute('aria-expanded', 'false'); },
+            });
+            btn.setAttribute('aria-expanded', 'true');
+        });
+        // 选完格式后收起浮层（格式按钮自身的监听在 toolbar-format.js，已挂在按钮上，不受搬运影响）
+        on(popup, 'click', (e) => {
+            const btnEl = e.target && e.target.closest ? e.target.closest('button') : null;
+            if (btnEl) close();
+        });
+        return { close, isOpen };
     }
 
     function initMenu() {
@@ -412,7 +511,7 @@ function init(root) {
                 content: popup,
                 align: 'start',
                 gap: 6,
-                scope: ['notepad', 'menu-dropdown'],
+                scope: ['notepad', 'np-window', 'menu-dropdown'],
                 onDismiss: () => { handle = null; btn.setAttribute('aria-expanded', 'false'); },
             });
             btn.setAttribute('aria-expanded', 'true');
@@ -501,6 +600,8 @@ function init(root) {
         });
         disposers.length = 0;
         autosave.dispose();
+        if (formatMenu && formatMenu.close) formatMenu.close();
+        folderSidebar.dispose();
         sidebar.dispose();
         tabs.dispose();
         viewSwitch.dispose();

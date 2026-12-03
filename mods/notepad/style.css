@@ -1,823 +1,977 @@
-/* 文本编辑样式：三层工具栏 + 侧边栏 + 编辑区 + 状态栏。
- * 亚克力禁忌：.notepad 自身及祖先不加 transform。浅色值写在 var() 回退参数里，暗色覆盖在 .notepad 上。
+/*
+ * style.css — 文本编辑界面（App Store 视觉语言）
+ *
+ * 命名：全部收在 np-* 前缀下，避开 window.css 的 .left/.right/.main 等同名遗留规则。
+ * 颜色：只消费内核写在 <html> 上的 --accent / --accent-rgb / --surface-*，自己的令牌一律 --np-*，
+ *       浅色一份、深色一份。
+ * 亚克力禁忌：带 backdrop-filter 的元素绝不加 transform / will-change:transform；
+ *       悬停反馈一律走 background / box-shadow / border-color。
+ * 图标：一律来自 src/javascripts/ui/phosphor-icons.js（iconEl），本文件只管尺寸与对齐。
  */
 
-html[data-theme="dark"] .notepad {
-    --np-bg: rgba(28, 28, 30, 0.95);
-    --np-toolbar: rgba(44, 44, 46, 0.75);
-    --np-sidebar: rgba(40, 40, 42, 0.6);
-    --np-editor-bg: #1c1c1e;
-    /* --np-text 三档不在此重复写死：基块已统一指向 --surface-text*（surface.js 按主题/壁纸推导，随主题自翻）。
-       底色类令牌（--np-bg 等）仍按主题各写一份。 */
-    --np-divider: rgba(255, 255, 255, 0.1);
-    --np-accent: #0a84ff;
-    --np-hover: rgba(255, 255, 255, 0.08);
-    --np-active: rgba(10, 132, 255, 0.18);
-    --np-border: rgba(255, 255, 255, 0.15);
-    --np-code-bg: rgba(255, 255, 255, 0.08);
+ /* ===== 设计令牌（浅色） ===== */
+.np-window {
+    --np-text-solid: #1d1d1f;
+    --np-text-solid-secondary: rgba(29, 29, 31, 0.62);
+    --np-text-solid-tertiary: rgba(29, 29, 31, 0.42);
+    --np-text: var(--np-text-solid);
+    --np-text-secondary: var(--np-text-solid-secondary);
+    --np-text-tertiary: var(--np-text-solid-tertiary);
+    --np-on-accent: #fff;
+    --np-content-bg: #fff;
+    --np-sidebar-glass: rgba(246, 246, 246, 0.62);
+    --np-sidebar-solid: rgba(246, 246, 246, 0.94);
+    --np-list-bg: #fbfbfd;
+    --np-card-bg: #f5f5f7;
+    --np-card-hover: #ebebef;
+    --np-card-border: rgba(0, 0, 0, 0.06);
+    --np-row-divider: rgba(0, 0, 0, 0.07);
+    --np-hover: rgba(0, 0, 0, 0.05);
+    --np-pressed: rgba(0, 0, 0, 0.09);
+    --np-control-bg: #fff;
+    --np-control-border: rgba(0, 0, 0, 0.16);
+    --np-chip-bg: rgba(0, 0, 0, 0.06);
+    --np-field-bg: rgba(0, 0, 0, 0.06);
+    --np-danger: #d93d33;
+    --np-danger-bg: rgba(217, 61, 51, 0.1);
+    --np-ok: #1c9e2d;
+    --np-warn: #b86a00;
+    --np-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --np-shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.12);
+    --np-selection: rgba(var(--accent-rgb, 10, 130, 255), 0.22);
 }
 
-.notepad {
-    /* 下限只挡无意义小值；真正的窄窗适配交给 @container 断点（window.js 允许 resize 到 200×150），
-       低于断点时区域依次降级而不是被裁掉 */
-    min-width: 220px;
-    min-height: 160px;
-    width: 100%;
-    height: 100%;
-    /* 尺寸容器：让内部区域按窗口宽度自适应（媒体查询看的是视口，对窗口无用） */
+ /* ===== 设计令牌（深色） ===== */
+html[data-theme="dark"] .np-window {
+    --np-text-solid: #f2f2f4;
+    --np-text-solid-secondary: rgba(242, 242, 244, 0.66);
+    --np-text-solid-tertiary: rgba(242, 242, 244, 0.42);
+    --np-text: var(--np-text-solid);
+    --np-text-secondary: var(--np-text-solid-secondary);
+    --np-text-tertiary: var(--np-text-solid-tertiary);
+    --np-content-bg: #1e1e1e;
+    --np-list-bg: #232325;
+    --np-sidebar-glass: rgba(40, 40, 40, 0.57);
+    --np-sidebar-solid: rgba(46, 46, 48, 0.94);
+    --np-card-bg: #2a2a2c;
+    --np-card-hover: #343437;
+    --np-card-border: rgba(255, 255, 255, 0.08);
+    --np-row-divider: rgba(255, 255, 255, 0.09);
+    --np-hover: rgba(255, 255, 255, 0.08);
+    --np-pressed: rgba(255, 255, 255, 0.13);
+    --np-control-bg: #2a2a2c;
+    --np-control-border: rgba(255, 255, 255, 0.2);
+    --np-chip-bg: rgba(255, 255, 255, 0.12);
+    --np-field-bg: rgba(255, 255, 255, 0.1);
+    --np-danger: #ff6961;
+    --np-danger-bg: rgba(255, 105, 97, 0.16);
+    --np-ok: #4cd964;
+    --np-warn: #f0a441;
+    --np-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --np-shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+ /* ===== 外壳 ===== */
+.np-window {
+    min-width: 760px;
+    min-height: 480px;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--np-text);
+    font-family: "SFPro-Regular", "PingFangSC-Regular";
+    font-size: 13px;
+    overflow: hidden;
+    box-sizing: border-box;
     container-type: inline-size;
     container-name: np;
-    /* 文字三档统一指向表面系统令牌（src/javascripts/surface.js）：随主题/壁纸自翻，
-       一处定义覆盖明暗两主题；各规则里 var() 的回退值只是令牌未生效时的兜底。 */
-    --np-text: var(--surface-text);
-    --np-text-secondary: var(--surface-text-secondary);
-    --np-text-tertiary: var(--surface-text-tertiary);
-    background: var(--np-bg, rgba(255, 255, 255, 0.95));
-    /* 模糊改由系统按等级分配：原 blur(30px)（≤34px → 第 3 档），无配套函数 */
-    backdrop-filter: blur(var(--surface-blur-3));
-    -webkit-backdrop-filter: blur(var(--surface-blur-3));
-    /* 亚克力稳定层：isolation 强制自身成 backdrop-root，不受祖先 stacking context 截断；
-       配合 overflow:hidden 形成「固定 blur 区域 + 强隔离 backdrop-root」的最简方案 */
-    isolation: isolate;
-    border-radius: 10px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: var(--np-text, #1d1d1f);
+}
+
+.np-window *,
+.np-window *::before,
+.np-window *::after {
     box-sizing: border-box;
 }
 
-/* 红绿灯：无独立标题栏，标记带 overlay 属性即由 trafficlights.css 统一定位
-   （左内缩 20px、垂直居中由 38px 标题栏高度推导、z 用令牌默认 10）。 */
-
-/* ── 工具栏通用 ── */
-.notepad .toolbar {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    box-sizing: border-box;
+.np-window [hidden] {
+    display: none !important;
 }
 
-.notepad .toolbar button {
+.np-window img {
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+/* Phosphor 图标：尺寸由 iconEl 给到 width/height，这里只管对齐 */
+.np-window .ui-icon {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    border: none;
-    background: transparent;
-    color: var(--np-text, #1d1d1f);
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background 0.15s ease, color 0.15s ease;
-    font-family: inherit;
-}
-
-.notepad .toolbar button:hover {
-    background: var(--np-hover, rgba(0, 0, 0, 0.05));
-}
-
-.notepad .toolbar button:active {
-    background: var(--np-active, rgba(0, 122, 255, 0.1));
-}
-
-/* ── 第一行：文件操作 ── */
-.notepad .toolbar-primary {
-    height: 36px;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.75));
-    border-bottom: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
-    padding: 0 12px;
-    gap: 6px;
-    margin-top: 32px;
-}
-
-.notepad .toolbar-primary .heading-group {
-    display: flex;
-    gap: 2px;
-}
-
-.notepad .toolbar-primary .btn-heading {
-    min-width: 28px;
-    height: 26px;
-    padding: 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* ── 下拉菜单（最左侧）── */
-.notepad .menu-dropdown {
-    position: relative;
-}
-
-.notepad .btn-menu {
-    width: 28px;
-    height: 28px;
-    color: var(--np-text, #1d1d1f);
-}
-
-/* 下拉浮层。打开时由 popover.js 搬进 body 浮出层并按视口内联定位。
-   材质与系统菜单（assets/stylesheets/ui/ui.css 的 .menu）同规格：第 3 档模糊、
-   0.5px 发丝边、8px 圆角、三段阴影收口，深浅主题共用一套令牌。 */
-.notepad .menu-popup {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 184px;
-    background: var(--panel-bg, rgba(246, 246, 246, 0.6));
-    border: 0.5px solid var(--hairline, rgba(0, 0, 0, 0.06));
-    border-radius: 8px;
-    box-shadow:
-        inset 0 0 1px 0 rgba(255, 255, 255, 0.5),
-        0 2px 4px 0 rgba(0, 0, 0, 0.15),
-        0 8px 15px 6px rgba(0, 0, 0, 0.18);
-    backdrop-filter: blur(var(--surface-blur-3));
-    -webkit-backdrop-filter: blur(var(--surface-blur-3));
-    isolation: isolate;
-    overflow: hidden;
-    padding: 5px;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.notepad .menu-popup[hidden] {
-    display: none;
-}
-
-html[data-theme="dark"] .notepad .menu-popup {
-    box-shadow:
-        inset 0 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 2px 4px 0 rgba(0, 0, 0, 0.4),
-        0 8px 15px 6px rgba(0, 0, 0, 0.5);
-}
-
-html[data-transparency="off"] .notepad .menu-popup {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--surface-panel, #f4f4f6);
-    border-color: var(--separator, rgba(0, 0, 0, 0.1));
-}
-
-.notepad .menu-popup .menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    height: 24px;
-    padding: 0 10px;
-    font-size: 13px;
-    color: var(--surface-text, #1d1d1f);
-    border-radius: 5px;
-    background: transparent;
-}
-
-/* 以下三处 hover 白字写死：落在 --accent 强调底上，属「强调色上的文字」，
-   排除在 --surface-text 迁移之外（换表面墨色会变黑字压蓝底）。下方 keys/toggle-state 同。 */
-.notepad .menu-popup .menu-item:hover {
-    background: var(--accent, #007aff);
-    color: #fff;
-}
-
-.notepad .menu-popup .menu-item-keys {
-    font-size: 11px;
-    color: var(--surface-text-tertiary, rgba(0, 0, 0, 0.3));
-}
-
-.notepad .menu-popup .menu-item:hover .menu-item-keys {
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.notepad .menu-sep {
-    height: 1px;
-    background: var(--separator, rgba(0, 0, 0, 0.08));
-    margin: 4px 8px;
-}
-
-.notepad .menu-toggle-state {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent, #007aff);
-}
-
-.notepad .menu-popup .menu-item:hover .menu-toggle-state {
-    color: #fff;
-}
-
-/* ── 第二行：视图切换 ── */
-.notepad .toolbar-view {
-    height: 32px;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.75));
-    border-bottom: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
-    padding: 0 12px;
-    justify-content: space-between;
-}
-
-.notepad .view-switch {
-    display: inline-flex;
-    background: var(--np-hover, rgba(0, 0, 0, 0.05));
-    border-radius: 7px;
-    padding: 2px;
-    gap: 2px;
-}
-
-.notepad .view-switch .btn-view {
-    height: 24px;
-    padding: 0 10px;
-    font-size: 12px;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.45));
-}
-
-.notepad .view-switch .btn-view.active {
-    background: var(--np-bg, #fff);
-    color: var(--np-accent, #007aff);
-    font-weight: 500;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.notepad .toolbar-view .file-name {
-    font-size: 13px;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.45));
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* ── 第三行：格式化工具栏 ── */
-.notepad .toolbar-format {
-    height: 34px;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.75));
-    border-bottom: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
-    padding: 0 12px;
-    gap: 4px;
-}
-
-.notepad .fmt-group {
-    display: flex;
-    gap: 2px;
-}
-
-.notepad .fmt-divider {
-    width: 1px;
-    height: 18px;
-    background: var(--np-divider, rgba(0, 0, 0, 0.08));
-    margin: 0 6px;
-}
-
-.notepad .toolbar-format .btn-heading {
-    min-width: 26px;
-    height: 26px;
-    padding: 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.notepad .toolbar-format .btn-bold,
-.notepad .toolbar-format .btn-italic,
-.notepad .toolbar-format .btn-strike {
-    width: 26px;
-    height: 26px;
-    font-size: 13px;
-}
-
-.notepad .toolbar-format .btn-code,
-.notepad .toolbar-format .btn-quote,
-.notepad .toolbar-format .btn-ul,
-.notepad .toolbar-format .btn-ol,
-.notepad .toolbar-format .btn-link,
-.notepad .toolbar-format .btn-image,
-.notepad .toolbar-format .btn-hr,
-.notepad .toolbar-format .btn-table {
-    min-width: 26px;
-    height: 26px;
-    padding: 0 6px;
-    font-size: 12px;
-}
-
-/* ── 主体 ── */
-.notepad .body {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-    min-height: 0;
-}
-
-/* 侧边栏 */
-.notepad .sidebar {
-    width: 200px;
-    flex-shrink: 0;
-    background: var(--np-sidebar, rgba(245, 245, 245, 0.6));
-    border-right: 1px solid var(--np-divider, rgba(0, 0, 0, 0.06));
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.notepad .sidebar-title {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.5));
-    padding: 16px 12px 8px;
-}
-
-.notepad .note-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0 8px;
-}
-
-.notepad .note-item {
-    height: 36px;
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    border-left: 3px solid transparent;
-    transition: background 0.12s ease;
-}
-
-.notepad .note-item:hover {
-    background: var(--np-hover, rgba(0, 0, 0, 0.04));
-}
-
-.notepad .note-item.active {
-    background: var(--np-active, rgba(0, 122, 255, 0.1));
-    border-left-color: var(--np-accent, #007aff);
-    font-weight: 500;
-}
-
-.notepad .note-empty {
-    padding: 20px 12px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--np-text-tertiary, rgba(0, 0, 0, 0.3));
-}
-
-.notepad .note-empty[hidden] {
-    display: none;
-}
-
-/* 编辑列：标签条 / 查找栏 + 编辑区 */
-.notepad .editor-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-}
-
-/* 编辑区 */
-.notepad .editor-area {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    background: var(--np-editor-bg, #ffffff);
-    min-width: 0;
-    min-height: 0;
-}
-
-/* 所见即所得 */
-.notepad .editor-wysiwyg {
-    --np-pad-x: 40px;
-    position: absolute;
-    inset: 0;
-    overflow-y: auto;
-    padding: 24px var(--np-pad-x);
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--np-text, #1d1d1f);
-    outline: none;
-    max-width: 720px;   /* 规划 §2.1 纸张感宽度 */
-    margin: 0 auto;
-}
-
-.notepad .editor-wysiwyg.is-empty::before {
-    content: attr(data-placeholder);
-    position: absolute;
-    top: 24px;
-    left: var(--np-pad-x);
-    color: var(--np-text-tertiary, rgba(0, 0, 0, 0.3));
     pointer-events: none;
 }
 
-.notepad .editor-wysiwyg h1 { font-size: 28px; font-weight: 700; margin: 0.6em 0 0.3em; line-height: 1.3; }
-.notepad .editor-wysiwyg h2 { font-size: 24px; font-weight: 700; margin: 0.6em 0 0.3em; line-height: 1.3; }
-.notepad .editor-wysiwyg h3 { font-size: 20px; font-weight: 600; margin: 0.6em 0 0.3em; line-height: 1.3; }
-.notepad .editor-wysiwyg p { margin: 0.5em 0; }
-.notepad .editor-wysiwyg ul, .notepad .editor-wysiwyg ol { padding-left: 1.6em; margin: 0.5em 0; }
-.notepad .editor-wysiwyg li { margin: 0.2em 0; }
-.notepad .editor-wysiwyg blockquote {
-    margin: 0.6em 0;
-    padding: 0.4em 1em;
-    border-left: 3px solid var(--np-accent, #007aff);
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.5));
-    background: var(--np-hover, rgba(0, 0, 0, 0.03));
+/* ===== 侧栏 ===== */
+.np-window > .np-sidebar {
+    flex: 0 0 214px;
+    width: 214px;
+    min-width: 214px;
+    max-width: 214px;
+    height: 100%;
+    padding-top: 38px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)), var(--np-sidebar-glass);
+    backdrop-filter: blur(var(--surface-blur-3)) saturate(var(--surface-saturate));
+    -webkit-backdrop-filter: blur(var(--surface-blur-3)) saturate(var(--surface-saturate));
+    isolation: isolate;
+    overflow: hidden;
+    --np-text: var(--surface-text);
+    --np-text-secondary: var(--surface-text-secondary);
+    --np-text-tertiary: var(--surface-text-tertiary);
 }
-.notepad .editor-wysiwyg code {
-    font-family: "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
-    font-size: 0.9em;
-    background: var(--np-code-bg, rgba(0, 0, 0, 0.04));
-    padding: 0.1em 0.4em;
-    border-radius: 4px;
+html[data-theme="dark"] .np-window > .np-sidebar {
+    background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), var(--np-sidebar-glass);
 }
-.notepad .editor-wysiwyg pre {
-    background: var(--np-code-bg, rgba(0, 0, 0, 0.04));
-    padding: 12px 16px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 0.6em 0;
+html[data-wallpaper-tint="on"] .np-window > .np-sidebar {
+    background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), rgba(var(--tint-rgb), calc(0.72 * var(--tint-strength)));
 }
-.notepad .editor-wysiwyg pre code {
-    background: transparent;
-    padding: 0;
-    font-size: 14px;
-    line-height: 1.5;
+html[data-theme="dark"][data-wallpaper-tint="on"] .np-window > .np-sidebar {
+    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), rgba(var(--tint-rgb), calc(0.6 * var(--tint-strength)));
 }
-.notepad .editor-wysiwyg a { color: var(--np-accent, #007aff); text-decoration: none; }
-.notepad .editor-wysiwyg a:hover { text-decoration: underline; }
-.notepad .editor-wysiwyg img {
-    max-width: 100%;
-    border-radius: 4px;
-    margin: 0.4em 0;
+html[data-wallpaper-tint="on"]:not([data-transparency="off"]) .np-window > .np-sidebar {
+    --np-text: var(--surface-text-wallpaper);
+    --np-text-secondary: var(--surface-text-wallpaper-secondary);
+    --np-text-tertiary: var(--surface-text-wallpaper-tertiary);
 }
-.notepad .editor-wysiwyg hr {
-    border: none;
-    border-top: 1px solid var(--np-divider, rgba(0, 0, 0, 0.1));
-    margin: 1em 0;
+html[data-transparency="off"] .np-window > .np-sidebar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--np-sidebar-solid);
+    --np-text: var(--np-text-solid);
+    --np-text-secondary: var(--np-text-solid-secondary);
+    --np-text-tertiary: var(--np-text-solid-tertiary);
 }
-.notepad .editor-wysiwyg table {
-    border-collapse: collapse;
-    margin: 0.6em 0;
-    width: 100%;
-}
-.notepad .editor-wysiwyg th, .notepad .editor-wysiwyg td {
-    border: 1px solid var(--np-border, rgba(0, 0, 0, 0.1));
-    padding: 6px 10px;
-    text-align: left;
-}
-.notepad .editor-wysiwyg th { background: var(--np-hover, rgba(0, 0, 0, 0.03)); font-weight: 600; }
 
-/* 源码模式 */
-.notepad .editor-source-wrap,
-.notepad .editor-split .split-source-pane {
+/* 侧栏顶部：只放红绿灯，自身不吃鼠标事件 */
+.np-window .np-titlebar {
     position: absolute;
-    inset: 0;
-    display: flex;
-    overflow: hidden;
-    font-family: "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
-}
-
-.notepad .editor-source-wrap .line-numbers,
-.notepad .editor-split .split-source-pane .line-numbers {
-    width: 48px;
-    flex-shrink: 0;
-    padding: 16px 8px;
-    text-align: right;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--np-text-tertiary, rgba(0, 0, 0, 0.4));
-    background: var(--np-sidebar, rgba(245, 245, 245, 0.6));
-    border-right: 1px solid var(--np-divider, rgba(0, 0, 0, 0.06));
-    user-select: none;
-    overflow: hidden;
-}
-
-.notepad .editor-source,
-.notepad .editor-source-split {
-    flex: 1;
-    border: none;
-    outline: none;
-    resize: none;
-    padding: 16px;
-    font-size: 13px;
-    line-height: 1.6;
-    font-family: inherit;
-    color: var(--np-text, #1d1d1f);
-    background: transparent;
-    tab-size: 4;
-}
-
-.notepad .editor-source::placeholder,
-.notepad .editor-source-split::placeholder {
-    color: var(--np-text-tertiary, rgba(0, 0, 0, 0.3));
-}
-
-/* 文本选区高亮：统一使用主题色 */
-.notepad .editor-wysiwyg ::selection,
-.notepad .editor-source::selection,
-.notepad .editor-source-split::selection {
-    background: rgba(0, 122, 255, 0.28);
-    color: inherit;
-}
-
-html[data-theme="dark"] .notepad .editor-wysiwyg ::selection,
-html[data-theme="dark"] .notepad .editor-source::selection,
-html[data-theme="dark"] .notepad .editor-source-split::selection {
-    background: rgba(10, 132, 255, 0.4);
-    color: inherit;
-}
-
-/* 分屏模式 */
-.notepad .editor-split {
-    position: absolute;
-    inset: 0;
-    display: flex;
-}
-
-.notepad .editor-split .split-pane {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-    min-width: 0;
-}
-
-.notepad .editor-split .split-source-pane {
-    position: relative;
-    border-right: none;
-}
-
-.notepad .editor-split .split-divider {
-    width: 1px;
-    background: var(--np-divider, rgba(0, 0, 0, 0.1));
-    flex-shrink: 0;
-}
-
-.notepad .editor-split .split-preview-pane {
-    background: var(--np-editor-bg, #fff);
-}
-
-/* 分屏右栏预览：显式声明可见（分屏下它就是「可见的那一块」编辑区） */
-.notepad .editor-split .split-preview {
-    display: block;
-    position: relative;
-    inset: auto;
-    flex: 1;
-    padding: 24px 32px;
-    max-width: none;
-    margin: 0;
-}
-
-/* 视图切换：根据 data-view 控制显示。隐藏规则必须限定 .editor-area 直接子元素——
-   分屏预览同样带 .editor-wysiwyg 类，后代选择器会把预览一起隐藏（分屏右栏变空白）。 */
-.notepad .editor-source-wrap,
-.notepad .editor-split { display: none; }
-
-.notepad[data-view="source"] .editor-area > .editor-wysiwyg { display: none; }
-.notepad[data-view="source"] .editor-area > .editor-source-wrap { display: flex; }
-
-.notepad[data-view="split"] .editor-area > .editor-wysiwyg { display: none; }
-.notepad[data-view="split"] .editor-area > .editor-split { display: flex; }
-
-/* Markdown 模式关闭时：隐藏格式化工具栏 + 主工具栏标题组 + 抑制 Markdown 提示 */
-.notepad[data-md="off"] .toolbar-format,
-.notepad[data-md="off"] .toolbar-primary .heading-group,
-.notepad[data-md="off"] .editor-wysiwyg.is-empty::before { display: none; }
-
-/* ── 标签条 ── */
-.notepad .tabbar {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
-    height: 30px;
-    flex-shrink: 0;
-    padding: 3px 8px 0;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.75));
-    border-bottom: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.notepad .tabbar::-webkit-scrollbar { display: none; }
-
-.notepad .tabbar[hidden] { display: none; }
-
-.notepad .tab-list {
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
-}
-
-.notepad .tab {
+    top: 0;
+    left: 0;
+    width: 214px;
+    height: 38px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    max-width: 180px;
-    padding: 0 6px 0 10px;
-    border-radius: 6px 6px 0 0;
-    font-size: 12px;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.45));
-    cursor: pointer;
-    user-select: none;
+    padding-left: var(--traffic-inset, 20px);
+    pointer-events: none;
+    z-index: 4;
+}
+.np-window .np-titlebar .wintools {
+    pointer-events: auto;
 }
 
-.notepad .tab:hover { background: var(--np-hover, rgba(0, 0, 0, 0.05)); }
-
-.notepad .tab.active {
-    background: var(--np-editor-bg, #fff);
-    color: var(--np-text, #1d1d1f);
-    font-weight: 500;
+/* 搜索框：半透明药丸 */
+.np-search__wrap {
+    flex: 0 0 auto;
+    margin: 2px 12px 8px;
 }
-
-.notepad .tab-label {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.notepad .tab.is-dirty .tab-label::after {
-    content: "•";
-    margin-left: 4px;
-    color: var(--np-accent, #007aff);
-}
-
-.notepad .tab-close {
-    border: none;
-    background: transparent;
-    color: inherit;
+.np-search {
+    width: 100%;
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
     font-size: 13px;
-    line-height: 1;
-    padding: 0 2px;
-    border-radius: 4px;
-    cursor: pointer;
-    opacity: 0.5;
+    color: var(--np-text);
+    background: var(--np-field-bg);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.np-search::placeholder {
+    color: var(--np-text-tertiary);
+}
+.np-search:focus {
+    border-color: rgba(var(--accent-rgb, 10, 130, 255), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 10, 130, 255), 0.22), inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.np-search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
 }
 
-.notepad .tab-close:hover { opacity: 1; background: var(--np-hover, rgba(0, 0, 0, 0.08)); }
+/* 分组小标题 */
+.np-sidehead {
+    flex: 0 0 auto;
+    margin: 2px 0 2px;
+    padding: 0 17px;
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--np-text-tertiary);
+}
 
-.notepad .tab-new {
-    align-self: center;
-    width: 22px;
-    height: 22px;
-    border: none;
-    border-radius: 5px;
+.np-sidebar__spacer {
+    flex: 1 1 auto;
+}
+
+/* 文件夹条目 */
+.np-folder-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 8px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.np-folder-list::-webkit-scrollbar {
+    width: 8px;
+}
+.np-folder-list::-webkit-scrollbar-thumb {
+    border-radius: 100px;
+    background: var(--scrollbar-thumb, #a8a9a9);
+}
+.np-folder {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 9px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    color: var(--np-text);
     background: transparent;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.45));
-    font-size: 14px;
-    cursor: pointer;
-    flex-shrink: 0;
+    border: none;
+    border-radius: 7px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-folder__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.np-folder__count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+.np-folder:hover {
+    background: var(--np-hover);
+}
+.np-folder:active {
+    background: var(--np-pressed);
+}
+.np-folder.active {
+    background: var(--accent, #0a82ff);
+    color: var(--np-on-accent);
+}
+.np-folder.active .np-folder__count {
+    color: rgba(255, 255, 255, 0.8);
 }
 
-.notepad .tab-new:hover { background: var(--np-hover, rgba(0, 0, 0, 0.05)); color: var(--np-accent, #007aff); }
+/* 侧栏底部按钮 */
+.np-sidebtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 8px 8px;
+    padding: 6px 9px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    color: var(--np-text);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-sidebtn:hover {
+    background: var(--np-hover);
+}
+.np-sidebtn:active {
+    background: var(--np-pressed);
+}
 
-/* ── 查找 / 替换 ── */
-.notepad .search-bar {
+/* 隐藏首栏：折叠后侧栏与它左侧的缝一起收起 */
+.np-window.np-sidebar-hidden > .np-sidebar,
+.np-window.np-sidebar-hidden > .np-edge:first-of-type {
+    display: none;
+}
+
+/* 侧栏底部按钮里的图标槽 */
+.np-sidebtn__icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--np-text-secondary);
+}
+.np-sidebtn:hover .np-sidebtn__icon {
+    color: var(--np-text);
+}
+
+/* ===== 分隔缝 ===== */
+.np-window > .np-edge {
+    flex: 0 0 1px;
+    width: 1px;
+    min-width: 1px;
+    max-width: 1px;
+    height: 100%;
+    background: linear-gradient(var(--np-row-divider), var(--np-row-divider)), var(--np-content-bg);
+}
+
+/* ===== 笔记列表 ===== */
+.np-window > .np-list {
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--np-list-bg);
+    color: var(--np-text);
+}
+.np-list__head {
+    flex: 0 0 auto;
+    height: 38px;
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
-    flex-shrink: 0;
-    padding: 0 10px;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.75));
-    border-bottom: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
-    overflow: hidden;
+    padding: 0 12px;
 }
-
-.notepad .search-bar[hidden] { display: none; }
-
-.notepad .search-bar input {
-    height: 22px;
-    min-width: 0;
-    flex: 1 1 120px;
-    max-width: 220px;
-    padding: 0 8px;
-    border: 1px solid var(--np-border, rgba(0, 0, 0, 0.1));
-    border-radius: 5px;
-    background: var(--np-editor-bg, #fff);
-    color: var(--np-text, #1d1d1f);
-    font-size: 12px;
-    font-family: inherit;
-    outline: none;
-}
-
-.notepad .search-bar input:focus { border-color: var(--np-accent, #007aff); }
-
-.notepad .search-count {
-    font-size: 11px;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.45));
-    min-width: 42px;
-    white-space: nowrap;
-}
-
-.notepad .search-bar button {
-    height: 22px;
-    min-width: 22px;
-    padding: 0 6px;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--np-text, #1d1d1f);
-    font-size: 12px;
-    font-family: inherit;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.notepad .search-bar button:hover { background: var(--np-hover, rgba(0, 0, 0, 0.05)); }
-
-/* 弹窗输入框（core/dialog.js 的 prompt 承载体）：HTML 塞进内核 swift-messagebox，不在 .notepad
-   子树内，拿不到 --np-*，直接引用系统令牌；--surface-text 随主题自翻，深色无需覆盖 color。 */
-.np-prompt-label { display: block; margin-bottom: 8px; font-size: 13px; }
-
-.np-prompt-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 6px 8px;
+.np-list__title {
+    font-family: "SFPro-Medium", "PingFangSC-Medium";
     font-size: 13px;
-    font-family: inherit;
-    color: var(--surface-text);
-    border: 1px solid rgba(0, 0, 0, 0.18);
-    border-radius: 6px;
+    font-weight: 500;
+    color: var(--np-text);
+}
+.np-list__count {
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+    font-variant-numeric: tabular-nums;
 }
 
-html[data-theme="dark"] .np-prompt-input {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.24);
+.np-window .note-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.np-window .note-list::-webkit-scrollbar {
+    width: 8px;
+}
+.np-window .note-list::-webkit-scrollbar-thumb {
+    border-radius: 100px;
+    background: var(--scrollbar-thumb, #a8a9a9);
 }
 
-/* ── 状态栏 ── */
-.notepad .statusbar {
-    height: 24px;
-    flex-shrink: 0;
-    background: var(--np-toolbar, rgba(246, 246, 246, 0.5));
-    border-top: 1px solid var(--np-divider, rgba(0, 0, 0, 0.08));
+.note-item {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: var(--deskly-cursor, default);
+    transition: background 0.12s ease;
+}
+.note-item:hover {
+    background: var(--np-hover);
+}
+.note-item.active {
+    background: var(--accent, #0a82ff);
+}
+.note-title {
+    display: block;
+    font-family: "SFPro-Medium", "PingFangSC-Medium";
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--np-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.note-meta {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.note-item.active .note-title {
+    color: var(--np-on-accent);
+}
+.note-item.active .note-meta {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.np-window .note-empty {
+    flex: 0 0 auto;
+    padding: 18px 16px;
+    font-size: 12px;
+    color: var(--np-text-tertiary);
+}
+
+/* ===== 编辑区 ===== */
+.np-window > .np-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--np-content-bg);
+}
+
+/* 顶部工具条 */
+.np-toolbar {
+    flex: 0 0 auto;
+    height: 52px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    font-size: 11px;
-    color: var(--np-text-secondary, rgba(0, 0, 0, 0.4));
-    user-select: none;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--np-row-divider);
+}
+.np-heading {
+    margin: 0;
+    font-family: "SFPro-Medium", "PingFangSC-Medium";
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--np-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.np-toolbar__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.notepad .statusbar span { white-space: nowrap; }
-
-.notepad .statusbar .format-badge {
-    background: var(--np-hover, rgba(0, 0, 0, 0.06));
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-weight: 600;
-}
-
-/* 保存状态指示器（规划 §7-P3「自动保存指示器」） */
-.notepad .statusbar .save-state {
+/* 图标按钮 */
+.np-iconbtn {
+    width: 28px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: inherit;
+    color: var(--np-text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-iconbtn:hover {
+    background: var(--np-hover);
+    color: var(--np-text);
+}
+.np-iconbtn:active {
+    background: var(--np-pressed);
+}
+.np-iconbtn.active {
+    background: var(--np-chip-bg);
+    color: var(--np-text);
+}
+
+/* 视图切换 */
+.np-window .view-switch {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    padding: 2px;
+    background: var(--np-chip-bg);
+    border-radius: 8px;
+}
+.np-window .view-switch .btn-view {
+    width: 26px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--np-text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .view-switch .btn-view:hover {
+    color: var(--np-text);
+}
+.np-window .view-switch .btn-view.active {
+    color: var(--np-text);
+    background: var(--np-control-bg);
+    box-shadow: var(--np-shadow-card);
+}
+
+/* 格式按钮（Aᴀ） */
+.np-window .btn-format {
+    height: 28px;
+    padding: 0 9px;
+    font-family: "SFPro-Regular", "PingFangSC-Regular";
+    font-size: 13px;
+    color: var(--np-text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .btn-format:hover {
+    background: var(--np-hover);
+    color: var(--np-text);
+}
+.np-format-aa {
+    font-size: 11px;
+    vertical-align: 1px;
+}
+
+/* 编辑区主体 */
+.np-editor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 标签条 */
+.np-window .tabbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
     gap: 4px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--np-hover, rgba(0, 0, 0, 0.06));
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--np-row-divider);
 }
-
-.notepad .statusbar .save-state::before {
-    content: "";
-    width: 6px;
-    height: 6px;
+.np-window .tab-list {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+}
+.np-window .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 180px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--np-text-secondary);
+    background: var(--np-chip-bg);
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.np-window .tab.active {
+    color: var(--np-text);
+    background: var(--np-control-bg);
+    box-shadow: var(--np-shadow-card);
+}
+.np-window .tab.is-dirty .tab-label::after {
+    content: "•";
+    margin-left: 4px;
+    color: var(--accent, #0a82ff);
+}
+.np-window .tab-close {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--np-text-tertiary);
+    background: transparent;
+    border: none;
     border-radius: 50%;
-    background: var(--np-text-tertiary, rgba(0, 0, 0, 0.3));
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .tab-close:hover {
+    background: var(--np-pressed);
+    color: var(--np-text);
 }
 
-.notepad .statusbar .save-state[data-state="saved"]::before { background: #34c759; }
-.notepad .statusbar .save-state[data-state="unsaved"]::before { background: #ff9f0a; }
-.notepad .statusbar .save-state[data-state="saving"]::before { background: var(--np-accent, #007aff); animation: np-pulse 0.9s ease-in-out infinite; }
-.notepad .statusbar .save-state[data-state="error"]::before { background: #ff3b30; }
-
-@keyframes np-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.25; }
+/* 查找替换条 */
+.np-window .search-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--np-row-divider);
+    background: var(--np-card-bg);
+}
+.np-searchrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.np-searchrow .search-input,
+.np-searchrow .replace-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--np-text);
+    background: var(--np-control-bg);
+    border: 1px solid var(--np-control-border);
+    border-radius: 7px;
+    outline: none;
+}
+.np-searchrow .search-input:focus,
+.np-searchrow .replace-input:focus {
+    border-color: rgba(var(--accent-rgb, 10, 130, 255), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 10, 130, 255), 0.18);
+}
+.np-searchrow .search-count {
+    font-size: 11.5px;
+    color: var(--np-text-tertiary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.np-searchrow .btn-replace,
+.np-searchrow .btn-replace-all {
+    height: 26px;
+    padding: 0 11px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--np-text);
+    background: var(--np-control-bg);
+    border: 1px solid var(--np-control-border);
+    border-radius: 7px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-searchrow .btn-replace:hover,
+.np-searchrow .btn-replace-all:hover {
+    background: var(--np-card-hover);
 }
 
-/* ── 窗口尺寸自适应 ──
-   .notepad 是 inline-size 容器：拖窄时按区域重要性依次让位，而不是靠 min-width 裁掉。 */
-@container np (max-width: 860px) {
-    .notepad .sidebar { display: none; }
-    .notepad .editor-wysiwyg {
-        --np-pad-x: 24px;
-        padding-left: var(--np-pad-x);
-        padding-right: var(--np-pad-x);
+/* 编辑面 */
+.editor-area {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+.np-window .note-date-stamp {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+    pointer-events: none;
+    white-space: nowrap;
+}
+.np-window .note-date-stamp:empty {
+    display: none;
+}
+
+.np-window .editor-wysiwyg {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 44px 44px 80px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--np-text);
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.np-window .editor-wysiwyg.is-empty::before {
+    content: attr(data-placeholder);
+    display: block;
+    color: var(--np-text-tertiary);
+    pointer-events: none;
+}
+.np-window .editor-wysiwyg p {
+    margin: 0 0 0.7em;
+}
+.np-window .editor-wysiwyg h1,
+.np-window .editor-wysiwyg h2,
+.np-window .editor-wysiwyg h3 {
+    margin: 1.1em 0 0.4em;
+    font-family: "SFPro-Medium", "PingFangSC-Medium";
+    font-weight: 600;
+    line-height: 1.3;
+}
+.np-window .editor-wysiwyg h1 { font-size: 20px; }
+.np-window .editor-wysiwyg h2 { font-size: 17px; }
+.np-window .editor-wysiwyg h3 { font-size: 15px; }
+.np-window .editor-wysiwyg ul,
+.np-window .editor-wysiwyg ol {
+    margin: 0 0 0.7em;
+    padding-left: 1.5em;
+}
+.np-window .editor-wysiwyg blockquote {
+    margin: 0 0 0.7em;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid var(--np-row-divider);
+    color: var(--np-text-secondary);
+}
+.np-window .editor-wysiwyg pre {
+    margin: 0 0 0.7em;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--np-card-bg);
+    border: 1px solid var(--np-card-border);
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+}
+.np-window .editor-wysiwyg code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--np-chip-bg);
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+}
+.np-window .editor-wysiwyg pre code {
+    padding: 0;
+    background: none;
+}
+.np-window .editor-wysiwyg a {
+    color: var(--accent, #0a82ff);
+}
+.np-window .editor-wysiwyg img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+.np-window .editor-wysiwyg table {
+    border-collapse: collapse;
+    margin: 0 0 0.7em;
+    font-size: 13px;
+}
+.np-window .editor-wysiwyg th,
+.np-window .editor-wysiwyg td {
+    border: 1px solid var(--np-row-divider);
+    padding: 4px 8px;
+}
+.np-window .editor-wysiwyg hr {
+    border: none;
+    border-top: 1px solid var(--np-row-divider);
+    margin: 1em 0;
+}
+.np-window .editor-wysiwyg ::selection {
+    background: var(--np-selection);
+}
+
+/* 源码视图 */
+.np-window .editor-source-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: hidden;
+}
+.np-window .line-numbers {
+    flex: 0 0 46px;
+    padding: 44px 8px 80px 0;
+    overflow: hidden;
+    text-align: right;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--np-text-tertiary);
+    background: var(--np-list-bg);
+    border-right: 1px solid var(--np-row-divider);
+    user-select: none;
+}
+.np-window .editor-source,
+.np-window .editor-source-split {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 44px 16px 80px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--np-text);
+    background: transparent;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* 分屏视图 */
+.np-window .editor-split {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+.np-window .split-pane {
+    flex: 1 1 50%;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+}
+.np-window .split-source-pane {
+    display: flex;
+}
+.np-window .split-preview-pane .editor-wysiwyg {
+    position: absolute;
+    inset: 0;
+}
+.np-window .split-divider {
+    flex: 0 0 1px;
+    width: 1px;
+    background: var(--np-row-divider);
+}
+
+/* 视图切换：靠根节点的 data-view 决定哪块可见 */
+.np-window[data-view="wysiwyg"] .editor-source-wrap,
+.np-window[data-view="wysiwyg"] .editor-split,
+.np-window[data-view="source"] .editor-wysiwyg,
+.np-window[data-view="source"] .editor-split,
+.np-window[data-view="split"] .editor-wysiwyg,
+.np-window[data-view="split"] .editor-source-wrap {
+    display: none;
+}
+
+/* ===== 状态栏 ===== */
+.np-status {
+    flex: 0 0 auto;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border-top: 1px solid var(--np-row-divider);
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.np-status__spacer {
+    flex: 1 1 auto;
+}
+.np-status .file-info {
+    color: var(--np-text-secondary);
+}
+.np-status .save-state[data-state="saved"] { color: var(--np-ok); }
+.np-status .save-state[data-state="unsaved"] { color: var(--np-text-secondary); }
+.np-status .save-state[data-state="saving"] { color: var(--np-warn); }
+.np-status .save-state[data-state="error"] { color: var(--np-danger); }
+.np-status .format-badge {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--np-chip-bg);
+    font-size: 10px;
+    letter-spacing: .04em;
+}
+
+/* ===== 浮层（菜单 / 格式面板） ===== */
+.np-window .np-popup {
+    min-width: 180px;
+    padding: 5px;
+    border-radius: 10px;
+    background: var(--np-control-bg);
+    border: 1px solid var(--np-card-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), var(--np-shadow-card);
+}
+.np-window .np-popup .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 9px;
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    color: var(--np-text);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .np-popup .menu-item:hover {
+    background: var(--np-hover);
+}
+.np-window .np-popup .menu-toggle-state {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--np-text-tertiary);
+}
+.np-window .np-popup__sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--np-row-divider);
+}
+.np-window .format-popup {
+    display: grid;
+    grid-template-columns: repeat(4, 30px);
+    gap: 2px;
+    min-width: 0;
+    padding: 6px;
+}
+.np-window .np-fmtbtn {
+    width: 30px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--np-text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: var(--deskly-cursor, default);
+}
+.np-window .np-fmtbtn:hover {
+    background: var(--np-hover);
+    color: var(--np-text);
+}
+.np-window .np-fmtbtn:active {
+    background: var(--np-pressed);
+}
+.np-window .btn-heading[data-level="1"] { font-size: 15px; font-weight: 700; }
+.np-window .btn-heading[data-level="2"] { font-size: 13px; font-weight: 700; }
+.np-window .btn-heading[data-level="3"] { font-size: 11.5px; font-weight: 700; }
+
+/* ===== 窄窗适配 ===== */
+@container np (max-width: 900px) {
+    .np-window > .np-list {
+        flex-basis: 200px;
+        width: 200px;
+        min-width: 200px;
+        max-width: 200px;
+    }
+    .np-window .editor-wysiwyg {
+        padding: 40px 28px 70px;
     }
 }
-
-@container np (max-width: 680px) {
-    .notepad .view-switch .btn-view span { display: none; }
-    .notepad .toolbar-primary .heading-group { display: none; }
-    .notepad .statusbar .file-info { display: none; }
-}
-
-@container np (max-width: 520px) {
-    .notepad .statusbar .cursor-info,
-    .notepad .fmt-divider { display: none; }
-    .notepad .toolbar-format { gap: 2px; overflow-x: auto; scrollbar-width: none; }
-    .notepad .toolbar-format::-webkit-scrollbar { display: none; }
-}
-
-@container np (max-width: 420px) {
-    .notepad .statusbar .stats { display: none; }
-    .notepad .menu-popup .menu-item-keys { display: none; }
+@container np (max-width: 760px) {
+    .np-window > .np-list {
+        display: none;
+    }
+    .np-window > .np-edge:nth-of-type(2) {
+        display: none;
+    }
 }

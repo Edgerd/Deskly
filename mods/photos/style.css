@@ -153,8 +153,10 @@ html[data-transparency="off"] .photos .sidebar {
 .photos .search-icon {
     position: absolute;
     left: 22px;
-    top: calc(50% - 3px);
+    top: 50%;
     transform: translateY(-50%);
+    display: flex;
+    align-items: center;
     color: var(--ph-text-3);
     pointer-events: none;
 }
@@ -248,6 +250,15 @@ html[data-theme="light"] .photos .search-input:focus {
     padding: 0;
 }
 
+/* 图标统一来自公共 Phosphor 图标集（与 App Store 同款）：
+   尺寸由 iconEl() 写进 width/height，这里只负责对齐与取色。 */
+.photos .ui-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+}
+
 /* ---- 导航项 ---- */
 .photos .nav-item {
     display: flex;
@@ -264,14 +275,20 @@ html[data-theme="light"] .photos .search-input:focus {
     transition: background 0.12s;
     margin-bottom: 1px;
 }
-.photos .nav-item svg {
+.photos .nav-item .ui-icon {
     flex-shrink: 0;
     opacity: 0.7;
 }
-.photos .nav-item span {
+.photos .nav-item > span:not(.nav-ico) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.photos .nav-item .nav-ico {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 .photos .nav-item:hover {
     background: var(--ph-hover);
@@ -280,7 +297,7 @@ html[data-theme="light"] .photos .search-input:focus {
     background: var(--ph-accent-bg);
     color: var(--ph-accent);
 }
-.photos .nav-item.active svg {
+.photos .nav-item.active .ui-icon {
     opacity: 1;
     color: var(--ph-accent);
 }
@@ -415,10 +432,10 @@ html[data-theme="light"] .photos .search-input:focus {
     opacity: 0.55;
     cursor: default;
 }
-.photos .tool-btn svg {
+.photos .tool-btn .ui-icon {
     opacity: 0.8;
 }
-.photos .btn-import.importing svg {
+.photos .btn-import.importing .ui-icon {
     animation: ph-spin 0.9s linear infinite;
 }
 
@@ -562,7 +579,7 @@ html[data-theme="light"] .photos .search-input:focus {
 .photos .grid-item.favorite .fav-badge {
     display: flex;
 }
-.photos .grid-item .fav-badge svg {
+.photos .grid-item .fav-badge .ui-icon {
     width: 15px;
     height: 15px;
     fill: currentColor;
@@ -578,7 +595,7 @@ html[data-theme="light"] .photos .search-input:focus {
     justify-content: center;
     pointer-events: none;
 }
-.photos .video-badge svg {
+.photos .video-badge .ui-icon {
     width: 34px;
     height: 34px;
     color: rgba(255, 255, 255, 0.92);
@@ -710,7 +727,8 @@ html[data-theme="light"] .photos .search-input:focus {
 .photos .empty-state.show {
     display: flex;
 }
-.photos .empty-state svg {
+.photos .empty-state .empty-ico {
+    display: flex;
     margin-bottom: 16px;
     opacity: 0.6;
 }
@@ -847,6 +865,12 @@ html[data-theme="light"] .photos .search-input:focus {
 .photos .drop-card p {
     margin: 0;
 }
+.photos .drop-card .drop-ico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ph-accent);
+}
 
 /* ===== 预览模式 ===== */
 .photos .preview-overlay {
@@ -877,13 +901,16 @@ html[data-theme="light"] .photos .search-input:focus {
     padding-left: 14px;
 }
 
-/* ---- 预览工具栏 ---- */
+/* ---- 预览工具栏 ----
+   弹性三段：左「返回」固定宽，中「标题 + 计数」弹性占位（可压缩、可省略），
+   右「操作区」固定宽。三段都在流内，绝不靠绝对定位叠在一起，
+   窗口再窄也只会压缩中间标题，不会出现图标与文字重叠。 */
 .photos .preview-toolbar {
     height: 52px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
     /* 预览层盖住了侧栏，但红绿灯仍悬浮在窗口左上角；留出灯区宽度，
        否则「返回」按钮正好被三颗灯压住点不到。全屏时灯不在覆盖层内，见下方覆盖。 */
     padding: 0 14px 0 86px;
@@ -893,12 +920,17 @@ html[data-theme="light"] .photos .search-input:focus {
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     position: relative;
     z-index: 30;
+    overflow: hidden;
 }
 .photos .preview-actions {
     display: flex;
     align-items: center;
     gap: 4px;
-    flex-shrink: 0;
+    /* 操作区宽度固定：窗口再窄也先压中间的标题，不会把按钮挤到标题上 */
+    flex: 0 0 auto;
+}
+.photos .preview-actions > * {
+    flex: 0 0 auto;
 }
 .photos .preview-btn {
     width: 28px;
@@ -924,22 +956,33 @@ html[data-theme="light"] .photos .search-input:focus {
 .photos .preview-btn.active {
     background: rgba(255, 255, 255, 0.16);
 }
+/* 已收藏：实心星 + 黄色（macOS 照片同款） */
+.photos .btn-favorite.is-favorite,
+.photos .btn-favorite.is-favorite .ui-icon {
+    color: #ffd60a;
+}
+/* 中段：标题 + 计数。放在流内靠 flex 占位，宽度不够时只压缩文件名并省略，
+   不用绝对定位居中——那会让它压到左右两侧的按钮上（图标与文字重叠的根因）。 */
 .photos .preview-info {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
-    max-width: 32%;
+    overflow: hidden;
     pointer-events: none;
     font-size: 13px;
     color: var(--surface-text-secondary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+.photos .preview-position {
+    flex: 0 0 auto;
+}
 .photos .preview-name {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--surface-text-tertiary);
@@ -1157,11 +1200,8 @@ html[data-theme="light"] .photos .search-input:focus {
     accent-color: #fff;
     margin: 0 4px;
 }
-.photos .vc-mute.muted .mute-waves {
-    display: none;
-}
-.photos .vc-mute.muted .mute-cross {
-    display: block !important;
+.photos .vc-mute.muted .ui-icon {
+    color: var(--surface-text-tertiary);
 }
 
 /* ---- 左右切换按钮 ---- */
@@ -1485,4 +1525,144 @@ html[data-theme="light"] .photos .search-input:focus {
     margin: 2px 0 0;
     font-size: 11.5px;
     color: var(--ph-text-3);
+}
+
+/* ---- 回忆视图：拼贴封面 ----
+   主图铺满整块，其余图片以小方块贴右下角（Google Photos 回忆卡的拼贴观感）：
+   小图 1 右上角，小图 2 右下角，小图 3 右下角左侧。 */
+.photos .grid-content .memory-collage {
+    position: relative;
+    width: 200px;
+    height: 150px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--ph-thumb-bg);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.photos .grid-content .memory-collage__item {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.photos .grid-content .memory-collage__item.loaded {
+    opacity: 1;
+}
+/* 主图：铺满整块 */
+.photos .grid-content .memory-collage__item--0 {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+/* 小图 1：右上角 */
+.photos .grid-content .memory-collage__item--1 {
+    right: 0;
+    top: 0;
+    width: 66px;
+    height: 75px;
+}
+/* 小图 2：右下角 */
+.photos .grid-content .memory-collage__item--2 {
+    right: 0;
+    top: 75px;
+    width: 66px;
+    height: 75px;
+}
+/* 小图 3：右下角左侧 */
+.photos .grid-content .memory-collage__item--3 {
+    right: 66px;
+    top: 75px;
+    width: 66px;
+    height: 75px;
+}
+.photos .grid-content .memory-collage--empty {
+    background: var(--ph-thumb-bg);
+}
+
+/* ---- 沉浸式回忆 ----
+   隐藏工具栏 / 胶片条 / 详情面板，只保留大图与左右切换，
+   底部显示合集标题与进度，左上角提供退出按钮。 */
+.photos .preview-overlay.immersive {
+    background: #000;
+}
+.photos .preview-overlay.immersive .preview-toolbar,
+.photos .preview-overlay.immersive .preview-filmstrip,
+.photos .preview-overlay.immersive .preview-detail,
+.photos .preview-overlay.immersive .preview-info {
+    display: none;
+}
+.photos .preview-overlay.immersive .preview-nav {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.photos .preview-overlay.immersive:hover .preview-nav,
+.photos .preview-overlay.immersive .preview-nav:focus-visible {
+    opacity: 1;
+}
+.photos .preview-immersive {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 35;
+}
+.photos .preview-immersive[hidden] {
+    display: none;
+}
+.photos .preview-immersive__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(60, 60, 65, 0.55);
+    color: rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    transition: background 0.2s ease;
+}
+.photos .preview-immersive__close:hover {
+    background: rgba(80, 80, 85, 0.85);
+}
+.photos .preview-immersive__info {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    background: rgba(24, 24, 26, 0.55);
+    backdrop-filter: var(--surface-blur-1);
+    -webkit-backdrop-filter: var(--surface-blur-1);
+    max-width: 70%;
+}
+/* 视频合集：底部还有一条视频控制条，标题胶囊上移避开它 */
+.photos .preview-overlay.immersive.is-video .preview-immersive__info {
+    bottom: 92px;
+}
+.photos .preview-immersive__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.94);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.photos .preview-immersive__position {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
 }

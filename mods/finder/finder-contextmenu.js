@@ -9,7 +9,8 @@ import { i18n } from '../../src/javascripts/i18n.js';
 import { FinderState } from './finder-state.js';
 import { FinderTags } from './finder-tags.js';
 import { buildFileMenuItems } from '../../src/javascripts/core/fileMenu.js';
-import { MenuProviders } from '../../src/javascripts/core/menuProviders.js';
+// 菜单展示只走窗口门面 Deskly().ui.contextMenu（os-api 对外暴露的 UI 能力），
+// 不直连 core/menuProviders.js：该模块是引擎内部实现，插件直连违反分层契约。
 
 /* Q6 收口：只走 Deskly 公开 API（废纸篓/路径工具/存在性判定） */
 const Deskly = () => window.Deskly;

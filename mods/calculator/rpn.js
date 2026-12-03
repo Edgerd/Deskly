@@ -15,6 +15,8 @@ export function createRpn(opts = {}) {
         buffer: "0",
         decimals: opts.decimals === undefined ? "auto" : opts.decimals,
         thousands: opts.thousands !== false,
+        /** 角度制与 Engine 状态同构（false=DEG，true=RAD），消除 DEG/RAD 双轨 */
+        radians: opts.radians === true,
         error: false,
         /** 最近一次操作的文字描述，显示在小字行 */
         note: "",

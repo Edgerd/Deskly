@@ -1,6 +1,7 @@
 /** script.js — 照片（统一图库与查看器）：元数据在 localStorage，二进制与缩略图在 IndexedDB（photo-store.js），原图按引用计数取用。 */
 
 import { i18n } from '../../src/javascripts/i18n.js';
+import { iconEl } from '../../src/javascripts/ui/phosphor-icons.js';
 import {
     putMedia,
     getMedia,
@@ -56,14 +57,6 @@ function startPhotos(win) {
     const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "heif", "bmp", "avif", "tif", "tiff"]);
     const VIDEO_EXTS = new Set(["mp4", "webm", "mov", "m4v", "ogv", "mkv"]);
 
-    const PLAY_ICON = `<svg class="icon-play" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 3l10 6-10 6V3z"/></svg>`;
-    const PAUSE_ICON = `<svg class="icon-pause" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="12" rx="1"/><rect x="11" y="3" width="3" height="12" rx="1"/></svg>`;
-    const SLIDESHOW_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5V3z"/></svg>`;
-    const SLIDESHOW_STOP_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="0.6"/><rect x="9" y="3" width="3" height="10" rx="0.6"/></svg>`;
-    const STAR_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7 4.2 13.3l.7-4.3-3.1-3 4.3-.6z"/></svg>`;
-    const PLAY_BADGE_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
-    const PLAY_BADGE_SMALL = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
-
     /** @returns {object} 全新的会话状态 */
     function createState() {
         return {
@@ -83,6 +76,8 @@ function startPhotos(win) {
                 index: -1,
                 detailOpen: false,
                 slideshow: false,
+                immersive: false,
+                immersiveTitle: "",
                 timer: 0,
                 zoom: 1,
                 panX: 0,
@@ -183,6 +178,10 @@ function startPhotos(win) {
         btnDelete: win.querySelector(".preview-overlay .btn-delete"),
         slideshowExit: win.querySelector(".slideshow-exit"),
         slideshowHint: win.querySelector(".slideshow-hint"),
+        previewImmersive: win.querySelector(".preview-immersive"),
+        previewImmersiveClose: win.querySelector(".preview-immersive__close"),
+        previewImmersiveTitle: win.querySelector(".preview-immersive__title"),
+        previewImmersivePosition: win.querySelector(".preview-immersive__position"),
         videoControls: win.querySelector(".video-controls"),
         vcProgress: win.querySelector(".vc-progress"),
         vcCurrent: win.querySelector(".vc-current"),
@@ -201,6 +200,33 @@ function startPhotos(win) {
 
     /** i18n 取词（带中文兜底，缺少语言包时界面不会空白）。 */
     const T = (key, fallback) => i18n.t(key, fallback);
+
+    /* ── 图标：统一走公共 Phosphor 图标集（与 App Store 同款） ── */
+
+    /**
+     * 用 Phosphor 图标替换容器内容。
+     * @param {Element|null} el 目标容器
+     * @param {string} name 图标名（assets/ui/phosphor/ 里的文件名）
+     * @param {number} size 像素尺寸
+     * @param {string} [className] 附加类名
+     */
+    function setIcon(el, name, size = 16, className = "") {
+        if (!el) return null;
+        const svg = iconEl(name, { size, className });
+        if (!svg) return null;
+        el.replaceChildren(svg);
+        return svg;
+    }
+
+    /** 把标记了 data-icon 的占位元素填成真实图标（index.html 是静态页，不能直接引模块）。 */
+    function applyStaticIcons(root = win) {
+        root.querySelectorAll("[data-icon]").forEach((el) => {
+            const name = el.dataset.icon;
+            if (!name || el.firstElementChild) return;
+            const size = Number(el.dataset.size) || 16;
+            setIcon(el, name, size);
+        });
+    }
 
     function makeId(prefix) {
         return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -359,13 +385,15 @@ function startPhotos(win) {
         if (sections[1]) sections[1].textContent = T("photos.section.albums", "相簿");
         if (sections[2]) sections[2].textContent = T("photos.section.smart", "智能相簿");
 
-        setText('.nav-item[data-view="all"] span', "photos.view.all", "所有照片");
-        setText('.nav-item[data-view="recent"] span', "photos.view.recent", "最近项目");
-        setText('.nav-item[data-view="favorites"] span', "photos.view.favorites", "个人收藏");
-        setText('.nav-item[data-view="trash"] span', "photos.view.trash", "已删除");
-        setText('.nav-item[data-view="smart-video"] span', "photos.view.videos", "仅视频");
-        setText('.nav-item[data-view="smart-image"] span', "photos.view.images", "仅图片");
-        setText(".nav-add-album span", "photos.newAlbum", "新建相簿");
+        // 侧栏每一项都是「图标 span + 文字 span」，只取文字那个，避免把图标清空
+        setText('.nav-item[data-view="all"] > span:not(.nav-ico)', "photos.view.all", "所有照片");
+        setText('.nav-item[data-view="recent"] > span:not(.nav-ico)', "photos.view.recent", "最近项目");
+        setText('.nav-item[data-view="favorites"] > span:not(.nav-ico)', "photos.view.favorites", "个人收藏");
+        setText('.nav-item[data-view="memories"] > span:not(.nav-ico)', "photos.view.memories", "回忆");
+        setText('.nav-item[data-view="trash"] > span:not(.nav-ico)', "photos.view.trash", "已删除");
+        setText('.nav-item[data-view="smart-video"] > span:not(.nav-ico)', "photos.view.videos", "仅视频");
+        setText('.nav-item[data-view="smart-image"] > span:not(.nav-ico)', "photos.view.images", "仅图片");
+        setText(".nav-add-album > span:not(.nav-ico)", "photos.newAlbum", "新建相簿");
 
         setTip('.seg-btn[data-mode="grid"]', "photos.toolbar.grid", "网格视图");
         setTip('.seg-btn[data-mode="list"]', "photos.toolbar.list", "列表视图");
@@ -395,6 +423,7 @@ function startPhotos(win) {
         setTip(".detail-close", "photos.preview.closeDetail", "关闭详情");
         setTip(".slideshow-exit", "photos.preview.stopSlideshow", "退出幻灯片");
         els.slideshowHint.textContent = T("photos.preview.slideshowHint", "幻灯片播放中 · 点击空白处或按 Esc 退出");
+        setTip(".preview-immersive__close", "photos.preview.closeImmersive", "关闭回忆");
         win.querySelector(".drop-card p").textContent = T("photos.drop", "松开以导入到照片");
 
         setTip(".vc-play", "photos.video.play", "播放");
@@ -879,8 +908,9 @@ function startPhotos(win) {
                 items = sortByDate(items.filter((i) => i.type === "image" && !i.deleted));
                 break;
             case "memories":
-                // 回忆视图的素材：全部图片按日期倒序；合集的规则拆分在 buildMemoryCollections
-                items = sortByDate(items.filter((i) => i.type === "image" && !i.deleted));
+                // 回忆视图的素材：图片与视频都算（视频也能进合集与拼贴封面）；
+                // 合集的规则拆分在 buildMemoryCollections
+                items = sortByDate(items.filter((i) => (i.type === "image" || i.type === "video") && !i.deleted));
                 break;
             default:
                 if (state.view.startsWith("album-")) {
@@ -986,27 +1016,32 @@ function startPhotos(win) {
     }
 
     /**
-     * 由图库图片生成回忆合集（纯函数，供逻辑探针复用）：
+     * 由图库素材生成回忆合集（纯函数，供逻辑探针复用）：
      * ① 最近 30 天 ≥8 张 →「最近的日子」；② 当月 ≥6 张 →「这个月」（当月已被近期卡
-     * 全覆盖时不再重复出卡）；③ 个人收藏 ≥4 张；④ 其余按月分组 ≥6 张，取最近 4 个月。
-     * 全部按日期倒序，每卡最多 60 张。
-     * @param {Array<object>} items 图片条目（date 可被 Date 解析）
+     * 全覆盖时不再重复出卡）；③ 个人收藏 ≥4 张；④ 其余按月分组 ≥6 张，取最近 6 个月；
+     * ⑤ 「去年今日」（去年同月同日 ±3 天）；⑥ 「这一周」（最近 7 天 ≥5 张）；
+     * ⑦ 「周末时光」（最近 3 个月里周六/周日各成一组，≥4 张）；⑧ 「视频集锦」（视频 ≥3 个）；
+     * ⑨ 兜底「我的照片」（图库有照片但没有规则命中时）。
+     * 全部按日期倒序，每卡最多 100 张。
+     * @param {Array<object>} items 素材条目（image + video，date 可被 Date 解析）
      * @param {Date} [ref] 参照「今天」，默认当前时间
      * @returns {Array<{key:string,title:string,items:Array<object>}>} 合集列表
      */
     function buildMemoryCollections(items, ref = new Date()) {
-        const images = sortByDate(items.filter((i) => i.type === "image" && !i.deleted));
-        if (!images.length) return [];
+        const media = sortByDate(items.filter((i) => (i.type === "image" || i.type === "video") && !i.deleted));
+        if (!media.length) return [];
+        const images = media.filter((i) => i.type === "image");
         const collections = [];
         const covered = new Set();
         const DAY = 24 * 60 * 60 * 1000;
+        const MAX_ITEMS = 100;
 
         const recent = images.filter((i) => {
             const t = new Date(i.date || 0).getTime();
             return t && t <= ref.getTime() && t > ref.getTime() - 30 * DAY;
         });
         if (recent.length >= 8) {
-            collections.push({ key: "recent-days", title: T("photos.memories.recentDays", "最近的日子"), items: recent.slice(0, 60) });
+            collections.push({ key: "recent-days", title: T("photos.memories.recentDays", "最近的日子"), items: recent.slice(0, MAX_ITEMS) });
             recent.forEach((i) => covered.add(i.id));
         }
 
@@ -1016,13 +1051,64 @@ function startPhotos(win) {
         });
         const monthHasUnseen = month.some((i) => !covered.has(i.id));
         if (month.length >= 6 && (!collections.length || monthHasUnseen)) {
-            collections.push({ key: "this-month", title: T("photos.memories.thisMonth", "这个月"), items: month.slice(0, 60) });
+            collections.push({ key: "this-month", title: T("photos.memories.thisMonth", "这个月"), items: month.slice(0, MAX_ITEMS) });
             month.forEach((i) => covered.add(i.id));
         }
 
         const favorites = images.filter((i) => i.favorite);
         if (favorites.length >= 4) {
-            collections.push({ key: "favorites", title: T("photos.memories.favorites", "个人收藏"), items: favorites.slice(0, 60) });
+            collections.push({ key: "favorites", title: T("photos.memories.favorites", "个人收藏"), items: favorites.slice(0, MAX_ITEMS) });
+        }
+
+        // 去年今日：去年同月同日 ±3 天内的照片
+        const lastYearStart = new Date(ref.getFullYear() - 1, ref.getMonth(), ref.getDate() - 3, 0, 0, 0, 0);
+        const lastYearEnd = new Date(ref.getFullYear() - 1, ref.getMonth(), ref.getDate() + 3, 23, 59, 59, 999);
+        const lastYear = media.filter((i) => {
+            const t = new Date(i.date || 0).getTime();
+            return t && t >= lastYearStart.getTime() && t <= lastYearEnd.getTime();
+        });
+        if (lastYear.length >= 1) {
+            collections.push({ key: "last-year", title: T("photos.memories.lastYear", "去年今日"), items: lastYear.slice(0, MAX_ITEMS) });
+        }
+
+        // 这一周：最近 7 天 ≥5 张（与「最近的日子」去重）
+        const week = media.filter((i) => {
+            const t = new Date(i.date || 0).getTime();
+            return t && t <= ref.getTime() && t > ref.getTime() - 7 * DAY;
+        });
+        const weekHasUnseen = week.some((i) => !covered.has(i.id));
+        if (week.length >= 5 && weekHasUnseen) {
+            collections.push({ key: "recent-week", title: T("photos.memories.recentWeek", "这一周"), items: week.slice(0, MAX_ITEMS) });
+            week.forEach((i) => covered.add(i.id));
+        }
+
+        // 周末时光：最近 3 个月里的周六/周日各成一组
+        const weekendGroups = new Map();
+        media.forEach((i) => {
+            const d = new Date(i.date || 0);
+            if (Number.isNaN(d.getTime())) return;
+            const day = d.getDay();
+            if (day !== 0 && day !== 6) return;
+            if (d.getTime() < ref.getTime() - 92 * DAY) return;
+            const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+            if (!weekendGroups.has(key)) weekendGroups.set(key, { day: d, items: [] });
+            weekendGroups.get(key).items.push(i);
+        });
+        [...weekendGroups.entries()]
+            .filter(([, group]) => group.items.length >= 4)
+            .sort((a, b) => b[1].day - a[1].day)
+            .slice(0, 3)
+            .forEach(([key, group]) => {
+                const d = group.day;
+                // 兜底文案也带占位符，避免语言包缺键时丢掉日期
+                const label = T("photos.memories.weekend", "{date} 周末时光").replace("{date}", `${d.getMonth() + 1} 月 ${d.getDate()} 日`);
+                collections.push({ key: `weekend-${key}`, title: label, items: sortByDate(group.items).slice(0, MAX_ITEMS) });
+            });
+
+        // 视频集锦：视频 ≥3 个
+        const videos = media.filter((i) => i.type === "video");
+        if (videos.length >= 3) {
+            collections.push({ key: "videos", title: T("photos.memories.videos", "视频集锦"), items: videos.slice(0, MAX_ITEMS) });
         }
 
         const byMonth = new Map();
@@ -1044,16 +1130,21 @@ function startPhotos(win) {
                 const [by, bm] = b.split("-").map(Number);
                 return (by - ay) * 12 + (bm - am);
             })
-            .slice(0, 4);
+            .slice(0, 6);
         monthKeys.forEach((key) => {
             const [y, m] = key.split("-").map(Number);
             const label = T("photos.memories.byMonth", "{month}").replace("{month}", `${y} 年 ${m} 月`);
-            collections.push({ key: `month-${key}`, title: label, items: byMonth.get(key).slice(0, 60) });
+            collections.push({ key: `month-${key}`, title: label, items: byMonth.get(key).slice(0, MAX_ITEMS) });
         });
+
+        // 兜底：一条规则都没命中，但图库里有东西，也要给一张「我的照片」
+        if (!collections.length && media.length) {
+            collections.push({ key: "my-photos", title: T("photos.memories.myPhotos", "我的照片"), items: media.slice(0, MAX_ITEMS) });
+        }
         return collections;
     }
 
-    /** 回忆视图：卡片墙，每张卡一个合集，点开从封面照片进入连播。 */
+    /** 回忆视图：卡片墙，每张卡一个合集，点开从封面照片进入沉浸式连播。 */
     function renderMemories(items) {
         const collections = buildMemoryCollections(items);
         els.gridContent.innerHTML = "";
@@ -1069,18 +1160,15 @@ function startPhotos(win) {
             card.tabIndex = 0;
             card.setAttribute("role", "button");
             card.setAttribute("aria-label", `${coll.title}，${coll.items.length} 张`);
-            const cover = document.createElement("img");
-            cover.alt = coll.title;
-            cover.draggable = false;
-            bindThumb(cover, coll.items[0]);
+            const collage = buildMemoryCollage(coll.items);
             const title = document.createElement("p");
             title.className = "memory-card__title";
             title.textContent = coll.title;
             const count = document.createElement("p");
             count.className = "memory-card__count";
             count.textContent = T("photos.memories.count", "{n} 张照片").replace("{n}", String(coll.items.length));
-            card.append(cover, title, count);
-            const open = () => openPreview(coll.items[0].id, { items: coll.items });
+            card.append(collage, title, count);
+            const open = () => openPreview(coll.items[0].id, { items: coll.items, immersive: true, title: coll.title });
             card.addEventListener("click", open);
             card.addEventListener("keydown", (e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -1091,6 +1179,27 @@ function startPhotos(win) {
             wall.append(card);
         });
         els.gridContent.append(wall);
+    }
+
+    /**
+     * 拼贴封面：1 张主图 + 3 张小图（不足则补位），只有 1 张时退化为单图。
+     * @param {Array<object>} items 合集内的素材
+     * @returns {HTMLElement} 封面容器
+     */
+    function buildMemoryCollage(items) {
+        const box = document.createElement("div");
+        box.className = "memory-collage";
+        const picks = items.slice(0, 4);
+        picks.forEach((item, index) => {
+            const cell = document.createElement("img");
+            cell.className = `memory-collage__item memory-collage__item--${index}`;
+            cell.alt = "";
+            cell.draggable = false;
+            bindThumb(cell, item);
+            box.append(cell);
+        });
+        if (!picks.length) box.classList.add("memory-collage--empty");
+        return box;
     }
 
     function showEmptyState() {
@@ -1155,13 +1264,13 @@ function startPhotos(win) {
 
         const fav = document.createElement("span");
         fav.className = "fav-badge";
-        fav.innerHTML = STAR_SVG;
+        setIcon(fav, "star-fill", 15);
         el.appendChild(fav);
 
         if (item.type === "video") {
             const badge = document.createElement("div");
             badge.className = "video-badge";
-            badge.innerHTML = PLAY_BADGE_SVG;
+            setIcon(badge, "play", 34);
             const duration = document.createElement("div");
             duration.className = "video-duration";
             duration.textContent = formatDuration(item.duration);
@@ -1277,13 +1386,15 @@ function startPhotos(win) {
             li.className = "nav-item nav-album-dynamic";
             li.dataset.view = `album-${album.id}`;
             li.dataset.albumId = album.id;
-            li.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 11.5l4-4 3.5 3.5 3-3 2.5 2.5"/></svg>`;
+            const ico = document.createElement("span");
+            ico.className = "nav-ico";
+            setIcon(ico, "images", 16);
             const name = document.createElement("span");
             name.textContent = album.name;
             const count = document.createElement("span");
             count.className = "nav-count";
             count.textContent = String(state.items.filter((i) => !i.deleted && i.albumIds && i.albumIds.includes(album.id)).length);
-            li.append(name, count);
+            li.append(ico, name, count);
             if (state.view === `album-${album.id}`) li.classList.add("active");
             els.albumList.insertBefore(li, addItem);
         });
@@ -1491,10 +1602,13 @@ function startPhotos(win) {
         state.preview.open = true;
         state.preview.detailOpen = !!options.detail;
         state.preview.slideshow = false;
+        state.preview.immersive = !!options.immersive;
+        state.preview.immersiveTitle = options.immersive ? (options.title || "") : "";
         clearSlideTimer();
         els.previewOverlay.classList.remove("slideshow");
         els.previewDetail.classList.toggle("show", state.preview.detailOpen);
         els.previewOverlay.classList.toggle("detail-open", state.preview.detailOpen);
+        els.previewOverlay.classList.toggle("immersive", state.preview.immersive);
         els.previewOverlay.classList.add("show");
         renderFilmstrip();
         resetZoomState();
@@ -1515,9 +1629,16 @@ function startPhotos(win) {
         state.preview.items = [];
         state.preview.index = -1;
         state.preview.detailOpen = false;
+        state.preview.immersive = false;
+        state.preview.immersiveTitle = "";
         clearSlideTimer();
-        els.previewOverlay.classList.remove("show", "is-video", "is-image", "zoomed", "dragging", "slideshow", "detail-open");
+        els.previewOverlay.classList.remove("show", "is-video", "is-image", "zoomed", "dragging", "slideshow", "detail-open", "immersive");
         els.previewDetail.classList.remove("show");
+        if (els.previewImmersive) {
+            els.previewImmersive.hidden = true;
+            els.previewImmersiveTitle.textContent = "";
+            els.previewImmersivePosition.textContent = "";
+        }
         els.filmstripItems.innerHTML = "";
         els.previewFilmstrip.classList.remove("show");
         els.previewName.textContent = "";
@@ -1566,15 +1687,28 @@ function startPhotos(win) {
         els.previewOverlay.classList.toggle("is-image", item.type !== "video");
         els.previewPosition.textContent = `${state.preview.index + 1} / ${state.preview.items.length}`;
         els.previewName.textContent = item.name || "";
-        els.btnPrev.disabled = !state.preview.slideshow && state.preview.index <= 0;
-        els.btnNext.disabled = !state.preview.slideshow && state.preview.index >= state.preview.items.length - 1;
+        // 沉浸式回忆里首尾也能循环，导航按钮始终可用
+        const looping = state.preview.slideshow || state.preview.immersive;
+        els.btnPrev.disabled = !looping && state.preview.index <= 0;
+        els.btnNext.disabled = !looping && state.preview.index >= state.preview.items.length - 1;
         els.btnInfo.classList.toggle("active", state.preview.detailOpen);
         updateFavoriteButton(item);
         updateSlideshowUI();
         updateFullscreenUI();
         updateDynamicChrome();
         updateFilmstripActive();
+        updateImmersiveUI(item);
         if (state.preview.detailOpen) renderDetail(item);
+    }
+
+    /** 沉浸式回忆：底部显示合集标题与进度，左上角提供退出按钮。 */
+    function updateImmersiveUI(item) {
+        if (!els.previewImmersive) return;
+        const on = state.preview.open && state.preview.immersive;
+        els.previewImmersive.hidden = !on;
+        if (!on) return;
+        els.previewImmersiveTitle.textContent = state.preview.immersiveTitle || (item && item.name) || "";
+        els.previewImmersivePosition.textContent = `${state.preview.index + 1} / ${state.preview.items.length}`;
     }
 
     function prefetchNeighbors(item) {
@@ -1741,7 +1875,7 @@ function startPhotos(win) {
         const total = state.preview.items.length;
         if (!total) return;
         let next = state.preview.index + delta;
-        if (state.preview.slideshow) next = (next % total + total) % total;
+        if (state.preview.slideshow || state.preview.immersive) next = (next % total + total) % total;
         if (next < 0 || next >= total) return;
         state.preview.index = next;
         updatePreview({ autoplay: state.preview.slideshow });
@@ -2026,7 +2160,7 @@ function startPhotos(win) {
             if (item.type === "video") {
                 const play = document.createElement("span");
                 play.className = "film-play";
-                play.innerHTML = PLAY_BADGE_SMALL;
+                setIcon(play, "play", 20);
                 const duration = document.createElement("div");
                 duration.className = "video-duration";
                 duration.textContent = formatDuration(item.duration);
@@ -2087,8 +2221,9 @@ function startPhotos(win) {
         if (wasRunning) {
             const item = currentPreviewItem();
             if (item) {
-                els.btnPrev.disabled = state.preview.index <= 0;
-                els.btnNext.disabled = state.preview.index >= state.preview.items.length - 1;
+                const looping = state.preview.immersive;
+                els.btnPrev.disabled = !looping && state.preview.index <= 0;
+                els.btnNext.disabled = !looping && state.preview.index >= state.preview.items.length - 1;
             }
         }
     }
@@ -2126,7 +2261,7 @@ function startPhotos(win) {
     function updateSlideshowUI() {
         const active = state.preview.slideshow;
         if (els.btnSlideshow) {
-            els.btnSlideshow.innerHTML = active ? SLIDESHOW_STOP_ICON : SLIDESHOW_ICON;
+            setIcon(els.btnSlideshow, active ? "stop" : "play", 16);
             const title = active ? T("photos.preview.stopSlideshow", "停止幻灯片") : T("photos.preview.slideshow", "幻灯片播放");
             els.btnSlideshow.title = title;
             els.btnSlideshow.setAttribute("aria-label", title);
@@ -2185,7 +2320,7 @@ function startPhotos(win) {
         els.vcProgress.setAttribute("aria-valuenow", "0");
         els.vcCurrent.textContent = "0:00";
         els.vcDuration.textContent = "0:00";
-        els.vcPlay.innerHTML = PLAY_ICON;
+        setIcon(els.vcPlay, "play", 18);
         syncMuteButton();
     }
 
@@ -2231,7 +2366,7 @@ function startPhotos(win) {
     function syncPlayButton() {
         if (!els.vcPlay) return;
         const playing = isCurrentVideo() && !els.previewVideo.paused;
-        els.vcPlay.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+        setIcon(els.vcPlay, playing ? "pause" : "play", 18);
         const title = playing ? T("photos.video.pause", "暂停") : T("photos.video.play", "播放");
         els.vcPlay.title = title;
         els.vcPlay.setAttribute("aria-label", title);
@@ -2242,6 +2377,7 @@ function startPhotos(win) {
         const video = els.previewVideo;
         const muted = !!video.muted || video.volume === 0;
         els.vcMute.classList.toggle("muted", muted);
+        setIcon(els.vcMute, muted ? "speaker-slash" : "speaker-high", 16);
         const title = muted ? T("photos.video.unmute", "取消静音") : T("photos.video.mute", "静音");
         els.vcMute.title = title;
         els.vcMute.setAttribute("aria-label", title);
@@ -2288,10 +2424,10 @@ function startPhotos(win) {
     /* ── 收藏 / 删除 / 相簿操作 ── */
 
     function updateFavoriteButton(item) {
-        const svg = els.btnFavorite.querySelector("svg");
-        if (!svg) return;
-        svg.style.fill = item.favorite ? "#FFD60A" : "none";
-        svg.style.stroke = item.favorite ? "#FFD60A" : "currentColor";
+        if (!els.btnFavorite) return;
+        // 实心星 = 已收藏，空心星 = 未收藏；颜色交给 CSS
+        setIcon(els.btnFavorite, item.favorite ? "star-fill" : "star", 16);
+        els.btnFavorite.classList.toggle("is-favorite", !!item.favorite);
         const title = item.favorite ? T("photos.menu.unfavorite", "取消收藏") : T("photos.menu.favorite", "添加收藏");
         els.btnFavorite.title = title;
         els.btnFavorite.setAttribute("aria-label", title);
@@ -2691,13 +2827,26 @@ function startPhotos(win) {
         }
     }
 
+    /** 已分配但可能尚未落盘的库路径（MOD-01：putMedia 是异步写，仅靠 existsAt 会撞名）。 */
+    const reservedLibraryPaths = new Set();
+    let libraryPathQueue = Promise.resolve();
+
     /** 库内唯一落点：IMG.jpg → IMG (1).jpg 顺延（putMedia 写 /Picture/ 是原子写，此处只管起名）。 */
-    async function uniqueLibraryPath(name) {
+    async function allocateLibraryPath(name) {
         const clean = Deskly().fs.paths.sanitizeName(String(name || "").replace(/\.[^.]+$/, "")) || T("photos.untitled", "未命名");
         const ext = (String(name || "").match(/\.[^.]+$/) || [""])[0].toLowerCase() || ".jpg";
         let candidate = `${PHOTOS_ROOT}/${clean}${ext}`;
-        for (let i = 1; unwrap(await Deskly().fs.existsAt(candidate)); i++) candidate = `${PHOTOS_ROOT}/${clean} (${i})${ext}`;
+        // 内存预约 + 磁盘检查双保险：同名并发导入时后一个拿到 " (1)" 而不是覆盖前一个。
+        for (let i = 1; reservedLibraryPaths.has(candidate) || unwrap(await Deskly().fs.existsAt(candidate)); i++) candidate = `${PHOTOS_ROOT}/${clean} (${i})${ext}`;
+        reservedLibraryPaths.add(candidate);
         return candidate;
+    }
+
+    /** 串行化路径分配，杜绝 existsAt 与预约之间的竞态。 */
+    function uniqueLibraryPath(name) {
+        const result = libraryPathQueue.then(() => allocateLibraryPath(name));
+        libraryPathQueue = result.then(() => {}, () => {});
+        return result;
     }
 
     async function importOne(file, sourcePath = null) {
@@ -3061,7 +3210,7 @@ function startPhotos(win) {
             e.preventDefault();
             if (item.type === "video") toggleVideoPlay();
             else if (state.preview.slideshow) stopSlideshow();
-            else startSlideshow();
+            else if (!state.preview.immersive) startSlideshow();
             return;
         }
         if (key === "+" || key === "=") { e.preventDefault(); zoomStep(0.25); return; }
@@ -3248,6 +3397,12 @@ function startPhotos(win) {
             }
         });
         els.slideshowExit.addEventListener("click", () => stopSlideshow());
+        if (els.previewImmersiveClose) {
+            els.previewImmersiveClose.addEventListener("click", (e) => {
+                e.stopPropagation();
+                closePreview();
+            });
+        }
 
         els.filmstripItems.addEventListener("click", (e) => {
             const cell = e.target.closest(".film-thumb");
@@ -3534,6 +3689,7 @@ function startPhotos(win) {
                 renderAlbumNav();
             });
         applyStaticI18n();
+        applyStaticIcons();
         renderAlbumNav();
         setActiveNav(state.view);
         els.segBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === state.mode));

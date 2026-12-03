@@ -235,8 +235,10 @@ function syncKeypadState() {
         if (key === "ac" && mode === "basic") btn.textContent = model.typing || model.display !== "0" || model.pending ? "C" : "AC";
         if (key === "2nd") btn.classList.toggle("on", !!model.second);
         if (key === "angle") {
-            btn.textContent = model.radians ? "Deg" : "Rad";
-            btn.classList.toggle("on", model.radians);
+            // RPN 与常规计算器各有一份 radians，键帽必须跟随当前生效的模型（MOD-03）
+            const angleOn = (rpnOn && rpnState ? rpnState : model).radians;
+            btn.textContent = angleOn ? "Deg" : "Rad";
+            btn.classList.toggle("on", angleOn);
         }
         if (key === "eq") btn.textContent = rpnOn && mode !== "programmer" ? "Enter" : "=";
         const def = KEY_INDEX[key];
@@ -275,7 +277,8 @@ function renderDisplay() {
         entry.textContent = model.entry || "";
         value.textContent = model.display;
     }
-    $("angle").hidden = mode !== "scientific" || !model.radians;
+    // 角度徽标同样跟随生效模型（RPN 开启时读 rpnState，MOD-03）
+    $("angle").hidden = mode !== "scientific" || !(rpnOn && rpnState ? rpnState : model).radians;
     $("angle").textContent = "Rad";
     $("memory").hidden = !model.memory;
     $("memory").textContent = `M ${Engine.formatNumber(model.memory, options())}`;
@@ -928,6 +931,8 @@ function setConvert(on) {
 
 function setRpn(on) {
     rpnOn = !!on && mode !== "programmer";
+    // 切入/切出 RPN 时同步角度制，避免两套状态在切换后呈不同单位（MOD-03）
+    if (rpnState) rpnState.radians = model.radians;
     settings.set("calculator.rpn", rpnOn, { source: "calculator" });
     renderAll();
     syncMenu();

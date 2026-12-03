@@ -5,13 +5,10 @@
         <!-- 侧边栏：毛玻璃与系统设置同源，窗口根透明后才糊得到壁纸 -->
         <aside class="sidebar">
             <div class="sidebar-search">
-                <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="7" cy="7" r="5"/>
-                    <path d="M11 11l4 4"/>
-                </svg>
+                <span class="search-icon" data-icon="magnifying-glass" data-size="14"></span>
                 <input type="text" class="search-input" placeholder="搜索" spellcheck="false" autocomplete="off" />
                 <button type="button" class="search-clear" title="清除搜索" aria-label="清除搜索" hidden>
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>
+                    <span data-icon="x" data-size="10"></span>
                 </button>
             </div>
             <nav class="sidebar-nav">
@@ -19,23 +16,23 @@
                     <div class="nav-section-title">图库</div>
                     <ul class="nav-list">
                         <li class="nav-item active" data-view="all">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+                            <span class="nav-ico" data-icon="squares-four" data-size="16"></span>
                             <span>所有照片</span>
                         </li>
                         <li class="nav-item" data-view="recent">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2.5"/></svg>
+                            <span class="nav-ico" data-icon="clock" data-size="16"></span>
                             <span>最近项目</span>
                         </li>
                         <li class="nav-item" data-view="favorites">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7 4.2 13.3l.7-4.3-3.1-3 4.3-.6z"/></svg>
+                            <span class="nav-ico" data-icon="star" data-size="16"></span>
                             <span>个人收藏</span>
                         </li>
                         <li class="nav-item" data-view="memories">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5C8.7 5 10.6 6.9 14.5 8 10.6 9.1 8.7 11 8 14.5 7.3 11 5.4 9.1 1.5 8 5.4 6.9 7.3 5 8 1.5Z"/></svg>
+                            <span class="nav-ico" data-icon="sparkle" data-size="16"></span>
                             <span>回忆</span>
                         </li>
                         <li class="nav-item" data-view="trash">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M5 4l.5 9.5h5L11 4"/></svg>
+                            <span class="nav-ico" data-icon="trash" data-size="16"></span>
                             <span>已删除</span>
                         </li>
                     </ul>
@@ -44,7 +41,7 @@
                     <div class="nav-section-title">相簿</div>
                     <ul class="nav-list album-list">
                         <li class="nav-item nav-add-album">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+                            <span class="nav-ico" data-icon="plus" data-size="16"></span>
                             <span>新建相簿</span>
                         </li>
                     </ul>
@@ -53,11 +50,11 @@
                     <div class="nav-section-title">智能相簿</div>
                     <ul class="nav-list">
                         <li class="nav-item" data-view="smart-video">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="10" height="10" rx="1.5"/><path d="M11.5 6.5l3-2v7l-3-2"/></svg>
+                            <span class="nav-ico" data-icon="film-strip" data-size="16"></span>
                             <span>仅视频</span>
                         </li>
                         <li class="nav-item" data-view="smart-image">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><circle cx="5.5" cy="5.5" r="1.5"/><path d="M14.5 10.5L10 6l-5 5"/></svg>
+                            <span class="nav-ico" data-icon="image-square" data-size="16"></span>
                             <span>仅图片</span>
                         </li>
                     </ul>
@@ -70,10 +67,10 @@
                 <div class="toolbar-left">
                     <div class="segmented-control">
                         <button type="button" class="seg-btn active" data-mode="grid" title="网格视图" aria-label="网格视图">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+                            <span data-icon="squares-four" data-size="16"></span>
                         </button>
                         <button type="button" class="seg-btn" data-mode="list" title="列表视图" aria-label="列表视图">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="3" rx="0.5"/><rect x="1" y="6.5" width="14" height="3" rx="0.5"/><rect x="1" y="11" width="14" height="3" rx="0.5"/></svg>
+                            <span data-icon="list" data-size="16"></span>
                         </button>
                     </div>
                 </div>
@@ -83,11 +80,11 @@
                 </div>
                 <div class="toolbar-right">
                     <button type="button" class="tool-btn btn-import" title="导入媒体">
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 11V2M4 6l4-4 4 4M2 13h12"/></svg>
+                        <span data-icon="upload-simple" data-size="16"></span>
                         <span class="import-label">导入</span>
                     </button>
                     <button type="button" class="tool-btn btn-extmount" title="添加外部图片文件夹（只读）" aria-label="添加外部图片文件夹">
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 3.5h5l1.5 2h6.5v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/><path d="M8 8v4M6 10h4"/></svg>
+                        <span data-icon="folder-plus" data-size="16"></span>
                     </button>
                     <button type="button" class="tool-btn btn-select" title="多选">选择</button>
                 </div>
@@ -107,11 +104,7 @@
                     <div class="list-body"></div>
                 </div>
                 <div class="empty-state">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-                        <rect x="3" y="3" width="18" height="18" rx="3"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <path d="M21 15l-5-5L5 21"/>
-                    </svg>
+                    <span class="empty-ico" data-icon="image-square" data-size="48"></span>
                     <p class="empty-title">没有照片</p>
                     <p class="empty-hint">点击「导入」按钮添加图片或视频</p>
                     <button type="button" class="empty-action">导入</button>
@@ -120,20 +113,20 @@
                     <span class="selection-count">已选择 0 项</span>
                     <div class="selection-actions">
                         <button type="button" class="sel-btn btn-sel-album" title="添加到相簿" aria-label="添加到相簿">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 11.5l4-4 3.5 3.5 3-3 2.5 2.5"/></svg>
+                            <span data-icon="images" data-size="16"></span>
                         </button>
                         <button type="button" class="sel-btn btn-sel-favorite" title="收藏" aria-label="收藏">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7 4.2 13.3l.7-4.3-3.1-3 4.3-.6z"/></svg>
+                            <span data-icon="star" data-size="16"></span>
                         </button>
                         <button type="button" class="sel-btn btn-sel-delete" title="删除" aria-label="删除">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M5 4l.5 9.5h5L11 4"/></svg>
+                            <span data-icon="trash" data-size="16"></span>
                         </button>
                         <button type="button" class="sel-btn btn-sel-cancel">取消</button>
                     </div>
                 </div>
                 <div class="drop-overlay" aria-hidden="true">
                     <div class="drop-card">
-                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        <span class="drop-ico" data-icon="upload-simple" data-size="32"></span>
                         <p>松开以导入到照片</p>
                     </div>
                 </div>
@@ -142,9 +135,10 @@
     </div>
 
     <div class="preview-overlay" tabindex="-1">
+        <!-- 顶栏：左「返回」/ 中「标题 + 计数」（弹性占位，超长省略）/ 右「操作区」，三段互不重叠 -->
         <div class="preview-toolbar">
             <button type="button" class="preview-btn btn-back" title="返回" aria-label="返回">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+                <span data-icon="caret-left" data-size="16"></span>
             </button>
             <div class="preview-info">
                 <span class="preview-position"></span>
@@ -152,42 +146,42 @@
             </div>
             <div class="preview-actions">
                 <button type="button" class="preview-btn image-only btn-rotate-left" title="向左旋转" aria-label="向左旋转">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 7.5A3.5 3.5 0 1 1 8 12"/><path d="M4.5 7.5V4M4.5 7.5h3.5"/></svg>
+                    <span data-icon="arrow-counter-clockwise" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn image-only btn-rotate-right" title="向右旋转" aria-label="向右旋转">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11.5 7.5A3.5 3.5 0 1 0 8 12"/><path d="M11.5 7.5V4M11.5 7.5H8"/></svg>
+                    <span data-icon="arrow-clockwise" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn image-only btn-edit" title="编辑" aria-label="编辑">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11.3 2.2l2.5 2.5L6 12.5l-3.2.7.7-3.2zM10 3.5l2.5 2.5"/></svg>
+                    <span data-icon="pencil-simple" data-size="16"></span>
                 </button>
                 <div class="preview-divider image-only"></div>
                 <button type="button" class="preview-btn image-only btn-zoom-out" title="缩小" aria-label="缩小">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4M4.5 7h5"/></svg>
+                    <span data-icon="magnifying-glass-minus" data-size="16"></span>
                 </button>
                 <input type="range" class="zoom-slider image-only" min="1" max="4" step="0.05" value="1" title="缩放" aria-label="缩放">
                 <button type="button" class="preview-btn image-only btn-zoom-in" title="放大" aria-label="放大">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4M7 4.5v5M4.5 7h5"/></svg>
+                    <span data-icon="magnifying-glass-plus" data-size="16"></span>
                 </button>
                 <div class="preview-divider"></div>
                 <button type="button" class="preview-btn btn-slideshow" title="幻灯片播放" aria-label="幻灯片播放">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5V3z"/></svg>
+                    <span data-icon="play" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn btn-fullscreen" title="全屏" aria-label="全屏">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h5v2H4v3H2V2zM14 2H9v2h3v3h2V2zM2 14h5v-2H4v-3H2v5zM14 14H9v-2h3v-3h2v5z"/></svg>
+                    <span data-icon="arrows-out" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn btn-favorite" title="收藏" aria-label="收藏">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7 4.2 13.3l.7-4.3-3.1-3 4.3-.6z"/></svg>
+                    <span data-icon="star" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn btn-info" title="信息" aria-label="信息">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/></svg>
+                    <span data-icon="info" data-size="16"></span>
                 </button>
                 <button type="button" class="preview-btn btn-delete" title="删除" aria-label="删除">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V2.5h4V4M5 4l.5 9.5h5L11 4"/></svg>
+                    <span data-icon="trash" data-size="16"></span>
                 </button>
             </div>
         </div>
         <button type="button" class="preview-nav btn-prev" title="上一张" aria-label="上一张">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span data-icon="caret-left" data-size="24"></span>
         </button>
         <div class="preview-content">
             <div class="preview-stage">
@@ -209,31 +203,31 @@
                 </div>
                 <div class="vc-row">
                     <button type="button" class="vc-btn vc-play" title="播放" aria-label="播放">
-                        <svg class="icon-play" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 3l10 6-10 6V3z"/></svg>
+                        <span class="vc-play-ico" data-icon="play" data-size="18"></span>
                     </button>
                     <button type="button" class="vc-btn vc-stop" title="停止" aria-label="停止">
-                        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>
+                        <span data-icon="stop" data-size="16"></span>
                     </button>
                     <button type="button" class="vc-btn vc-rewind" title="后退 10 秒" aria-label="后退 10 秒">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 3l-5 5 5 5V3zM13 3l-5 5 5 5V3z"/></svg>
+                        <span data-icon="rewind" data-size="16"></span>
                     </button>
                     <button type="button" class="vc-btn vc-forward" title="前进 10 秒" aria-label="前进 10 秒">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3l5 5-5 5V3zM10 3l5 5-5 5V3z"/></svg>
+                        <span data-icon="fast-forward" data-size="16"></span>
                     </button>
                     <span class="vc-time"><span class="vc-current">0:00</span> / <span class="vc-duration">0:00</span></span>
                     <span class="vc-spacer"></span>
                     <button type="button" class="vc-btn vc-mute" title="静音" aria-label="静音">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 5h2l4-4v14l-4-4H2V5z"/><path class="mute-waves" d="M12 4c1.5 1.5 1.5 6.5 0 8" stroke="currentColor" stroke-width="1.5" fill="none"/><path class="mute-cross" d="M11 5l4 6M15 5l-4 6" stroke="currentColor" stroke-width="1.5" fill="none" style="display:none"/></svg>
+                        <span class="vc-mute-ico" data-icon="speaker-high" data-size="16"></span>
                     </button>
                     <input type="range" class="vc-volume" min="0" max="100" value="100" title="音量" aria-label="音量">
                     <button type="button" class="vc-btn vc-fullscreen" title="全屏" aria-label="全屏">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h5v2H4v3H2V2zM14 2H9v2h3v3h2V2zM2 14h5v-2H4v-3H2v5zM14 14H9v-2h3v-3h2v5z"/></svg>
+                        <span data-icon="arrows-out" data-size="16"></span>
                     </button>
                 </div>
             </div>
         </div>
         <button type="button" class="preview-nav btn-next" title="下一张" aria-label="下一张">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <span data-icon="caret-right" data-size="24"></span>
         </button>
         <!-- 胶片条：迁移旧图片浏览器的缩略图导航 -->
         <div class="preview-filmstrip">
@@ -241,15 +235,25 @@
         </div>
         <div class="preview-detail">
             <div class="detail-close" title="关闭详情" role="button" tabindex="0" aria-label="关闭详情">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+                <span data-icon="x" data-size="12"></span>
             </div>
             <div class="detail-thumb"></div>
             <div class="detail-title"></div>
             <div class="detail-rows"></div>
         </div>
         <button type="button" class="slideshow-exit" title="退出幻灯片" aria-label="退出幻灯片">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>
+            <span data-icon="x" data-size="14"></span>
         </button>
         <div class="slideshow-hint">幻灯片播放中 · 点击空白处或按 Esc 退出</div>
+        <!-- 沉浸式回忆：隐藏工具栏 / 胶片条 / 详情，只留大图、上下切换、合集标题与进度 -->
+        <div class="preview-immersive" hidden>
+            <button type="button" class="preview-btn preview-immersive__close" title="关闭回忆" aria-label="关闭回忆">
+                <span data-icon="x" data-size="16"></span>
+            </button>
+            <div class="preview-immersive__info">
+                <span class="preview-immersive__title"></span>
+                <span class="preview-immersive__position"></span>
+            </div>
+        </div>
     </div>
 </div>

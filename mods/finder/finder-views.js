@@ -73,6 +73,10 @@ const FinderViews = (() => {
     const thumbCache = new Map();
     /** @type {string|null} 画廊预览当前持有的对象 URL */
     let galleryUrl = null;
+    /** BUG-60：画廊请求序号，快速连点时让过期回调自行 revoke，不留孤儿 URL。 */
+    let gallerySeq = 0;
+    /** BUG-60：视图世代，dispose() 递增；开窗前发出的异步读盘回调据此判废。 */
+    let viewEpoch = 0;
 
     /** @type {Function[]} 资源释放回调 */
     let disposers = [];
@@ -82,6 +86,7 @@ const FinderViews = (() => {
 
     /** 执行并清空全部释放回调（可重复调用）。 */
     function dispose() {
+        viewEpoch++;
         releaseThumbs();
         // 上一次开窗的渲染序列不得留给下一个实例（Quick Look 会以它作翻页列表）
         rendered = [];
@@ -755,6 +760,11 @@ const FinderViews = (() => {
         preview.innerHTML = '';
         releaseGalleryUrl();
         FinderState.selectSingle(entry.path);
+        // BUG-60：捕获本次请求序号与视图世代。快速连点缩略图时，先发的请求后返回，
+        // 若序号已落后就丢弃结果，避免新 URL 覆盖旧 galleryUrl 后旧 URL 无人 revoke。
+        const seq = ++gallerySeq;
+        const epoch = viewEpoch;
+        const stale = () => seq !== gallerySeq || epoch !== viewEpoch;
 
         const stage = document.createElement('div');
         stage.className = 'gallery-stage';
@@ -766,38 +776,44 @@ const FinderViews = (() => {
             img.alt = '';
             img.draggable = false;
             VFS.readFile(entry.path).then((file) => {
-                if (!file || !stage.isConnected) { img.src = iconFor(entry); return; }
-                galleryUrl = URL.createObjectURL(file);
-                img.src = galleryUrl;
-            }).catch(() => { img.src = iconFor(entry); });
+                if (stale() || !file || !stage.isConnected) { img.src = iconFor(entry); return; }
+                const url = URL.createObjectURL(file);
+                if (stale() || !stage.isConnected) { URL.revokeObjectURL(url); return; }
+                galleryUrl = url;
+                img.src = url;
+            }).catch(() => { if (!stale()) img.src = iconFor(entry); });
             stage.appendChild(img);
         } else if (['mp4', 'webm', 'mov', 'mkv'].includes(ext)) {
             const video = document.createElement('video');
             video.className = 'ql-media';
             video.controls = true;
             VFS.readFile(entry.path).then((file) => {
-                if (!file || !stage.isConnected) return;
-                galleryUrl = URL.createObjectURL(file);
-                video.src = galleryUrl;
+                if (stale() || !file || !stage.isConnected) return;
+                const url = URL.createObjectURL(file);
+                if (stale() || !stage.isConnected) { URL.revokeObjectURL(url); return; }
+                galleryUrl = url;
+                video.src = url;
             }).catch(() => {});
             stage.appendChild(video);
         } else if (ext === 'pdf') {
             const frame = document.createElement('iframe');
             frame.className = 'ql-frame';
             VFS.readFile(entry.path).then((file) => {
-                if (!file || !stage.isConnected) return;
-                galleryUrl = URL.createObjectURL(file);
-                frame.src = galleryUrl;
+                if (stale() || !file || !stage.isConnected) return;
+                const url = URL.createObjectURL(file);
+                if (stale() || !stage.isConnected) { URL.revokeObjectURL(url); return; }
+                galleryUrl = url;
+                frame.src = url;
             }).catch(() => {});
             stage.appendChild(frame);
         } else if (['txt', 'md', 'json', 'js', 'ts', 'css', 'html', 'csv', 'xml', 'yml', 'yaml'].includes(ext)) {
             const pre = document.createElement('pre');
             pre.className = 'ql-text';
             VFS.readFile(entry.path).then((file) => file && file.text()).then((text) => {
-                if (!stage.isConnected) return;
+                if (stale() || !stage.isConnected) return;
                 const lines = (text || '').split('\n').slice(0, 100).join('\n');
                 pre.textContent = lines;
-            }).catch(() => { pre.textContent = ''; });
+            }).catch(() => { if (!stale()) pre.textContent = ''; });
             stage.appendChild(pre);
         } else {
             const wrap = document.createElement('div');
@@ -927,21 +943,28 @@ const FinderViews = (() => {
             if (cached) imgEl.src = cached;
             return;
         }
+        const epoch = viewEpoch;
         VFS.readFile(entry.path).then((file) => {
+            // BUG-60：关窗后 dispose() 已递增世代且清空 thumbCache，过期回调不得再写入，
+            // 否则新建的 URL 要等下一次开窗才被回收，成为无人跟踪的孤儿。
+            if (epoch !== viewEpoch || !imgEl.isConnected) {
+                // file 尚未创建 URL，直接丢弃即可，不产生对象 URL。
+                return;
+            }
             if (!file) {
                 thumbCache.set(entry.path, null);
                 return;
             }
             const url = URL.createObjectURL(file);
             const existing = thumbCache.get(entry.path);
-            if (existing) {
+            if (existing || epoch !== viewEpoch) {
                 URL.revokeObjectURL(url);
-                if (imgEl.isConnected) imgEl.src = existing;
+                if (imgEl.isConnected && existing) imgEl.src = existing;
                 return;
             }
             thumbCache.set(entry.path, url);
             if (imgEl.isConnected) imgEl.src = url;
-        }).catch(() => { thumbCache.set(entry.path, null); });
+        }).catch(() => { if (epoch === viewEpoch) thumbCache.set(entry.path, null); });
     }
 
     /** 旋转落盘后失效该条目的缩略图缓存（F-35：再次进入仍是旋转后的状态）。 */

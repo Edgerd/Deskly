@@ -6,7 +6,7 @@
   "entry": "window",
   "author": "Edgerd",
   "description": "基础 / 科学 / 程序员 / 转换 / RPN 计算器",
-  "permissions": [],
+  "permissions": ["window-style:self"],
   "spotlightProviders": ["spotlight-provider.js"],
   "main": "index.html",
   "style": "style.css",
@@ -49,12 +49,12 @@
     "updated": "2026-10-25",
     "author": "Edgerd",
     "screenshots": [
-      "screenshots/01-basic.jpg",
-      "screenshots/02-scientific.jpg",
-      "screenshots/03-programmer.jpg",
-      "screenshots/04-convert.jpg",
-      "screenshots/05-rpn-history.jpg",
-      "screenshots/06-two-backgrounds.jpg"
+      "screenshots/01-basic.webp",
+      "screenshots/02-scientific.webp",
+      "screenshots/03-programmer.webp",
+      "screenshots/04-convert.webp",
+      "screenshots/05-rpn-history.webp",
+      "screenshots/06-two-backgrounds.webp"
     ]
   }
 }

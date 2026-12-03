@@ -1,10 +1,10 @@
 /**
  * editor.js — 照片编辑器（由照片预览工具栏动态 import）
  *
- * 一个纯本地的画布编辑器：旋转 / 翻转 / 居中裁剪（自由、1:1、4:3、16:9）/
- * 亮度对比饱和色温 / 六个滤镜预设 / 基于像素均值的自动增强；撤销栈 30 步、
- * 可恢复原始。导出时按裁剪后的全分辨率重画一遍再 toBlob，预览与导出共用
- * 同一条渲染管线，所见即所得。
+ * 一个纯本地的画布编辑器：旋转 / 翻转 / 居中裁剪（自由、1:1、4:3、3:2、
+ * 16:9、2:3、9:16）/ 亮度对比饱和色温色相暗角锐化 / 八个滤镜预设 /
+ * 基于像素均值的自动增强；撤销 + 重做栈各 30 步、可恢复原始。导出时按裁剪后的
+ * 全分辨率重画一遍再 toBlob，预览与导出共用同一条渲染管线，所见即所得。
  *
  * 保存有两条路，本体写入都由照片主模块完成：
  *   - 存储为副本：onSaved({ mode:"copy", ... })，主模块走 uniqueLibraryPath 落成新条目；
@@ -13,12 +13,16 @@
  */
 
 import { i18n } from "../../src/javascripts/i18n.js";
+import { iconEl } from "../../src/javascripts/ui/phosphor-icons.js";
 import { getMedia } from "./photo-store.js";
 
-/** 撤销栈深度：覆盖任务要求的 20 步（再留一点余量）。 */
+/** 撤销 / 重做栈深度：覆盖任务要求的 20 步（再留一点余量）。 */
 const UNDO_LIMIT = 30;
 // 缩略图导出边长上限（与照片主模块 THUMB_MAX_EDGE 同口径）
 const THUMB_MAX_EDGE = 640;
+// 预览画布的像素上限：大图在屏幕上本来就被 CSS 缩小，预览按此边长降采样，
+// 让暗角叠加 / 锐化合成在拖动时保持流畅；导出仍走全分辨率。
+const MAX_PREVIEW_EDGE = 1600;
 /** 覆盖确认按钮的武装态超时（毫秒）。 */
 const ARM_TIMEOUT_MS = 3000;
 
@@ -35,6 +39,8 @@ const PRESETS = {
     cool: "saturate(1.02) hue-rotate(-15deg) brightness(1.03)",
     mono: "grayscale(1)",
     drama: "contrast(1.35) saturate(0.8) brightness(0.95)",
+    retro: "sepia(0.35) saturate(0.85) contrast(1.05) brightness(1.02)",
+    fresh: "saturate(1.1) hue-rotate(8deg) brightness(1.05) contrast(0.95)",
 };
 
 /** 裁剪比例表：key -> 宽高比（free 为 null，表示不裁）。 */
@@ -42,7 +48,10 @@ const CROP_RATIOS = {
     free: null,
     "1:1": 1,
     "4:3": 4 / 3,
+    "3:2": 3 / 2,
     "16:9": 16 / 9,
+    "2:3": 2 / 3,
+    "9:16": 9 / 16,
 };
 
 /** @returns {object} 全新编辑状态（原始态）。 */
@@ -53,7 +62,10 @@ function freshEdits() {
         flipV: false,
         crop: "free",
         preset: "none",
-        adjust: { brightness: 100, contrast: 100, saturation: 100, temperature: 0 },
+        adjust: {
+            brightness: 100, contrast: 100, saturation: 100, temperature: 0,
+            hue: 0, vignette: 0, sharpen: 0,
+        },
     };
 }
 
@@ -78,6 +90,7 @@ function filterString(edits) {
     if (a.saturation !== 100) parts.push(`saturate(${a.saturation}%)`);
     if (a.temperature > 0) parts.push(`sepia(${Math.min(60, a.temperature / 2)}%)`);
     if (a.temperature < 0) parts.push(`hue-rotate(${Math.max(-40, a.temperature / 2.5)}deg)`);
+    if (a.hue) parts.push(`hue-rotate(${a.hue}deg)`);
     if (edits.preset !== "none" && PRESETS[edits.preset]) parts.push(PRESETS[edits.preset]);
     return parts.join(" ") || "none";
 }
@@ -122,6 +135,7 @@ export function openEditor(item, handlers = {}) {
         <div class="pe-toolbar">
             <div class="pe-side">
                 <button type="button" class="pe-btn pe-undo" disabled>${T("undo", "撤销")}</button>
+                <button type="button" class="pe-btn pe-redo" disabled>${T("redo", "重做")}</button>
                 <button type="button" class="pe-btn pe-reset">${T("reset", "恢复原始")}</button>
             </div>
             <span class="pe-title"></span>
@@ -134,6 +148,10 @@ export function openEditor(item, handlers = {}) {
             <div class="pe-row pe-row-crop">
                 <span class="pe-label">${T("crop", "裁剪")}</span>
                 <div class="pe-chips pe-crops"></div>
+            </div>
+            <div class="pe-row pe-row-orient">
+                <span class="pe-label">${T("orientation", "方向")}</span>
+                <div class="pe-tools pe-orient"></div>
             </div>
             <div class="pe-row">
                 <span class="pe-label">${T("preset", "滤镜")}</span>
@@ -158,39 +176,110 @@ export function openEditor(item, handlers = {}) {
     const loading = overlay.querySelector(".pe-loading");
     const titleEl = overlay.querySelector(".pe-title");
     const undoBtn = overlay.querySelector(".pe-undo");
+    const redoBtn = overlay.querySelector(".pe-redo");
     const resetBtn = overlay.querySelector(".pe-reset");
     const closeBtn = overlay.querySelector(".pe-close");
     const autoBtn = overlay.querySelector(".pe-auto");
     const armedBtn = overlay.querySelector(".pe-armed");
     const copyBtn = overlay.querySelector(".pe-copy");
     const cropsBox = overlay.querySelector(".pe-crops");
+    const orientBox = overlay.querySelector(".pe-orient");
     const presetsBox = overlay.querySelector(".pe-presets");
     const slidersBox = overlay.querySelector(".pe-sliders");
 
     titleEl.textContent = item.name || "";
     loading.textContent = T("loading", "正在载入…");
 
+    // 工具栏与保存按钮换上 Phosphor 图标（App Store 同款）
+    decorateButton(undoBtn, "arrow-u-up-left", 14);
+    decorateButton(redoBtn, "arrow-u-down-left", 14);
+    decorateButton(resetBtn, "arrow-counter-clockwise", 14);
+    decorateButton(closeBtn, "x", 14);
+    decorateButton(autoBtn, "sparkle", 14);
+    decorateButton(armedBtn, "floppy-disk", 14);
+    decorateButton(copyBtn, "copy", 14);
+
     const edits = freshEdits();
     const undoStack = [];
+    const redoStack = [];
     let image = null; // 原始 Image
     let busy = false;
 
     /* ── 渲染管线 ── */
 
-    /** 按 edits 把图重画到给定画布（canvas 即显示画布，也复用为导出画布）。 */
-    function renderTo(target) {
+    /** 暗角：径向渐变压暗四角（canvas 滤镜表达不了，只能叠加绘制）。 */
+    function applyVignette(ctx, width, height) {
+        const amount = Number(edits.adjust.vignette) || 0;
+        if (amount <= 0) return;
+        const cx = width / 2;
+        const cy = height / 2;
+        const outer = Math.sqrt(cx * cx + cy * cy);
+        const inner = outer * 0.55;
+        const grad = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
+        grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+        grad.addColorStop(1, `rgba(0, 0, 0, ${Math.min(0.85, amount / 100)})`);
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+    }
+
+    /**
+     * 锐化：unsharp mask（base + 强度 × 高频细节），用画布原生合成实现，
+     * 比逐像素卷积快得多，预览与导出共用同一段逻辑，结果一致。
+     */
+    function applySharpen(ctx, width, height) {
+        const amount = Number(edits.adjust.sharpen) || 0;
+        if (amount <= 0) return;
+        const base = document.createElement("canvas");
+        base.width = width;
+        base.height = height;
+        const bctx = base.getContext("2d");
+        bctx.drawImage(ctx.canvas, 0, 0);
+        const blurred = document.createElement("canvas");
+        blurred.width = width;
+        blurred.height = height;
+        const blctx = blurred.getContext("2d");
+        blctx.filter = "blur(1.5px)";
+        blctx.drawImage(base, 0, 0);
+        blctx.filter = "none";
+        const detail = document.createElement("canvas");
+        detail.width = width;
+        detail.height = height;
+        const dctx = detail.getContext("2d");
+        dctx.drawImage(base, 0, 0);
+        dctx.globalCompositeOperation = "difference"; // |base - blurred| = 高频细节
+        dctx.drawImage(blurred, 0, 0);
+        dctx.globalCompositeOperation = "source-over";
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter"; // base + 强度 × detail
+        ctx.globalAlpha = Math.min(0.9, (amount / 100) * 0.8);
+        ctx.drawImage(detail, 0, 0);
+        ctx.restore();
+    }
+
+    /**
+     * 按 edits 把图重画到给定画布（canvas 即显示画布，也复用为导出画布）。
+     * @param {HTMLCanvasElement} target 目标画布
+     * @param {number} [maxEdge] 预览用的最长边上限（0 / 不传 = 全分辨率）
+     */
+    function renderTo(target, maxEdge = 0) {
         const rot = ((edits.rotate % 360) + 360) % 360;
         const swap = rot === 90 || rot === 270;
         const outW = swap ? image.naturalHeight : image.naturalWidth;
         const outH = swap ? image.naturalWidth : image.naturalHeight;
         const rect = cropRectFor(outW, outH, edits.crop);
-        target.width = Math.max(1, rect.w);
-        target.height = Math.max(1, rect.h);
+        const scale = maxEdge > 0
+            ? Math.min(1, maxEdge / Math.max(rect.w, rect.h, 1))
+            : 1;
+        target.width = Math.max(1, Math.round(rect.w * scale));
+        target.height = Math.max(1, Math.round(rect.h * scale));
         const ctx = target.getContext("2d");
         ctx.clearRect(0, 0, target.width, target.height);
         ctx.filter = filterString(edits);
         ctx.save();
         // 第一步：把裁剪区平移到原点，再绕其中心做旋转/翻转
+        ctx.scale(scale, scale);
         ctx.translate(-rect.x, -rect.y);
         ctx.translate(rect.w / 2, rect.h / 2);
         ctx.rotate((rot * Math.PI) / 180);
@@ -198,12 +287,14 @@ export function openEditor(item, handlers = {}) {
         ctx.drawImage(image, -outW / 2, -outH / 2, outW, outH);
         ctx.restore();
         ctx.filter = "none";
+        applyVignette(ctx, target.width, target.height);
+        applySharpen(ctx, target.width, target.height);
         return rect;
     }
 
     function render() {
         if (!image) return;
-        renderTo(canvas);
+        renderTo(canvas, MAX_PREVIEW_EDGE);
     }
 
     /** 全分辨率导出。 */
@@ -221,7 +312,7 @@ export function openEditor(item, handlers = {}) {
     /** 生成 640px 内的 JPEG 缩略图（网格与胶片条用）。 */
     async function renderThumbBlob() {
         const off = document.createElement("canvas");
-        renderTo(off);
+        renderTo(off, THUMB_MAX_EDGE * 2);
         const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(off.width, off.height, 1));
         const thumb = document.createElement("canvas");
         thumb.width = Math.max(1, Math.round(off.width * scale));
@@ -233,30 +324,58 @@ export function openEditor(item, handlers = {}) {
         });
     }
 
-    /* ── 撤销栈 ── */
+    /* ── 撤销 / 重做栈 ── */
+
+    function syncStackButtons() {
+        undoBtn.disabled = undoStack.length === 0;
+        redoBtn.disabled = redoStack.length === 0;
+    }
 
     function pushUndo() {
         undoStack.push(JSON.stringify(edits));
         if (undoStack.length > UNDO_LIMIT) undoStack.shift();
-        undoBtn.disabled = false;
+        redoStack.length = 0; // 新操作后重做链失效
+        syncStackButtons();
+    }
+
+    /** 把一份快照写回 edits（撤销 / 重做共用）。 */
+    function restoreEdits(restored) {
+        edits.rotate = restored.rotate || 0;
+        edits.flipH = !!restored.flipH;
+        edits.flipV = !!restored.flipV;
+        edits.crop = CROP_RATIOS[restored.crop] ? restored.crop : "free";
+        edits.preset = PRESETS[restored.preset] !== undefined ? restored.preset : "none";
+        edits.adjust = { ...freshEdits().adjust, ...(restored.adjust || {}) };
     }
 
     function applyUndo() {
         const snapshot = undoStack.pop();
         if (!snapshot) {
-            undoBtn.disabled = true;
+            syncStackButtons();
             return;
         }
+        redoStack.push(JSON.stringify(edits));
+        if (redoStack.length > UNDO_LIMIT) redoStack.shift();
         try {
-            const restored = JSON.parse(snapshot);
-            edits.rotate = restored.rotate || 0;
-            edits.flipH = !!restored.flipH;
-            edits.flipV = !!restored.flipV;
-            edits.crop = CROP_RATIOS[restored.crop] ? restored.crop : "free";
-            edits.preset = PRESETS[restored.preset] !== undefined ? restored.preset : "none";
-            edits.adjust = { ...freshEdits().adjust, ...(restored.adjust || {}) };
+            restoreEdits(JSON.parse(snapshot));
         } catch { /* 快照损坏就当没撤销过 */ }
-        undoBtn.disabled = undoStack.length === 0;
+        syncStackButtons();
+        syncChips();
+        render();
+    }
+
+    function applyRedo() {
+        const snapshot = redoStack.pop();
+        if (!snapshot) {
+            syncStackButtons();
+            return;
+        }
+        undoStack.push(JSON.stringify(edits));
+        if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+        try {
+            restoreEdits(JSON.parse(snapshot));
+        } catch { /* 快照损坏就当没重做过 */ }
+        syncStackButtons();
         syncChips();
         render();
     }
@@ -271,6 +390,31 @@ export function openEditor(item, handlers = {}) {
 
     /* ── 控件 ── */
 
+    /**
+     * 给按钮换上 Phosphor 图标（与 App Store 同款）。
+     * 图标与文字分成两个节点：文字以后还能整体替换（保存中 / 武装态），图标不会丢。
+     */
+    function decorateButton(btn, iconName, size = 14) {
+        if (!btn) return btn;
+        const text = btn.textContent;
+        const svg = iconEl(iconName, { size });
+        btn.replaceChildren();
+        if (svg) btn.appendChild(svg);
+        const label = document.createElement("span");
+        label.className = "pe-btn-text";
+        label.textContent = text;
+        btn.appendChild(label);
+        return btn;
+    }
+
+    /** 替换按钮文字（兼容带图标的按钮）。 */
+    function setButtonText(btn, text) {
+        if (!btn) return;
+        const label = btn.querySelector(".pe-btn-text");
+        if (label) label.textContent = text;
+        else btn.textContent = text;
+    }
+
     function chip(label, active, onClick) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -283,12 +427,48 @@ export function openEditor(item, handlers = {}) {
 
     function buildCropChips() {
         cropsBox.textContent = "";
+        const labels = { free: T("cropFree", "自由") };
         Object.keys(CROP_RATIOS).forEach((key) => {
-            const labels = { free: T("cropFree", "自由"), "1:1": "1:1", "4:3": "4:3", "16:9": "16:9" };
-            cropsBox.append(chip(labels[key] || key, edits.crop === key, () => {
+            const label = labels[key] || key;
+            cropsBox.append(chip(label, edits.crop === key, () => {
                 if (edits.crop === key) return;
                 mutate(() => { edits.crop = key; });
             }));
+        });
+    }
+
+    /** 方向工具：左转 / 右转 / 水平翻转 / 垂直翻转。 */
+    function buildOrientationTools() {
+        orientBox.textContent = "";
+        const tools = [
+            { act: "rotate-left", icon: "arrow-counter-clockwise", label: T("rotateLeft", "向左旋转"), on: () => mutate(() => {
+                edits.rotate = (edits.rotate + 270) % 360;
+            }) },
+            { act: "rotate-right", icon: "arrow-clockwise", label: T("rotateRight", "向右旋转"), on: () => mutate(() => {
+                edits.rotate = (edits.rotate + 90) % 360;
+            }) },
+            { act: "flip-h", icon: "flip-horizontal", label: T("flipH", "水平翻转"), on: () => mutate(() => {
+                edits.flipH = !edits.flipH;
+            }) },
+            { act: "flip-v", icon: "flip-vertical", label: T("flipV", "垂直翻转"), on: () => mutate(() => {
+                edits.flipV = !edits.flipV;
+            }) },
+        ];
+        tools.forEach((tool) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pe-tool";
+            btn.dataset.act = tool.act;
+            const svg = iconEl(tool.icon, { size: 14 });
+            if (svg) btn.appendChild(svg);
+            const label = document.createElement("span");
+            label.className = "pe-btn-text";
+            label.textContent = tool.label;
+            btn.appendChild(label);
+            btn.title = tool.label;
+            btn.setAttribute("aria-label", tool.label);
+            btn.addEventListener("click", tool.on);
+            orientBox.append(btn);
         });
     }
 
@@ -297,6 +477,7 @@ export function openEditor(item, handlers = {}) {
         const labels = {
             none: T("pNone", "原图"), vivid: T("pVivid", "鲜明"), warm: T("pWarm", "暖调"),
             cool: T("pCool", "冷调"), mono: T("pMono", "单色"), drama: T("pDrama", "戏剧"),
+            retro: T("pRetro", "怀旧"), fresh: T("pFresh", "清新"),
         };
         Object.keys(PRESETS).forEach((key) => {
             presetsBox.append(chip(labels[key] || key, edits.preset === key, () => {
@@ -313,6 +494,9 @@ export function openEditor(item, handlers = {}) {
             { key: "contrast", label: T("contrast", "对比度"), min: 50, max: 150 },
             { key: "saturation", label: T("saturation", "饱和度"), min: 0, max: 200 },
             { key: "temperature", label: T("temperature", "色温"), min: -100, max: 100 },
+            { key: "hue", label: T("hue", "色相"), min: -180, max: 180 },
+            { key: "vignette", label: T("vignette", "暗角"), min: 0, max: 100 },
+            { key: "sharpen", label: T("sharpen", "锐化"), min: 0, max: 100 },
         ];
         specs.forEach((spec) => {
             const wrap = document.createElement("div");
@@ -332,6 +516,7 @@ export function openEditor(item, handlers = {}) {
             input.value = String(edits.adjust[spec.key]);
             input.setAttribute("aria-label", spec.label);
             input.addEventListener("input", () => {
+                captureSliderBefore(input);
                 edits.adjust[spec.key] = Number(input.value);
                 value.textContent = input.value;
                 render();
@@ -339,31 +524,32 @@ export function openEditor(item, handlers = {}) {
             // 松手才进撤销栈：拖动过程是连续调参，一步一格会把栈刷爆
             input.addEventListener("change", () => {
                 if (String(edits.adjust[spec.key]) !== input.value) return;
-                pushUndoBeforeLastSliderEdit(spec.key, input.value);
+                pushUndoBeforeSliderEdit(input);
             });
             wrap.append(name, input, value);
             slidersBox.append(wrap);
         });
     }
 
-    // 拖动结束后把「拖动前的整段连续调整」合并为一步：实现方式是先弹掉本次
-    // change 前已无快照可弹 —— 这里改为在 input 前打快照、change 时把快照
-    // 移到栈顶合并，等价于「一次拖动 = 一步撤销」。
-    let sliderSnapshot = null;
-    function pushUndoBeforeLastSliderEdit(key, value) {
-        if (sliderSnapshot) {
-            undoStack.push(sliderSnapshot);
-            if (undoStack.length > UNDO_LIMIT) undoStack.shift();
-            sliderSnapshot = null;
-            undoBtn.disabled = false;
-        }
+    // 每个滑块各自保存「本次拖动前」的整份 edits 快照，change 时入栈：
+    // 不同滑块 / 连续多轮拖动互不串台，撤销恢复的值与操作前一致（MOD-05）。
+    const sliderSnapshots = new WeakMap();
+    function pushUndoBeforeSliderEdit(input) {
+        const snap = sliderSnapshots.get(input);
+        if (!snap) return;
+        sliderSnapshots.delete(input);
+        undoStack.push(snap);
+        if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+        redoStack.length = 0; // 新操作后重做链失效
+        syncStackButtons();
     }
-    slidersBox.addEventListener("input", () => {
-        if (!sliderSnapshot) sliderSnapshot = JSON.stringify({ ...edits, adjust: { ...edits.adjust } });
-    }, true);
+    function captureSliderBefore(input) {
+        if (!sliderSnapshots.has(input)) sliderSnapshots.set(input, JSON.stringify(edits));
+    }
 
     function syncChips() {
         buildCropChips();
+        buildOrientationTools();
         buildPresetChips();
         buildSliders();
     }
@@ -396,16 +582,20 @@ export function openEditor(item, handlers = {}) {
 
     async function exportResult() {
         const srcType = (item && item.name || "").toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
-        const blob = await renderBlob(srcType, 0.92);
+        const off = document.createElement("canvas");
+        const rect = renderTo(off);
+        const blob = await new Promise((resolve, reject) => {
+            off.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob 失败"))), srcType, 0.92);
+        });
         const thumbBlob = await renderThumbBlob();
-        return { blob, thumbBlob, width: canvas.width, height: canvas.height };
+        return { blob, thumbBlob, width: rect.w, height: rect.h };
     }
 
     async function saveCopy() {
         if (busy || !image) return;
         busy = true;
         copyBtn.disabled = true;
-        copyBtn.textContent = T("saving", "正在保存…");
+        setButtonText(copyBtn, T("saving", "正在保存…"));
         try {
             const result = await exportResult();
             if (typeof handlers.onSaved === "function") {
@@ -417,7 +607,7 @@ export function openEditor(item, handlers = {}) {
         } finally {
             busy = false;
             copyBtn.disabled = false;
-            copyBtn.textContent = T("saveCopy", "存储为副本");
+            setButtonText(copyBtn, T("saveCopy", "存储为副本"));
         }
     }
 
@@ -432,7 +622,7 @@ export function openEditor(item, handlers = {}) {
             } else {
                 armedBtn.dataset.armed = "1";
                 armedBtn.classList.add("pe-danger");
-                armedBtn.textContent = T("armed", "再点一次确认覆盖");
+                setButtonText(armedBtn, T("armed", "再点一次确认覆盖"));
                 clearTimeout(saveOriginal._armTimer);
                 saveOriginal._armTimer = setTimeout(disarm, ARM_TIMEOUT_MS);
                 return;
@@ -441,7 +631,7 @@ export function openEditor(item, handlers = {}) {
         disarm();
         busy = true;
         armedBtn.disabled = true;
-        armedBtn.textContent = T("saving", "正在保存…");
+        setButtonText(armedBtn, T("saving", "正在保存…"));
         try {
             const result = await exportResult();
             if (typeof handlers.onSaved === "function") {
@@ -453,7 +643,7 @@ export function openEditor(item, handlers = {}) {
         } finally {
             busy = false;
             armedBtn.disabled = false;
-            armedBtn.textContent = T("saveOriginal", "存储到原稿");
+            setButtonText(armedBtn, T("saveOriginal", "存储到原稿"));
         }
     }
 
@@ -461,7 +651,7 @@ export function openEditor(item, handlers = {}) {
         clearTimeout(saveOriginal._armTimer);
         delete armedBtn.dataset.armed;
         armedBtn.classList.remove("pe-danger");
-        armedBtn.textContent = T("saveOriginal", "存储到原稿");
+        setButtonText(armedBtn, T("saveOriginal", "存储到原稿"));
     }
 
     /* ── 开合 ── */
@@ -472,6 +662,19 @@ export function openEditor(item, handlers = {}) {
             e.preventDefault();
             e.stopPropagation(); // 别让底下的预览层把 Esc 抢走
             close();
+            return;
+        }
+        // ⌘Z / Ctrl+Z 撤销，⇧⌘Z / Ctrl+Y 重做
+        const meta = e.metaKey || e.ctrlKey;
+        if (meta && (e.key === "z" || e.key === "Z")) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.shiftKey) applyRedo();
+            else applyUndo();
+        } else if (meta && (e.key === "y" || e.key === "Y")) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyRedo();
         }
     }
 
@@ -486,6 +689,7 @@ export function openEditor(item, handlers = {}) {
     }
 
     undoBtn.addEventListener("click", applyUndo);
+    redoBtn.addEventListener("click", applyRedo);
     resetBtn.addEventListener("click", () => mutate(() => {
         edits.rotate = 0;
         edits.flipH = false;
@@ -502,6 +706,7 @@ export function openEditor(item, handlers = {}) {
 
     win.appendChild(overlay);
     syncChips();
+    syncStackButtons();
 
     // 载入原图（本地 IndexedDB 的本体，复制一份会话级地址，画完即还）
     getMedia(item.id).then((blob) => {
@@ -562,7 +767,10 @@ function ensureStyle() {
 .photo-editor .pe-btn {
     font: inherit; color: inherit; background: rgba(255, 255, 255, 0.12);
     border: none; border-radius: 6px; padding: 4px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
 }
+.photo-editor .pe-btn .ui-icon, .photo-editor .pe-tool .ui-icon { opacity: 0.85; }
+.photo-editor .pe-btn:disabled .ui-icon { opacity: 0.6; }
 .photo-editor .pe-btn:hover { background: rgba(255, 255, 255, 0.2); }
 .photo-editor .pe-btn:disabled { opacity: 0.4; cursor: default; }
 .photo-editor .pe-btn.pe-accent { background: var(--accent, #0a82ff); color: #fff; }
@@ -594,6 +802,15 @@ function ensureStyle() {
 .photo-editor .pe-chip[aria-pressed="true"] {
     background: var(--accent, #0a82ff); border-color: var(--accent, #0a82ff); color: #fff;
 }
+.photo-editor .pe-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.photo-editor .pe-tool {
+    font: inherit; font-size: 12px; color: inherit;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid transparent;
+    border-radius: 8px; padding: 3px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+}
+.photo-editor .pe-tool:hover { background: rgba(255, 255, 255, 0.2); }
+.photo-editor .pe-tool:active { background: var(--accent, #0a82ff); border-color: var(--accent, #0a82ff); }
 .photo-editor .pe-sliders { display: flex; gap: 14px; flex: 1 1 auto; flex-wrap: wrap; }
 .photo-editor .pe-slider-row { display: flex; align-items: center; gap: 6px; flex: 1 1 150px; }
 .photo-editor .pe-slider-label { flex: 0 0 auto; opacity: 0.7; }

@@ -923,8 +923,9 @@ function endDrag(d, x, y) {
         const folder = openFolderItem;
         // 记住文件夹在根网格里的那一格：拖走后若一个可见成员都不剩，这一格也会消失，
         // 统计落点时必须把它排除，否则插入位会多算一格。
-        const rootFolderCell = grid.querySelector(`.container[data-kind="folder"][data-name="folder:${CSS.escape(folder.name)}"]`)
-            || grid.querySelector(`.container[data-kind="app"][data-name="${CSS.escape(d.item.name)}"]`);
+        // 不把名称拼进选择器：CSS.escape 的结果放进引号属性会破坏匹配（MOD-04），改用 dataset 精确比较
+        const rootFolderCell = findCellByDataset(grid, "folder", `folder:${folder.name}`)
+            || findCellByDataset(grid, "app", d.item.name);
         folder.apps = folder.apps.filter((n) => n !== d.item.name);
         const stillVisible = visibleAppsOf(folder).length > 0;
         clearDodge();
@@ -997,7 +998,7 @@ function endDrag(d, x, y) {
             state.items.splice(at === -1 ? state.items.length : at, 0, folder);
             saveLayout();
             renderWithFlip(before, renderRoot);
-            const newCell = grid.querySelector(`.container[data-name="folder:${CSS.escape(folder.name)}"]`);
+            const newCell = findCellByDataset(grid, "folder", `folder:${folder.name}`);
             if (newCell) newCell.classList.add("pop-in");
             return;
         }
@@ -1246,10 +1247,17 @@ folderTitleInput.addEventListener("blur", () => {
 
 /* ─────────────── 重命名 ─────────────── */
 
+/** 按 data-kind / data-name 精确找格：名称含空格、引号、反斜杠都安全（MOD-04）。 */
+function findCellByDataset(scope, kind, name) {
+    if (!scope) return null;
+    return Array.from(scope.querySelectorAll(".container"))
+        .find((c) => c.dataset.kind === kind && c.dataset.name === name) || null;
+}
+
 function findCell(item) {
     const name = item.type === "app" ? item.name : `folder:${item.name}`;
-    return grid.querySelector(`.container[data-kind="${item.type}"][data-name="${CSS.escape(name)}"]`)
-        || (openFolderItem ? folderGrid.querySelector(`.container[data-kind="${item.type}"][data-name="${CSS.escape(name)}"]`) : null);
+    return findCellByDataset(grid, item.type, name)
+        || (openFolderItem ? findCellByDataset(folderGrid, item.type, name) : null);
 }
 
 function startRename(item) {
@@ -1376,13 +1384,13 @@ function zoomLaunch(imgEl) {
 
 // 获取程序坞中对应名称的应用图标，不存在则先加入程序坞再查找
 function getDockImg(name) {
-    // 应用名必须 CSS.escape：ZIP 插件 manifest.name 是任意文本，
-    // 含引号/反斜杠时裸拼选择器直接抛 SyntaxError（BUG-61，findCell 已是转义写法）
-    const sel = `#dock img[alt="${CSS.escape(name)}"]`;
-    let img = document.querySelector(sel);
+    // 应用名是任意文本（ZIP plugin manifest.name）：不拼进属性选择器，
+    // 改为遍历 img.alt 精确比较，含空格/引号/反斜杠都能命中（MOD-04）
+    const findImg = () => Array.from(document.querySelectorAll("#dock img")).find((el) => el.alt === name) || null;
+    let img = findImg();
     if (!img) {
         addToDock(name);
-        img = document.querySelector(sel);
+        img = findImg();
     }
     return img;
 }
@@ -1673,6 +1681,19 @@ function init() {
     const onLanguageChange = () => renderRoot();
     document.addEventListener("languagechange", onLanguageChange);
 
+    // 图标覆盖变化（例如时钟应用随真实时间换帧）：就地换掉图标地址并重绘磁贴，
+    // 布局与页码都不动，磁贴不会跳回原位。
+    const onIconChanged = (e) => {
+        const changed = (e && e.detail && e.detail.id) || "";
+        if (changed && changed !== "clock") return;
+        for (const app of state.apps.values()) {
+            app.icon = getIconForName(app.appId);
+        }
+        renderRoot();
+        if (openFolderItem) renderFolderGrid();
+    };
+    document.addEventListener("deskly-icon-changed", onIconChanged);
+
     // 应用在别的窗口被禁用/重新启用：就地更新可见性并重绘，布局对象保持不动，
     // 这样重新启用后图标回到原来的页与位置，而不是被重建到末尾。
     const onPluginEnabledChange = () => {
@@ -1696,6 +1717,7 @@ function init() {
         document.documentElement.classList.remove("deskly-launchpad-open");
         window.removeEventListener("plugin-unload", onLaunchpadUnload);
         document.removeEventListener("languagechange", onLanguageChange);
+        document.removeEventListener("deskly-icon-changed", onIconChanged);
         document.removeEventListener("plugin-enabled-change", onPluginEnabledChange);
         window.removeEventListener("keydown", onWindowKeydown);
         window.removeEventListener("pointermove", onPointerMove);

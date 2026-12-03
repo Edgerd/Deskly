@@ -13,10 +13,11 @@
 import { useStyle } from "./view-style.js";
 import { createRibbon } from "./ribbon.js";
 import { confirmDiscardIfDirty } from "./dirty-guard.js";
-import { KIND, kindOf, extOf, baseOf, fileName, pickFile, readVfsFile, toBytes, download, saveDocumentFile, rememberRecent, listRecent } from "./office-io.js";
+import { KIND, kindOf, extOf, baseOf, fileName, pickFile, readVfsFile, readVfsBytes, toBytes, download, saveDocumentFile, rememberRecent, listRecent, detectUnmodeledParts, backupBeforeSave } from "./office-io.js";
 import { TEMPLATES, templateLabel, buildTemplate } from "./templates.js";
 import { t } from "./t.js";
 import { iconSvg } from "./icons.js";
+import { createPptEngine } from "./ppt-engine.js";
 import { i18n } from "../../src/javascripts/i18n.js";
 // Quick Look 预览 provider 注册（只挂注册表，编解码器首次预览时才载入）
 import "./quicklook-provider.js";
@@ -82,11 +83,26 @@ const pending = new Map();
 
 /**
  * 把三种格式的差异收敛成 parse / build / blank 三个动作。
+ * PPTX 走原生引擎（ppt-engine.js）：打开时用 pptx-browser 解析，保存时在其原始字节包上
+ * 定点编辑，母版/主题/SmartArt/动画/图表等未建模部件原样保留。引擎会话挂在 inst 上，
+ * 因为 parse 与 build 分属两个入口、adapter 每次都会被重新调用，必须靠实例把它们串起来。
  * @param {string} appId 应用 id
  * @param {string} kind 格式种类
- * @returns {Promise<{saveKind:string, blank:Function, parse:Function, build:Function}>} 适配器
+ * @param {object} [inst] 文档实例（PPTX 必需，用于承载引擎会话）
+ * @returns {Promise<{saveKind:string, blank:Function, parse:Function, build:Function, native:boolean}>} 适配器
  */
-async function adapter(appId, kind) {
+async function adapter(appId, kind, inst) {
+    if (appId === "office.ppt" && inst) {
+        if (!inst._pptEngine) inst._pptEngine = createPptEngine();
+        const engine = inst._pptEngine;
+        return {
+            saveKind: KIND.PPTX,
+            native: true,
+            blank: () => engine.blank(),
+            parse: (bytes) => engine.parse(bytes),
+            build: (model) => engine.build(model),
+        };
+    }
     const codec = await APPS[appId].codec();
     if (appId === "office.excel") {
         const asCsv = kind === KIND.CSV;
@@ -126,6 +142,71 @@ const MIME = {
 };
 
 /* ───────────────────────── 实例装配 ───────────────────────── */
+
+/**
+ * 把当前页画到保真画布上（P1）。
+ *
+ * 画布负责 DOM 画不出的内容（SmartArt / 图表 / 表格 / 连接线 / 背景 / 图片）；
+ * 标题与正文的形状要跳过——它们的字由 DOM 按真实几何叠在画布之上，
+ * 这样画面保真、文字又能点能改。
+ *
+ * 只有原生引擎（打开过真实 PPTX）才有 renderer；新建文档走不了这条路，直接返回。
+ *
+ * @param {object} inst 实例
+ * @param {HTMLCanvasElement} canvas 目标画布
+ * @param {number} slideIndex 页序号
+ * @param {string[]} overlayIds 交给 DOM 接管的形状 id
+ * @returns {Promise<void>}
+ */
+async function renderFidelityCanvas(inst, canvas, slideIndex, overlayIds) {
+    const engine = inst._pptEngine;
+    if (!engine || !engine.native || !engine.renderer) return;
+    const { renderSlideCanvas } = await import("./ppt-canvas.js");
+    await renderSlideCanvas(engine.renderer, slideIndex, canvas, undefined, {
+        skipShapeIds: overlayIds || [],
+    });
+}
+
+/**
+ * 放映层准备保真画面（P2）：把整页渲染到放映画布，并备好可逐组播放的动画。
+ *
+ * 文字不再由 DOM 近似排版，整页都由渲染器画出，所以这里不跳过任何形状。
+ *
+ * @param {object} inst 实例
+ * @param {HTMLCanvasElement} canvas 放映画布
+ * @param {number} slideIndex 页序号
+ * @returns {Promise<{groups:number}>}
+ */
+async function preparePresentSlide(inst, canvas, slideIndex) {
+    const engine = inst._pptEngine;
+    if (!engine || !engine.native || !engine.renderer) return { groups: 0 };
+    const { prepareSlide } = await import("./ppt-play.js");
+    const prep = await prepareSlide(engine.renderer, slideIndex, canvas, undefined, {});
+    inst._pptPrep = prep;
+    const groups = prep && prep.timeline && prep.timeline.groups ? prep.timeline.groups.length : 0;
+    return { groups };
+}
+
+/**
+ * 放映层播放某一组点击动画（P2）。
+ *
+ * @param {object} inst 实例
+ * @param {HTMLCanvasElement} canvas 放映画布
+ * @param {number} slideIndex 页序号
+ * @param {number} groupIndex 点击组序号
+ * @returns {Promise<void>}
+ */
+async function playPresentGroup(inst, canvas, slideIndex, groupIndex) {
+    const prep = inst._pptPrep;
+    if (!prep || !prep.hasAnimation) return;
+    const { playGroup } = await import("./ppt-play.js");
+    await new Promise((resolve) => {
+        const handle = playGroup(canvas, prep, groupIndex, { onDone: resolve });
+        if (!handle) { resolve(); return; }
+        inst._pptPlayHandle = handle;
+    });
+    inst._pptPlayHandle = null;
+}
 
 /**
  * 装配一个应用窗口：视图 → 功能区 → 命令路由 → 快捷键。
@@ -175,6 +256,15 @@ async function bindApp(win, appId) {
     inst.view = module.createView(inst.viewEl, {
         onInput: () => { setDirty(inst, true); syncRibbon(inst); },
         onSelectionChange: () => syncRibbon(inst),
+        // 保真画布（P1）：把当前页画到视图给的 canvas 上。
+        // 标题与正文由 DOM 按真实几何叠在画布之上，所以这里要把「归 DOM 管的形状」跳过。
+        renderCanvas: (canvas, slideIndex, overlayIds) => renderFidelityCanvas(inst, canvas, slideIndex, overlayIds),
+        // 放映层保真画面 + 逐组点击动画（P2）
+        preparePresent: (canvas, slideIndex) => preparePresentSlide(inst, canvas, slideIndex),
+        playPresentAnimation: (canvas, slideIndex, groupIndex) =>
+            playPresentGroup(inst, canvas, slideIndex, groupIndex),
+        // 只有打开过真实 PPTX 才有渲染器；新建文档没渲染器，放映退回旧的 DOM 近似排版
+        presentFidelity: () => !!(inst._pptEngine && inst._pptEngine.native && inst._pptEngine.renderer),
     });
 
     inst.ribbon = createRibbon(inst.ribbonEl, {
@@ -374,10 +464,14 @@ function confirmDiscard(inst) {
 /** 新建空白文档 */
 async function newDocument(inst) {
     if (!(await confirmDiscard(inst))) return;
-    const ad = await adapter(inst.appId, APPS[inst.appId].kind);
+    // 新建是「无来源」文档：丢掉上一个文件留下的原生引擎会话，避免保存时误用旧包
+    if (inst._pptEngine) inst._pptEngine.reset();
+    const ad = await adapter(inst.appId, APPS[inst.appId].kind, inst);
     inst.kind = ad.saveKind;
     inst.name = fileName(inst.kind, blankNameFor(inst.appId));
     inst.path = "";
+    // 与 applyTemplate 入口一致：先收掉查找浮层，避免计数指向旧模型（MOD-06）
+    openFindGuard(inst);
     inst.view.clear();
     inst.dirty = false;
     note(inst, t("statusBlank", "空白文档"));
@@ -395,7 +489,9 @@ async function applyTemplate(inst, templateId) {
     const model = buildTemplate(inst.appId, templateId);
     if (!model) return;
     if (!(await confirmDiscard(inst))) return;
-    const ad = await adapter(inst.appId, APPS[inst.appId].kind);
+    // 模板同样是无来源文档：清除旧原生会话
+    if (inst._pptEngine) inst._pptEngine.reset();
+    const ad = await adapter(inst.appId, APPS[inst.appId].kind, inst);
     inst.kind = ad.saveKind;
     inst.name = fileName(inst.kind, templateLabel(inst.appId, templateId));
     inst.path = "";
@@ -412,7 +508,7 @@ async function applyTemplate(inst, templateId) {
 async function openBytes(inst, bytes, name, path) {
     const kind = kindOf(name);
     if (kind === KIND.UNKNOWN) throw new Error(t("statusUnsupportedType", "不支持的文件类型：{ext}").replace("{ext}", `.${extOf(name) || name}`));
-    const ad = await adapter(inst.appId, kind);
+    const ad = await adapter(inst.appId, kind, inst);
     const text = kind === KIND.TXT || kind === KIND.CSV ? new TextDecoder("utf-8").decode(bytes) : null;
     const model = await ad.parse(bytes, text);
     inst.kind = ad.saveKind;
@@ -461,9 +557,39 @@ async function saveDocument(inst) {
 
 /** 实际写盘一次：失败原因进状态栏并返回 false，不假装成功 */
 async function persistDocument(inst) {
-    const ad = await adapter(inst.appId, inst.kind);
+    const ad = await adapter(inst.appId, inst.kind, inst);
     const data = await ad.build(inst.view.read());
     const name = fileName(inst.kind, baseOf(inst.name));
+    // B1-a：只在真正覆盖写盘前做两道防线，新建文档（无来源路径）不打扰
+    // 原生 PPTX 引擎在原始字节包上定点编辑，未建模部件原样保留，「内容会丢」的告警对它不适用；
+    // 但覆盖写盘前的原件备份仍然要做，留一份可回滚的副本。
+    if (inst.path) {
+        if (!ad.native) {
+            // ① 未建模部件告警：codec 在 parse 阶段就丢了这些内容，必须检测「原文件」而非刚生成的新字节
+            const originalBytes = await readVfsBytes(inst.path);
+            const unmodeled = originalBytes ? await detectUnmodeledParts(originalBytes, inst.kind) : [];
+            if (unmodeled.length) {
+                const d = typeof window !== "undefined" ? window.__dialog : null;
+                if (!d || typeof d.messageBox !== "function") return false; // 无法确认就宁可不写
+                const choice = await d.messageBox({
+                    title: t("unmodeledTitle", "保存警告：未建模部件"),
+                    message: t("unmodeledMessage", "「{name}」包含当前编辑器未建模的部件（{parts}），保存可能丢失这些内容。建议取消并另存原件。")
+                        .replace("{name}", inst.name || t("unnamed", "未命名"))
+                        .replace("{parts}", unmodeled.join("、")),
+                    dismissValue: "cancel",
+                    danger: true,
+                    buttons: [
+                        { label: t("unmodeledCancel", "取消保存"), value: "cancel", style: "secondary" },
+                        { label: t("unmodeledContinue", "仍然保存"), value: "continue", style: "primary" },
+                    ],
+                });
+                if (choice !== "continue") return false;
+            }
+        }
+        // ② 原文件字节备份：覆盖写盘前先留一份可回滚的原件（原生/旧引擎一视同仁）
+        const backup = await backupBeforeSave(inst.path);
+        if (backup) note(inst, t("statusBackup", "已备份原文件：{path}").replace("{path}", backup));
+    }
     const result = await saveDocumentFile(name, data, inst.kind, inst.path);
     if (!result.ok) {
         note(inst, result.reauth
@@ -485,7 +611,7 @@ async function persistDocument(inst) {
 /** 下载一份副本（不改当前文档名） */
 async function downloadDocument(inst) {
     await guard(inst, async () => {
-        const ad = await adapter(inst.appId, inst.kind);
+        const ad = await adapter(inst.appId, inst.kind, inst);
         const data = await ad.build(inst.view.read());
         const name = fileName(inst.kind, baseOf(inst.name));
         download(name, data, MIME[inst.kind]);
@@ -741,6 +867,10 @@ function disposeInstance(inst) {
     if (inst.view) {
         if (inst.view.dispose) inst.view.dispose();
         inst.view = null;
+    }
+    if (inst._pptEngine) {
+        inst._pptEngine.dispose();
+        inst._pptEngine = null;
     }
 }
 

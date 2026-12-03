@@ -56,7 +56,7 @@
     font-size: calc(10.5px * var(--excel-zoom));
     color: #a4262c;
     background: rgba(164, 38, 44, 0.1);
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 /* 已筛选提示：地址栏右侧的小徽章（清除筛选后隐藏） */
@@ -65,8 +65,8 @@
     padding: 1px 7px;
     font-size: calc(10.5px * var(--excel-zoom));
     color: var(--office-accent);
-    background: rgba(10, 108, 255, 0.1);
-    border-radius: 8px;
+    background: color-mix(in srgb, var(--office-accent) 10%, transparent);
+    border-radius: 0;
 }
 
 /* 筛选对话框：常驻 DOM，is-open 时浮在网格上方 */
@@ -81,7 +81,7 @@
     box-sizing: border-box;
     padding: 16px;
     border: 1px solid var(--office-divider);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--office-panel);
     color: var(--office-text);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
@@ -110,7 +110,7 @@
     min-width: 0;
     padding: 6px 8px;
     border: 1px solid var(--office-divider);
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-input-bg, var(--office-panel));
     color: inherit;
     font: inherit;
@@ -124,7 +124,7 @@
 .excel-view .excel-filter-dialog-actions button {
     padding: 6px 14px;
     border: 1px solid var(--office-divider);
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-chrome);
     color: inherit;
     font: inherit;
@@ -156,14 +156,14 @@
     flex: none;
     padding: 4px;
     border: 1px solid var(--office-divider);
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-chrome);
 }
 
 .excel-view .excel-image img {
     display: block;
     height: auto;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .excel-view .excel-image-del {
@@ -174,7 +174,7 @@
     height: 18px;
     padding: 0;
     border: 0;
-    border-radius: 0 5px 0 5px;
+    border-radius: 0;
     background: rgba(0, 0, 0, 0.55);
     color: #fff;
     font: inherit;

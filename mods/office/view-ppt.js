@@ -355,6 +355,42 @@ function normalizeSlide(raw) {
         images: normalizeViewImages(s.images),
         notes: typeof s.notes === "string" ? s.notes : "",
         transition: normalizeTransition(s.transition),
+        // 保真摆位方案（来自 ppt-layout.js 的 fidelityPlan）：null = 用旧的语义排版
+        plan: normalizePlan(s.plan),
+    };
+}
+
+/**
+ * 保真摆位方案归一：只要 title / body 至少有一个带完整定位值就认。
+ * 结构不对或字段缺失一律降级为 null（回退 flex 语义排版），不做半真半假的画面。
+ * @param {*} raw 外来方案
+ * @returns {{title:object|null, body:object|null}|null}
+ */
+function normalizePlan(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const pick = (b) => {
+        if (!b || typeof b !== "object") return null;
+        const need = ["left", "top", "width", "height"];
+        for (const k of need) {
+            if (typeof b[k] !== "string" || !b[k]) return null;
+        }
+        return {
+            left: b.left,
+            top: b.top,
+            width: b.width,
+            height: b.height,
+            fontSize: typeof b.fontSize === "string" ? b.fontSize : null,
+            color: typeof b.color === "string" ? b.color : null,
+        };
+    };
+    const title = pick(raw.title);
+    const body = pick(raw.body);
+    if (!title && !body) return null;
+    return {
+        title,
+        body,
+        // 交给 DOM 接管的形状 id（canvas 层据此跳过这些形状）
+        overlayIds: Array.isArray(raw.overlayIds) ? raw.overlayIds.map(String) : [],
     };
 }
 
@@ -393,6 +429,29 @@ export function createView(viewEl, opts) {
     const hooks = opts || {};
     const onInput = typeof hooks.onInput === "function" ? hooks.onInput : () => {};
     const onSelectionChange = typeof hooks.onSelectionChange === "function" ? hooks.onSelectionChange : () => {};
+    /**
+     * 保真画布回调（P1）：由外壳（script.js）注入，把当前页画到视图给的 canvas 上。
+     * 回调签名：(canvas, slideIndex) => Promise<void>|void
+     * 不注入时视图照旧用纯 DOM 排版（新建文档 / 旧文件路径）。
+     */
+    const renderCanvas = typeof hooks.renderCanvas === "function" ? hooks.renderCanvas : null;
+    /**
+     * 放映层的保真画面回调（P2）：把放映页准备成可播放的画面。
+     * 回调签名：(canvas, slideIndex) => Promise<{groups:number}>|void
+     */
+    const preparePresent = typeof hooks.preparePresent === "function" ? hooks.preparePresent : null;
+    /**
+     * 放映层能不能用保真画面（只有打开过真实 PPTX 才有渲染器）。
+     * 回调签名：() => boolean
+     */
+    const presentFidelity = typeof hooks.presentFidelity === "function"
+        ? hooks.presentFidelity
+        : () => !!preparePresent;
+    /**
+     * 放映层的动画回调（P2）：播放某一页的第 groupIndex 组点击动画。
+     * 回调签名：(canvas, slideIndex, groupIndex) => Promise<void>|void
+     */
+    const playPresentAnimation = typeof hooks.playPresentAnimation === "function" ? hooks.playPresentAnimation : null;
     const doc = viewEl.ownerDocument || (typeof document !== "undefined" ? document : null);
 
     /* 监听登记表：注册与 dispose 逐条对账用，全部只注册一次（行 / 缩略图走事件委托） */
@@ -409,6 +468,8 @@ export function createView(viewEl, opts) {
     let pageSize = "16:9";
     /** 放映层句柄（{ layer, stage, count, hint, exitBtn, page, bound, saved, canvas, prevFocus }），没在放映时为 null */
     let present = null;
+    /** 保真画布的重绘句柄（一帧只画一次） */
+    let canvasRaf = 0;
     let disposed = false;
 
     /* ── 骨架 ── */
@@ -418,6 +479,8 @@ export function createView(viewEl, opts) {
     const thumbList = el("div", "ppt-thumbs");
     const main = el("div", "ppt-main");
     const sheet = el("div", "ppt-sheet");
+    /** 保真画布：承接 SmartArt / 图表 / 表格 / 连接线 / 背景这些 DOM 画不出的内容 */
+    const canvas = el("canvas", "ppt-canvas");
     const titleInput = el("input", "ppt-title");
     titleInput.type = "text";
     /** 纸面图片层：铺满纸面，按模型 x/y/宽高绝对定位，每张可拖动、带删除按钮 */
@@ -453,7 +516,7 @@ export function createView(viewEl, opts) {
 
     tools.append(addPageBtn, delPageBtn, upBtn, downBtn);
     side.append(tools, thumbList);
-    sheet.append(titleInput, picsBox, bodyBox, addBullet, addBulletRight, bodyNote);
+    sheet.append(canvas, titleInput, picsBox, bodyBox, addBullet, addBulletRight, bodyNote);
     main.append(stage);
     root.append(side, main);
 
@@ -614,6 +677,60 @@ export function createView(viewEl, opts) {
         const fs = bodyFontSize(slide.size);
         // 字号是"整页正文"的属性，写在容器上由两栏一起继承
         bodyBox.style.fontSize = fs;
+
+        paintFidelity(slide);
+    }
+
+    /**
+     * 保真摆位：把真实 PPTX 的形状矩形写到标题框 / 正文框上。
+     *
+     * 只在这一页拿到了完整真实几何时才做（slide.plan 存在）；否则清掉行内定位值，
+     * 让 CSS 回到 flex 语义排版。绝不出现「框是猜的、字是真的」这种半真半假的画面。
+     * @param {object} slide 当前页
+     * @returns {void}
+     */
+    function paintFidelity(slide) {
+        const plan = slide && slide.plan;
+        const on = !!(plan && (plan.title || plan.body));
+        sheet.classList.toggle("ppt-fidelity", on);
+        if (!on) {
+            // 清掉可能残留的行内定位值
+            [titleInput, bodyBox].forEach((node) => {
+                node.style.left = "";
+                node.style.top = "";
+                node.style.width = "";
+                node.style.height = "";
+                node.style.fontSize = "";
+            });
+            return;
+        }
+        const applyBox = (node, box) => {
+            if (!box) {
+                node.style.left = "";
+                node.style.top = "";
+                node.style.width = "";
+                node.style.height = "";
+                node.style.fontSize = "";
+                return;
+            }
+            node.style.left = box.left;
+            node.style.top = box.top;
+            node.style.width = box.width;
+            node.style.height = box.height;
+            // 字号用 cqw（相对纸面宽），纸面缩放时字跟着缩，不会错位
+            if (box.fontSize) node.style.fontSize = box.fontSize;
+        };
+        applyBox(titleInput, plan.title);
+        applyBox(bodyBox, plan.body);
+        // 「添加要点」按钮贴到正文框下沿，别挡住真实内容
+        if (plan.body) {
+            addBullet.style.left = plan.body.left;
+            addBullet.style.top = "";
+            addBullet.style.bottom = "2px";
+        } else {
+            addBullet.style.left = "";
+            addBullet.style.bottom = "";
+        }
     }
 
     /** 把图片模型坐标（960×540 基准）刷成百分比绝对定位，随纸面缩放 */
@@ -719,6 +836,48 @@ export function createView(viewEl, opts) {
         renderRows();
         renderPics();
         paintSheet();
+        paintCanvas();
+    }
+
+    /**
+     * 画保真画布（P1）：把当前页交给外壳注入的回调去画。
+     *
+     * 外壳那边负责调 ppt-canvas.js 的 renderSlideCanvas，并把「交给 DOM 接管的形状」
+     * 跳过（那部分字由 DOM 按真实几何叠在上面）。这里只管触发与显示状态：
+     * 画失败不打断编辑——保真画布是锦上添花，文字始终要能改。
+     * @returns {void}
+     */
+    function paintCanvas() {
+        if (!renderCanvas) {
+            sheet.classList.remove("ppt-has-canvas");
+            return;
+        }
+        const slide = current();
+        const plan = slide && slide.plan;
+        // 没有摆位方案就没有「哪些形状归 DOM 管」的依据，画布会盖住字 —— 不画
+        if (!plan) {
+            sheet.classList.remove("ppt-has-canvas");
+            return;
+        }
+        sheet.classList.add("ppt-has-canvas");
+        // 同一次操作可能连着改好几处（增删页 / 换版式 / 撤销），一帧只画一次
+        if (canvasRaf) cancelAnimationFrame(canvasRaf);
+        canvasRaf = requestAnimationFrame(() => {
+            canvasRaf = 0;
+            if (disposed) return;
+            try {
+                const result = renderCanvas(canvas, index, plan.overlayIds || []);
+                if (result && typeof result.catch === "function") {
+                    result.catch((err) => {
+                        console.warn("[ppt] 保真画布渲染失败：", err);
+                        sheet.classList.remove("ppt-has-canvas");
+                    });
+                }
+            } catch (err) {
+                console.warn("[ppt] 保真画布渲染失败：", err);
+                sheet.classList.remove("ppt-has-canvas");
+            }
+        });
     }
 
     /* ── 草稿 ↔ 模型 ── */
@@ -1075,6 +1234,7 @@ export function createView(viewEl, opts) {
     function renderPresent() {
         if (!present) return;
         const slide = model.slides[present.page] || {};
+        const pageIdx = present.page;
         const derived = pickTextColor(slide.background);
         present.stage.textContent = "";
         present.stage.className = "ppt-show-stage"
@@ -1089,23 +1249,61 @@ export function createView(viewEl, opts) {
             wipe: "ppt-anim-wipe",
         }[normalizeTransition(slide.transition)];
         if (present.anim && animClass) page.classList.add(animClass);
-        if (slide.layout !== "blank") {
-            const heading = el("h2", "ppt-show-title", slide.title || "");
-            if (slide.titleColor || derived) heading.style.color = slide.titleColor || derived;
-            page.appendChild(heading);
+
+        // 保真画面优先（P2）：整页按真实 PPT 渲染到画布上，文字也不再走 DOM 近似排版
+        let fidelity = !!preparePresent;
+        try {
+            fidelity = !!presentFidelity();
+        } catch (err) {
+            console.warn("[ppt] 放映保真能力检测失败：", err);
         }
-        if (layoutHasBody(slide)) {
-            const cols = el("div", "ppt-show-cols");
-            // 字号写在正文容器上（它是 .ppt-show-page 这个查询容器的子节点），两栏一起继承
-            cols.style.fontSize = bodyFontSize(slide.size);
-            if (slide.layout === "twoColumn") cols.classList.add("ppt-two");
-            const bodyColor = slide.color || derived || "";
-            cols.appendChild(showLines(slide.bullets, bodyColor));
-            if (slide.layout === "twoColumn") cols.appendChild(showLines(slide.bulletsRight, bodyColor));
-            page.appendChild(cols);
+        if (fidelity) {
+            const canvas = el("canvas", "ppt-show-canvas");
+            page.classList.add("ppt-show-fidelity");
+            page.appendChild(canvas);
+            present.showCanvas = canvas;
+        } else {
+            present.showCanvas = null;
+            if (slide.layout !== "blank") {
+                const heading = el("h2", "ppt-show-title", slide.title || "");
+                if (slide.titleColor || derived) heading.style.color = slide.titleColor || derived;
+                page.appendChild(heading);
+            }
+            if (layoutHasBody(slide)) {
+                const cols = el("div", "ppt-show-cols");
+                // 字号写在正文容器上（它是 .ppt-show-page 这个查询容器的子节点），两栏一起继承
+                cols.style.fontSize = bodyFontSize(slide.size);
+                if (slide.layout === "twoColumn") cols.classList.add("ppt-two");
+                const bodyColor = slide.color || derived || "";
+                cols.appendChild(showLines(slide.bullets, bodyColor));
+                if (slide.layout === "twoColumn") cols.appendChild(showLines(slide.bulletsRight, bodyColor));
+                page.appendChild(cols);
+            }
         }
         present.stage.appendChild(page);
         present.count.textContent = `${present.page + 1} / ${model.slides.length}`;
+
+        // 画布渲染是异步的：渲染完再决定这一页有没有点击动画
+        present.animGroups = 0;
+        present.animNext = 0;
+        present.playing = false;
+        if (fidelity) {
+            const canvas = page.querySelector(".ppt-show-canvas");
+            try {
+                const res = preparePresent(canvas, pageIdx);
+                if (res && typeof res.then === "function") {
+                    res.then((info) => {
+                        if (!present || present.page !== pageIdx) return;
+                        present.animGroups = (info && info.groups) || 0;
+                        present.animNext = 0;
+                    }).catch((err) => {
+                        console.warn("[ppt] 放映画面渲染失败：", err);
+                    });
+                }
+            } catch (err) {
+                console.warn("[ppt] 放映画面渲染失败：", err);
+            }
+        }
     }
 
     /**
@@ -1132,6 +1330,36 @@ export function createView(viewEl, opts) {
         showPresent(present.page + delta, true);
     }
 
+    /**
+     * 放映时点击 / 按键的共同入口：先放下一组点击动画，没有动画了才翻页。
+     * macOS/PPT 的行为是「一次点击放一段动画，连点到没动画了才进下一页」。
+     * @returns {boolean} 是否被动画消费（true = 不翻页）
+     */
+    function presentAdvance() {
+        if (!present) return false;
+        const groups = present.animGroups || 0;
+        if (groups > (present.animNext || 0)) {
+            const groupIndex = present.animNext;
+            present.animNext = groupIndex + 1;
+            present.playing = true;
+            try {
+                const canvas = present.showCanvas;
+                const res = playPresentAnimation ? playPresentAnimation(canvas, present.page, groupIndex) : null;
+                if (res && typeof res.then === "function") {
+                    res.then(() => { if (present) present.playing = false; })
+                        .catch(() => { if (present) present.playing = false; });
+                } else if (present) {
+                    present.playing = false;
+                }
+            } catch (err) {
+                console.warn("[ppt] 放映动画播放失败：", err);
+                if (present) present.playing = false;
+            }
+            return true;
+        }
+        return false;
+    }
+
     const onPresentKey = (e) => {
         if (!present) return;
         const k = e.key;
@@ -1142,6 +1370,7 @@ export function createView(viewEl, opts) {
         }
         if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "Spacebar" || k === "PageDown") {
             e.preventDefault();
+            if (presentAdvance()) return;
             stepPresent(1);
             return;
         }
@@ -1170,6 +1399,7 @@ export function createView(viewEl, opts) {
         }
         // 信息条上的其它区域不翻页，只有画面本身翻页
         if (e.target.closest(".ppt-show-bar")) return;
+        if (presentAdvance()) return;
         stepPresent(1);
     };
 
@@ -1209,6 +1439,10 @@ export function createView(viewEl, opts) {
             exitBtn,
             page: 0,
             anim: false,
+            animGroups: 0,
+            animNext: 0,
+            playing: false,
+            showCanvas: null,
             bound: [],
             canvas,
             prevFocus: doc.activeElement || null,
@@ -1662,6 +1896,10 @@ export function createView(viewEl, opts) {
                     images: s.images.map((img) => ({ ...img })),
                     notes: String(s.notes || ""),
                     transition: s.transition || "none",
+                    // 保真摆位方案随模型回传，编辑后几何不变、位置不跳
+                    plan: s.plan
+                        ? { title: s.plan.title, body: s.plan.body, overlayIds: s.plan.overlayIds }
+                        : null,
                 })),
             };
         },
@@ -1680,6 +1918,7 @@ export function createView(viewEl, opts) {
         /** 摘掉所有监听并卸载 DOM；放映层也在这里兜底关掉；没有定时器与 rAF 需要清理 */
         dispose() {
             stopPresent();
+            if (canvasRaf) { cancelAnimationFrame(canvasRaf); canvasRaf = 0; }
             for (const [node, type, handler, options] of bound) node.removeEventListener(type, handler, options);
             bound.length = 0;
             history = [];

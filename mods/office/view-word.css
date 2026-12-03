@@ -123,7 +123,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
     box-sizing: border-box;
     padding: 16px;
     border: 1px solid var(--office-border, rgba(0, 0, 0, 0.14));
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--office-panel, #ffffff);
     color: var(--office-text, #24252a);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
@@ -141,7 +141,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
     box-sizing: border-box;
     padding: 8px 10px;
     border: 1px solid var(--office-border, rgba(0, 0, 0, 0.14));
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-input-bg, #ffffff);
     color: inherit;
     font: inherit;
@@ -157,20 +157,20 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
 .word-page-dialog-actions button {
     padding: 6px 14px;
     border: 1px solid var(--office-border, rgba(0, 0, 0, 0.14));
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-button-bg, #f5f5f7);
     color: inherit;
     font: inherit;
     cursor: pointer;
 }
 .word-page-dialog-ok {
-    background: var(--office-accent, #0a6cff);
-    border-color: var(--office-accent, #0a6cff);
+    background: var(--office-accent, #2b579a);
+    border-color: var(--office-accent, #2b579a);
     color: #ffffff;
 }
 .word-margin-dialog-ok {
-    background: var(--office-accent, #0a6cff);
-    border-color: var(--office-accent, #0a6cff);
+    background: var(--office-accent, #2b579a);
+    border-color: var(--office-accent, #2b579a);
     color: #ffffff;
 }
 .word-page-dialog-cancel {
@@ -199,7 +199,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
     box-sizing: border-box;
     padding: 6px 8px;
     border: 1px solid var(--office-border, rgba(0, 0, 0, 0.14));
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--office-input-bg, #ffffff);
     color: inherit;
     font: inherit;
@@ -210,7 +210,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
     margin: 0 0 10px;
     padding: 1px 4px;
     outline: none;
-    border-radius: 4px;
+    border-radius: 0;
     white-space: pre-wrap;
     overflow-wrap: break-word;
     caret-color: var(--office-accent);
@@ -226,7 +226,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
 .word-image img {
     max-width: 100%;
     height: auto;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 /* 段式：标题不换标签，靠 data-kind / data-level（role=heading 由 JS 同步写，无障碍不缺） */
@@ -299,7 +299,7 @@ html[data-theme="dark"] .word-paper { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45
 .word-view.show-marks .word-tab {
     background: var(--word-soft);
     outline: 1px solid var(--word-rule);
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 .word-view.show-marks .word-tab::before {

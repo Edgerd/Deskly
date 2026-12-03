@@ -52,7 +52,7 @@
     color: var(--office-text);
     background: rgba(255, 255, 255, 0.72);
     border: 1px solid var(--office-divider);
-    border-radius: 6px;
+    border-radius: 0;
     cursor: default;
 }
 
@@ -77,7 +77,7 @@
     overflow: hidden;
     background: #fff;
     border: 1px solid var(--office-divider);
-    border-radius: 5px;
+    border-radius: 0;
     box-sizing: border-box;
     cursor: default;
 }
@@ -190,11 +190,11 @@
     color: inherit;
     background: var(--office-panel);
     border: 1px solid var(--office-divider);
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .office-ppt .ppt-notes-input:focus {
-    outline: 2px solid var(--office-accent-soft, rgba(10, 108, 255, 0.35));
+    outline: 2px solid var(--office-accent-soft, rgba(210, 71, 38, 0.35));
     outline-offset: 1px;
 }
 
@@ -260,7 +260,7 @@
     width: 100%;
     max-width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 0;
     cursor: move;
 }
 
@@ -272,7 +272,7 @@
     height: 20px;
     padding: 0;
     border: 0;
-    border-radius: 0 4px 0 4px;
+    border-radius: 0;
     background: rgba(0, 0, 0, 0.55);
     color: #fff;
     font: inherit;
@@ -375,7 +375,7 @@
     color: var(--office-muted);
     background: transparent;
     border: 1px dashed var(--office-divider);
-    border-radius: 6px;
+    border-radius: 0;
     cursor: default;
 }
 
@@ -402,6 +402,74 @@
 }
 .office-ppt .ppt-sheet.ppt-on-dark .ppt-addbullet:hover { color: #fff; border-color: #fff; }
 .office-ppt .ppt-sheet.ppt-on-dark .ppt-body.ppt-two .ppt-bullets-right { border-left-color: rgba(255, 255, 255, 0.22); }
+
+/* ── 保真画布（P1）──────────────────────────────────────────────────────
+   canvas 铺满纸面，承接 SmartArt / 图表 / 表格 / 连接线 / 背景这些 DOM 画不出的内容；
+   标题与正文仍由 DOM 按真实矩形叠在它上面，所以文字始终可点、可改。 */
+.office-ppt .ppt-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    /* 画布还没画出来时别露出白底 */
+    background: transparent;
+}
+
+/* 标题/正文/图片层抬到画布之上 */
+.office-ppt .ppt-sheet.ppt-has-canvas .ppt-title,
+.office-ppt .ppt-sheet.ppt-has-canvas .ppt-body {
+    z-index: 3;
+}
+
+.office-ppt .ppt-sheet.ppt-has-canvas .ppt-pics {
+    z-index: 2;
+}
+
+/* ── 保真排版模式（P1）────────────────────────────────────────────────────
+   从真实 PPTX 抽到的形状矩形直接摆位：标题框、正文框各自按原件坐标落在纸面上。
+   开启条件是这一页「所有框都拿到了真实几何」（见 ppt-layout.js 的 fidelityPlan），
+   拿不到就继续用上面的 flex 语义排版，绝不做半真半假的混合画面。 */
+.office-ppt .ppt-sheet.ppt-fidelity {
+    /* 纸面内边距归零：位置完全由真实矩形决定，留白也是原件的留白 */
+    padding: 0;
+    display: block;
+}
+
+.office-ppt .ppt-sheet.ppt-fidelity .ppt-title {
+    position: absolute;
+    margin: 0;
+    border-bottom: 0;
+    /* 标题按真实矩形定位（JS 写行内 left/top/width/height/font-size） */
+}
+
+.office-ppt .ppt-sheet.ppt-fidelity .ppt-body {
+    position: absolute;
+    display: block;
+    flex: none;
+}
+
+.office-ppt .ppt-sheet.ppt-fidelity .ppt-bullets {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+    overflow-y: auto;
+}
+
+/* 保真模式下正文里不再画 flex 的默认分栏线（位置已由真实矩形决定） */
+.office-ppt .ppt-sheet.ppt-fidelity .ppt-body.ppt-two .ppt-bullets-right {
+    border-left: 0;
+    padding-left: 0;
+}
+
+/* 保真模式下「添加要点」按钮贴到正文框底部，不占纸面流式位置 */
+.office-ppt .ppt-sheet.ppt-fidelity .ppt-addbullet {
+    position: absolute;
+    font-size: clamp(10px, 1.1cqw, 15px);
+    padding: 2px 6px;
+}
 
 .office-ppt .ppt-note {
     flex: none;
@@ -452,7 +520,7 @@
     color: #fff;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.26);
-    border-radius: 4px;
+    border-radius: 0;
     cursor: default;
 }
 
@@ -466,11 +534,12 @@
     justify-content: center;
     overflow: hidden;
     background: #fff;
-    border-radius: 8px;
+    border-radius: 0;
     box-sizing: border-box;
 }
 
 .office-ppt .ppt-show-page {
+    position: relative;
     width: min(100%, 1180px);
     aspect-ratio: 16 / 9;
     max-height: 100%;
@@ -487,6 +556,23 @@
 
 /* 放映也按 ppt.fitSlide 的比例出画面（同样只是显示比例，不进模型） */
 .office-ppt .ppt-show-stage.ppt-ratio43 .ppt-show-page { aspect-ratio: 4 / 3; }
+
+/* 放映页里的保真画面（P2）：整页按真实 PPT 渲染到画布，铺满纸面 */
+.office-ppt .ppt-show-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 有保真画面时，纸面本身只当定位容器（去掉内边距与居中排版） */
+.office-ppt .ppt-show-page.ppt-show-fidelity {
+    padding: 0;
+    display: block;
+}
 
 /* 切页动画：按目标页 transition 施加；none 不加类。 */
 .office-ppt .ppt-show-page.ppt-anim-fade { animation: ppt-fade-in 260ms ease-out both; }

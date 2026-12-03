@@ -26,10 +26,21 @@
     box-sizing: border-box;
 }
 
-.office-word { --office-accent: #2b6fd4; }
-.office-excel { --office-accent: #1f9e5a; }
-/* 演示用 Keynote 红；表格用 Numbers 绿；文稿保留原蓝 */
-.office-ppt { --office-accent: #d7373f; }
+/* 配色改为 Microsoft Office 主题色（应用名称与图标仍沿用 iWork 品牌包，不随配色变）：
+   文稿 = Word 蓝、表格 = Excel 绿、演示 = PowerPoint 红。
+   --office-accent-soft 是同色系浅版，给聚焦描边等弱强调用。 */
+.office-word {
+    --office-accent: #2b579a;
+    --office-accent-soft: rgba(43, 87, 154, 0.35);
+}
+.office-excel {
+    --office-accent: #217346;
+    --office-accent-soft: rgba(33, 115, 70, 0.35);
+}
+.office-ppt {
+    --office-accent: #d24726;
+    --office-accent-soft: rgba(210, 71, 38, 0.35);
+}
 
 /* ── 标题栏：红绿灯在左内缩 20px，其后是文档标题、未保存标记、快速访问工具栏与文件名 ── */
 .office .office-titlebar {
@@ -57,7 +68,7 @@
     font-size: 11px;
     color: var(--office-accent);
     padding: 1px 7px;
-    border-radius: 8px;
+    border-radius: 0;
     background: rgba(0, 0, 0, 0.05);
 }
 

@@ -33,15 +33,15 @@
     background: transparent;
     border: 1px solid transparent;
     border-bottom: none;
-    border-radius: 3px 3px 0 0;
+    border-radius: 0;
     cursor: default;
 }
 
-.rb-tab:hover { color: #1f3d6b; background: rgba(43, 87, 154, 0.07); }
+.rb-tab:hover { color: color-mix(in srgb, var(--office-accent) 72%, #000); background: color-mix(in srgb, var(--office-accent) 7%, transparent); }
 
 /* 2016 的选中态：白底 + 左右上描边，与功能区融为一体，底部不画线 */
 .rb-tab.is-active {
-    color: #2b579a;
+    color: var(--office-accent);
     font-weight: 600;
     background: #fff;
     border-color: #d0d0d0;
@@ -51,14 +51,14 @@
 
 .rb-tab-file {
     color: #fff;
-    background: #2b579a;
-    border-radius: 3px;
+    background: var(--office-accent);
+    border-radius: 0;
     margin: 2px 8px 2px 0;
     padding: 4px 15px;
 }
 
-.rb-tab-file:hover { color: #fff; background: #1f4480; }
-.rb-tab-file.is-active { color: #fff; background: #17375f; border-color: transparent; margin-bottom: 2px; padding-bottom: 4px; }
+.rb-tab-file:hover { color: #fff; background: color-mix(in srgb, var(--office-accent) 85%, #000); }
+.rb-tab-file.is-active { color: #fff; background: color-mix(in srgb, var(--office-accent) 68%, #000); border-color: transparent; margin-bottom: 2px; padding-bottom: 4px; }
 
 .rb-body {
     display: flex;
@@ -108,14 +108,14 @@
     color: #333;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 3px;
+    border-radius: 0;
     cursor: default;
 }
 
-.rb-btn:hover { background: #dcf0fa; border-color: #90c9ea; }
-.rb-btn:active { background: #bde6f7; }
+.rb-btn:hover { background: color-mix(in srgb, var(--office-accent) 14%, #fff); border-color: color-mix(in srgb, var(--office-accent) 45%, #fff); }
+.rb-btn:active { background: color-mix(in srgb, var(--office-accent) 26%, #fff); }
 .rb-btn[disabled] { opacity: 0.4; pointer-events: none; }
-.rb-type-toggle .rb-btn.is-on { background: #cfe6f7; border-color: #7fb4d9; color: #17375f; }
+.rb-type-toggle .rb-btn.is-on { background: color-mix(in srgb, var(--office-accent) 22%, #fff); border-color: color-mix(in srgb, var(--office-accent) 50%, #fff); color: color-mix(in srgb, var(--office-accent) 68%, #000); }
 
 /* 大按钮：图标在上、文字在下（2016 的 primary 命令样式） */
 .rb-large .rb-btn {
@@ -152,11 +152,11 @@
     color: #333;
     background: #fff;
     border: 1px solid #c6c6c6;
-    border-radius: 2px;
+    border-radius: 0;
     padding: 0 4px;
 }
 
-.rb-select:hover { border-color: #2b579a; }
+.rb-select:hover { border-color: var(--office-accent); }
 .rb-select-label { font-size: 11px; color: #777; margin-right: 4px; }
 .rb-type-menu { flex-direction: column; gap: 2px; }
 
@@ -169,7 +169,7 @@
     padding: 8px 6px 10px;
 }
 
-.rb-backstage-title { font-size: 15px; font-weight: 600; color: #2b579a; margin: 4px 10px 0 0; }
+.rb-backstage-title { font-size: 15px; font-weight: 600; color: var(--office-accent); margin: 4px 10px 0 0; }
 
 .rb-backstage-list {
     display: flex;
@@ -196,7 +196,7 @@
     color: #333;
     background: #f7f7f7;
     border: 1px solid #e1e1e1;
-    border-radius: 3px;
+    border-radius: 0;
     cursor: default;
 }
 
@@ -221,12 +221,12 @@
     color: #4a4a4a;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 3px;
+    border-radius: 0;
     cursor: default;
 }
 
 .office-qat button svg { width: 15px; height: 15px; fill: currentColor; }
-.office-qat button:hover { background: rgba(43, 87, 154, 0.1); border-color: rgba(43, 87, 154, 0.25); }
+.office-qat button:hover { background: color-mix(in srgb, var(--office-accent) 10%, transparent); border-color: color-mix(in srgb, var(--office-accent) 25%, transparent); }
 .office-qat button[disabled] { opacity: 0.35; }
 
 /* ── 查找与替换浮层 ── */
@@ -242,7 +242,7 @@
     padding: 10px 12px;
     background: #fff;
     border: 1px solid #d0d0d0;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
 
@@ -254,30 +254,30 @@
     font-size: 12.5px;
     padding: 0 7px;
     border: 1px solid #c6c6c6;
-    border-radius: 2px;
+    border-radius: 0;
 }
 .office-find .rb-btn { font-size: 12px; }
 .office-find-count { font-size: 11.5px; color: #777; margin-left: auto; }
-.office-find .is-current { color: #2b579a; font-weight: 600; }
+.office-find .is-current { color: var(--office-accent); font-weight: 600; }
 
 /* ── 深色主题：2016 的深色功能区是深灰底 + 浅字，强调色仍用 Office 蓝 ── */
 html[data-theme="dark"] .office-ribbon,
 html[data-theme="dark"] .rb-tabs { background: #2b2b2e; border-bottom-color: #3c3c3f; }
 html[data-theme="dark"] .rb-body { background: #232326; }
 html[data-theme="dark"] .rb-tab { color: #c8c8cc; }
-html[data-theme="dark"] .rb-tab.is-active { color: #7fb1e8; background: #232326; border-color: #3c3c3f; }
+html[data-theme="dark"] .rb-tab.is-active { color: color-mix(in srgb, var(--office-accent) 55%, #fff); background: #232326; border-color: #3c3c3f; }
 html[data-theme="dark"] .rb-group { border-right-color: #3c3c3f; }
 html[data-theme="dark"] .rb-group-label { color: #9a9aa0; }
 html[data-theme="dark"] .rb-btn { color: #dcdce0; }
 html[data-theme="dark"] .rb-btn:hover { background: #33333a; border-color: #4a4a55; }
-html[data-theme="dark"] .rb-type-toggle .rb-btn.is-on { background: #1f3d6b; border-color: #3f6fae; color: #dceaff; }
-html[data-theme="dark"] .rb-icon { color: #7fb1e8; }
+html[data-theme="dark"] .rb-type-toggle .rb-btn.is-on { background: color-mix(in srgb, var(--office-accent) 40%, #1b1b1e); border-color: color-mix(in srgb, var(--office-accent) 55%, #fff); color: #dceaff; }
+html[data-theme="dark"] .rb-icon { color: color-mix(in srgb, var(--office-accent) 55%, #fff); }
 html[data-theme="dark"] .rb-sep { background: #3c3c3f; }
 html[data-theme="dark"] .rb-select { background: #1b1b1e; color: #dcdce0; border-color: #3c3c3f; }
 html[data-theme="dark"] .rb-select-label { color: #9a9aa0; }
 html[data-theme="dark"] .rb-backstage-item { background: #2b2b2e; border-color: #3c3c3f; color: #dcdce0; }
 html[data-theme="dark"] .rb-backstage-item:hover { background: #33333a; border-color: #4a4a55; }
-html[data-theme="dark"] .rb-backstage-title { color: #7fb1e8; }
+html[data-theme="dark"] .rb-backstage-title { color: color-mix(in srgb, var(--office-accent) 55%, #fff); }
 html[data-theme="dark"] .office-qat button { color: #c8c8cc; }
 html[data-theme="dark"] .office-qat button:hover { background: #33333a; border-color: #4a4a55; }
 html[data-theme="dark"] .office-find { background: #232326; border-color: #3c3c3f; }

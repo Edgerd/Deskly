@@ -87,10 +87,67 @@ function getAllIds() {
 // 页面侧会带一个 MessageChannel 等 ack：安装校验紧跟在写库之后，只发不等会撞上
 // 「缓存还没失效就回读资源」的竞态。
 self.addEventListener("message", (event) => {
+    // 网络校时：页面侧请求读取一个时间源的 Date 响应头。
+    // SW 跨域 fetch 不受 CORS 限制，能直接读到定时服务器的 Date 头。
+    // 用 MessageChannel 回传结果（页面侧只发消息、不 waits 广播）。
+    if (event.data && event.data.type === "clock-sync") {
+        handleClockSync(event.data, event.ports && event.ports[0]);
+        return;
+    }
     if (!event.data || event.data.type !== "installed-changed") return;
     resetInstalledIds();
     if (event.ports && event.ports[0]) event.ports[0].postMessage("ok");
 });
+
+/**
+ * 读取时间源返回的服务器时间。
+ * 优先读 HTTP Date 响应头（time.apple.com / time.windows.com / 授时中心都带）；
+ * 若源返回 JSON（自定义接口），尝试从 body 的 time/date/timestamp 字段解析。
+ * 用 RTT/2 做单程延迟补偿：serverMs = 服务器时间 + RTT/2。
+ * @param {{url:string}} data
+ * @param {MessagePort|null} port
+ */
+async function handleClockSync(data, port) {
+    const reply = (ok, serverMs = 0, rtt = 0, error = "") => {
+        if (port) port.postMessage({ ok, serverMs, rtt, error });
+    };
+    const raw = typeof data.url === "string" ? data.url : "";
+    // 只接受 https（自定义 http 也被拒，防止明文被篡改时间）
+    if (!/^https:\/\//i.test(raw)) {
+        reply(false, 0, 0, "仅支持 HTTPS 时间源");
+        return;
+    }
+    let url;
+    try { url = new URL(raw); } catch { reply(false, 0, 0, "无效的时间源地址"); return; }
+
+    const started = Date.now();
+    try {
+        const response = await fetch(url.href, { method: "GET", cache: "no-store", redirect: "follow" });
+        const rtt = Date.now() - started;
+        let serverMs = 0;
+
+        const dateHeader = response.headers && response.headers.get("date");
+        if (dateHeader) {
+            const parsed = Date.parse(dateHeader);
+            if (Number.isFinite(parsed)) serverMs = parsed + rtt / 2;
+        }
+        if (!serverMs) {
+            // 自定义接口：尝试 JSON body
+            try {
+                const body = await response.json();
+                const value = body && (body.time || body.date || body.timestamp || body.serverTime);
+                if (value != null) {
+                    const parsed = typeof value === "number" ? (value < 1e12 ? value * 1000 : value) : Date.parse(value);
+                    if (Number.isFinite(parsed)) serverMs = parsed + rtt / 2;
+                }
+            } catch { /* 非 JSON，忽略 */ }
+        }
+        if (!serverMs) { reply(false, 0, rtt, "时间源未返回可用的时间"); return; }
+        reply(true, serverMs, rtt);
+    } catch (err) {
+        reply(false, 0, Date.now() - started, String(err && err.message || err));
+    }
+}
 
 /**
  * 解码请求路径里的文件名；遇到畸形的 `%` 序列时退回原文，不让一个坏 URL 拖垮整个请求。

@@ -1,4 +1,4 @@
-﻿{
+{
   "manifest_version": 3,
   "name": "Deskly",
   "short_name": "Deskly",
@@ -22,7 +22,10 @@
     "https://api.moonshot.cn/*",
     "https://dashscope.aliyuncs.com/*",
     "http://localhost:11434/*",
-    "http://127.0.0.1:11434/*"
+    "http://127.0.0.1:11434/*",
+    "https://time.apple.com/*",
+    "https://time.windows.com/*",
+    "https://time.ntsc.ac.cn/*"
   ],
   "optional_host_permissions": ["*://*/*"],
   "background": {

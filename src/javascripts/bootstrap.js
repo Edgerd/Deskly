@@ -74,6 +74,8 @@ const OPTIONAL_KERNEL_MODULES = [
     { specifier: "./pointer-shake.js", label: "晃动查找指针" },
     { specifier: "./debug.js", label: "调试" },
     { specifier: "./scrollWatch.js", label: "滚动条活动监听" },
+    { specifier: "./clock-service.js", label: "时钟" },
+    { specifier: "./clock-time.js", label: "网络校时" },
 ];
 
 /** sessionStorage 里「本会话已做过版本自检」的标记键。 */
